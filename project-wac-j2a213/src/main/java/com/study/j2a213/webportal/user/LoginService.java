@@ -1,0 +1,76 @@
+package com.study.j2a213.webportal.user;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import jakarta.servlet.http.HttpSession;
+
+@Transactional
+@Service
+public class LoginService {
+
+  private final String SESSION_USER_DATA_KEY = "userData";
+
+  /** セッションオブジェクト */
+  @Autowired
+  private HttpSession session;
+
+  /** ユーザーリポジトリ */
+  @Autowired
+  private UserRepository userRepository;
+
+  /**
+   * ログイン処理を行います。
+   *
+   * @param userId   ユーザーID
+   * @param password パスワード
+   * @return ログイン成功時はtrue、失敗時はfalse
+   */
+  public boolean login(String userId, String password) {
+
+    UserData userData = userRepository.login(userId, password);
+
+    if (userData == null) {
+      return false;
+    }
+
+    // セッションにユーザー情報を保存
+    session.setAttribute(SESSION_USER_DATA_KEY, userData);
+    ;
+
+    return true;
+  }
+
+  /**
+   * ログアウト処理を行います
+   */
+  public void logout() {
+    // ログイン情報を破棄
+    session.invalidate();
+  }
+
+  /**
+   * ログイン中のユーザーのユーザーIDを取得します。
+   *
+   * @return ログイン中のユーザーのユーザーID
+   */
+  public String getLoginUserId() {
+    UserData userData = (UserData) session.getAttribute(SESSION_USER_DATA_KEY);
+
+    if (userData == null) {
+      return "Unknown User";
+    }
+    return userData.userId();
+  }
+
+  /**
+   * ログイン中かどうかを確認します。
+   *
+   * @return ログイン中の場合true
+   */
+  public boolean isLogin() {
+    UserData userData = (UserData) session.getAttribute(SESSION_USER_DATA_KEY);
+    return userData != null;
+  }
+}

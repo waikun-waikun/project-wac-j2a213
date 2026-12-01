@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-WebportalApplication<project-wac-j2a213>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.study.j2a213.webportal.WebportalApplication",
+            "projectName": "project-wac-j2a213",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}
