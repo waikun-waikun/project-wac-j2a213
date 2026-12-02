@@ -1,1 +1,42 @@
 こんにちは
+
+/*
+
+const leftList = document.getElementById('left-list');
+const rightList = document.getElementById('right-list');
+
+// 右側に表示するデータ（左の data-target とキーを合わせる）
+const rightData = {
+fruits: ['りんご', 'ばなな', 'みかん', 'ぶどう', 'いちご', 'メロン', 'パイナップル'],
+veggies: ['キャベツ', 'にんじん', 'トマト', 'きゅうり', '玉ねぎ'],
+drinks: ['お茶', 'コーヒー', 'オレンジジュース', '水']
+};
+
+leftList.addEventListener('click', (e) => {
+// クリックされたのが <li> 要素かチェック
+if (e.target.tagName === 'LI') {
+    const targetKey = e.target.dataset.target;
+    const items = rightData[targetKey];
+
+    if (!items) return;
+
+    // 1. 左のリストの選択状態（activeクラス）を更新
+    leftList.querySelectorAll('li').forEach(li => li.classList.remove('active'));
+    e.target.classList.add('active');
+
+    // 2. 右のリストの中身を一旦空にする
+    rightList.innerHTML = '';
+
+    // 3. 新しい項目を右のリストに追加
+    items.forEach(text => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    rightList.appendChild(li);
+    });
+
+    // 4. 右のリストのスクロール位置を一番上に戻す
+    rightList.scrollTop = 0;
+}
+});
+
+*/
