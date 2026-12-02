@@ -1,0 +1,18 @@
+<!doctype html> <!--Documents\a\src\main\resources\staticにある-->
+<html lang="ja">
+<head>
+    <meta charset="UTF-8" />
+    <title>ファイルアップロード</title>
+</head>
+<body>
+    <h2>ファイルを選択してアップロードしてください</h2>
+
+
+    <form action="http://localhost:8080/upload" method="post" enctype="multipart/form-data">
+
+    <input type="file" name="uploadFile" /><br /><br />
+
+    <button type="submit">送信する</button>
+    </form>
+</body>
+</html>
