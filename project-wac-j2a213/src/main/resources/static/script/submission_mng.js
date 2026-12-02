@@ -1,20 +1,33 @@
-document.addEventListener('DOMContentLoaded', () => {
+const listItems = document.querySelectorAll('.subject-list li');
 
-    const subjectList = document.getElementById('subject-list');
-    const taskList = document.getElementById('task-list');
+listItems.forEach((li, index) => {
+    li.onclick = () => {
+        listChanger(index + 1);
+    };
+});
 
-/*
+const rightList = document.getElementById('task-list');
 
 const rightData = {
-fruits: ['りんご', 'ばなな', 'みかん', 'ぶどう', 'いちご', 'メロン', 'パイナップル'],
-veggies: ['キャベツ', 'にんじん', 'トマト', 'きゅうり', '玉ねぎ'],
-drinks: ['お茶', 'コーヒー', 'オレンジジュース', '水']
+1: ['りんご', 'ばなな', 'みかん', 'ぶどう', 'いちご', 'メロン', 'パイナップル'],
+2: ['キャベツ', 'にんじん', 'トマト', 'きゅうり', '玉ねぎ'],
+3: ['お茶', 'コーヒー', 'オレンジジュース', '水']
 };
 
-*/
+function listChanger(index) {
 
-    subjectList.addEventListener('click', () => {
-            alert("おい");
+    rightList.innerHTML = '';
+
+    const items = rightData[index];
+
+    // 3. 新しい項目を右のリストに追加
+    items.forEach(text => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    rightList.appendChild(li);
     });
 
-});
+    // 4. 右のリストのスクロール位置を一番上に戻す
+    rightList.scrollTop = 0;
+
+}
