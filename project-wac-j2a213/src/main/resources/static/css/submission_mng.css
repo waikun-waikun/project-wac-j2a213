@@ -1,0 +1,50 @@
+.list-container {
+    display: flex;
+    justify-content: space-between;
+    margin: auto;
+    margin-top: 65px;
+    width: 80%;
+    height: 500px;
+    border: 1px solid black;
+    border-radius: 15px;
+    background-color: #f2f2f2;
+}
+
+.subject-list {
+    text-align: center;
+    border-right: 1px solid black;
+    height: 84%;
+    width: 30%;
+    list-style: none;
+    padding-left: 0;
+    margin-top: 40px;
+    padding-left: 60px;
+    padding-right: 60px;
+    overflow-y: auto;
+}
+
+.subject-list li{
+    margin-bottom: 40px;
+    font-size: 20px;
+    border-bottom: 1px solid black;
+}
+
+.task-list {
+    height: 85%;
+    width: 70%;
+    list-style: none;
+    padding-left: 70px;
+    padding-right: 80px;
+    margin-top: 40px;
+    overflow-y: auto;
+}
+
+.task-list li{
+    margin-bottom: 15px;
+    border-bottom: 1px solid black;
+}
+
+.pageback-button {
+    text-align: center;
+    margin-top: 30px;
+}
