@@ -1,24 +1,76 @@
 <!doctype html> <!--Documents\a\src\main\resources\staticにある-->
 <html lang="ja">
+<meta charset="UTF-8" />
 
-<head>
-    <meta charset="UTF-8" />
+<style>
+    .site-header {
+        border-bottom:2px solid #676363;
+        padding-bottom:3px;
+    }
+    
+    .v-middle {
+        vertical-align:middle;
+        display:inline-block;
+        width:90px;
+    }
 
-    <title>ファイルアップロード</title>
+    .uploader {
+        position: relative;
+        border-radius: 8px;
+        width: 999px; height: 500px;
+        background: #ffffff;
+        overflow: hidden;
+    }
+
+    .uploader:before {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        top: 24px; bottom: 24px;
+        left: 24px; right: 24px;
+        border: dashed 2px #000000;
+        color: #000000;
+        font-size: 40px;
+        content: '提出ファイル';
+        pointer-events: none;
+    }
+
+    .uploader input {
+        display: block;
+        position: absolute;
+        top: 0; left: 0;
+        width: 1500px; height: 1500px;
+        font-size: 1500px;
+        opacity: 0;
+    }
+
+    .example {
+        width:fit-content;
+        margin:auto;
+    }
+</style>
+
+<header class="site-header">
+    <title>課題提出画面</title>
+    <h1>課題提出画面</h1>
     <div align="right">
-        <button>管理</button>
-        <button>ログアウト</button>
+        <button class="v-middle">管理</button>
+        <button class="v-middle">ログアウト</button>
     </div>
-</head>
+</header>
 <body>
-    <h2>ファイルを選択してアップロードしてください</h2>
+    
+    <form action="http://localhost:8080/upload" method="post" enctype="multipart/form-data" class="example">
 
-
-    <form action="http://localhost:8080/upload" method="post" enctype="multipart/form-data">
-
-    <input type="file" name="uploadFile" /><br /><br />
-
+    <!--<input type="file" name="uploadFile" /><br /><br />-->
+    <div class="uploader">
+        <input type="file" name="file" />
+    </div>
     <button type="submit">送信する</button>
     </form>
+
+    
+
 </body>
 </html>
