@@ -14,21 +14,11 @@ public class Teisyutu {
 
 // 保存先フォルダのパス
 private static final String UPLOAD_DIR = "P:/2026_J2/ゼミ用/";
-@GetMapping("/")
+@GetMapping("/teisyutu")
 @ResponseBody
     public String index() {
     // return "forward:/sample01.html";
-        return "<!doctype html>"
-        + "<html lang=\"ja\">"
-        + "<head><meta charset=\"UTF-8\" /><title>ファイルアップロード</title></head>"
-        + "<body>"
-        + "<h2>ファイルを選択してアップロードしてください</h2>"
-        + "<form action=\"http://localhost:8080/upload\" method=\"post\" enctype=\"multipart/form-data\">"
-        + "  <input type=\"file\" name=\"uploadFile\" /><br /><br />"
-        + "  <button type=\"submit\">送信する</button>"
-        + "</form>"
-        + "</body>"
-        + "</html>";
+        return "teisyutu";
     }
 
     @PostMapping("/upload")
