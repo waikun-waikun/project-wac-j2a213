@@ -32,8 +32,10 @@ public class Judge {
             //ここで各メソッドへの仕分けをするよ
             if(DB_id.toUpperCase().equals("SELECT")){
                 DB_Select(Path,Ans_Dir);
-            } else {
-                System.out.println("ファイルは存在しません");
+            }else if(DB_id.toUpperCase().equals("INSERT")){
+                DB_Insert(Path,Ans_Dir);
+            }else{
+                System.out.println("知らんSQL文らしい");
             }
 
         } catch (IOException e) {
@@ -43,8 +45,8 @@ public class Judge {
 
 
     public void DB_Select(String Path,String Ans_Path) {
-        String stu_ans = HAHAHA(Path);
-        String ans = HAHAHA(Ans_Path);
+        String stu_ans = Selecty(Path);
+        String ans = Selecty(Ans_Path);
 
         System.out.println(stu_ans);
         System.out.println("-------------------------");
@@ -58,7 +60,19 @@ public class Judge {
         }
     }
 
-    public static String HAHAHA(String Path) {
+    public void DB_Insert(String Path,String Ans_Path){
+        String stu_ans = Inserty(Path);
+        String ans = Inserty(Ans_Path);
+        System.out.println(stu_ans);
+        System.out.println(ans);
+        if (stu_ans.equals(ans)) {
+            System.out.println("正解！");
+        } else {
+            System.out.println("不正解！");
+        }
+    }
+
+    public static String Selecty(String Path) {
         Connection con = null;
         Statement stmt = null;
         ResultSet rs = null;
@@ -133,5 +147,102 @@ public class Judge {
 
 
     }
+
+
+
+    public static String Inserty(String Path) {
+        Connection con = null;
+        Statement stmt = null;
+        ResultSet rs = null;
+        String s = "";
+        String stu_ans = "";
+        String st_ans = "";
+        String col = "";
+
+        // SQL文のインポート
+        try {
+            File file = new File(Path);
+            if (file.exists()) {
+
+                FileReader filereader = new FileReader(file);
+
+                int data;
+                while ((data = filereader.read()) != -1) {
+                    System.out.print((char) data);
+                    s += (char) data;
+                }
+
+                System.out.println();
+                filereader.close();
+                System.out.println();
+
+            } else {
+                System.out.println("ファイルは存在しません");
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        Connection conn = null;
+
+        String url = "jdbc:postgresql://127.0.0.1:5432/postgres";
+        String user = "postgres";
+        String password = "postgres";
+
+        try {
+
+            conn = DriverManager.getConnection(url, user, password);
+            stmt = conn.createStatement();
+            rs = stmt.executeQuery("select * from 生徒");
+            
+
+            PreparedStatement preStatement = conn.prepareStatement(s);
+            while (rs.next()) {
+                try {
+                    for (int y = 1;; y++) {
+                        col = rs.getString(y);
+                        stu_ans += col;
+                    }
+                } catch (Exception A) {
+
+                }
+
+            }
+            conn.setAutoCommit(false);
+            PreparedStatement ps = conn.prepareStatement(s);
+            ps.executeUpdate();
+            rs = stmt.executeQuery("select * from 生徒");
+            
+            while (rs.next()) {
+                try {
+                    for (int y = 1;; y++) {
+                        col = rs.getString(y);
+                        st_ans += col;
+                    }
+                } catch (Exception A) {
+
+                }
+
+            }
+            System.out.println(st_ans.replace(stu_ans,""));
+
+            rs.close();
+            stmt.close();
+            System.out.println();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                if (conn != null) {
+                    conn.close();
+                }
+            } catch (SQLException e) {
+                System.out.println(e);
+            }
+            return (st_ans.replace(stu_ans,""));
+
+        }
 }
+}
+
 

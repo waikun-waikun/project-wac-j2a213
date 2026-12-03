@@ -1,4 +1,4 @@
-package com.study.j2a213.webportal.user;
+package com.study.j2a213.webportal.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
