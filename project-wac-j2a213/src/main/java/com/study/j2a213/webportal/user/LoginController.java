@@ -1,7 +1,5 @@
 package com.study.j2a213.webportal.user;
 
-import com.study.j2a213.webportal.bmi.BmiController;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
