@@ -1,2 +1,2 @@
-select userid
+select userid,username
     from users
