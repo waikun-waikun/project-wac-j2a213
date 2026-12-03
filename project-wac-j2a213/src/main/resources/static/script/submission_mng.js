@@ -30,16 +30,18 @@ function listSet(index) {
 
     const taskListItems = document.querySelectorAll('.task-list li');
 
-    const modal = document.getElementById('myModal');
+    const modal = document.getElementById('Modal');
     const modalTitle = document.getElementById('modalTitle');
-    const modalText = document.getElementById('modalText');
     const closeModalBtn = document.getElementById('closeModalBtn');
 
     taskListItems.forEach((li) => {
         li.onclick = () => {
-            modalTitle.textContent = li.textContent;
-
-            modal.showModal();
+            if(li.textContent === '未設定'){
+                alert("設定されてないよ");
+            } else {
+                modalTitle.textContent = li.textContent;
+                modal.showModal();
+            }
         };
     });
 
