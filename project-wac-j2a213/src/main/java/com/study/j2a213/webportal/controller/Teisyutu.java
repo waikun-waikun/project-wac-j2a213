@@ -1,4 +1,4 @@
-package com.study.j2a213.webportal.teisyutu;
+package com.study.j2a213.webportal.controller;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
