@@ -16,8 +16,11 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.study.j2a213.webportal.Judge.Judge;
 
+import org.springframework.web.bind.annotation.CrossOrigin;
+
 
 @Controller
+@CrossOrigin(origins = "http://127.0.0.1:5501")
 public class Teisyutu {
     @Autowired
     private Judge judge;
