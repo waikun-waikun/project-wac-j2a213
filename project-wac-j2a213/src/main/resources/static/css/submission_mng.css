@@ -73,6 +73,7 @@ dialog {
 dialog::backdrop {
     background-color: rgba(0, 0, 0, 0.5);
 }
+
 .close-btn {
     margin-top: 16px;
     margin-top: 16px;
