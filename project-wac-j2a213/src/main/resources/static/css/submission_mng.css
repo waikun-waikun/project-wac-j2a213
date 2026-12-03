@@ -29,6 +29,11 @@
     border-bottom: 1px solid black;
 }
 
+.subject-list li:hover {
+    cursor: pointer;
+    background-color: #e0e0e0;
+}
+
 .task-list {
     height: 85%;
     width: 70%;
@@ -44,7 +49,33 @@
     border-bottom: 1px solid black;
 }
 
+.task-list li:hover {
+    cursor: pointer;
+    background-color: #e0e0e0;
+}
+
 .pageback-button {
     text-align: center;
     margin-top: 30px;
+    margin-top: 16px;
+    padding: 8px 16px;
+}
+
+dialog {
+    text-align: center;
+    border: none;
+    border-radius: 8px;
+    padding: 24px;
+    width: 30%;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+.close-btn {
+    margin-top: 16px;
+    margin-top: 16px;
+    padding: 8px 16px;
+    cursor: pointer;
 }

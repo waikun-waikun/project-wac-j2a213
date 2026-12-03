@@ -1,33 +1,98 @@
-const listItems = document.querySelectorAll('.subject-list li');
+const subListItems = document.querySelectorAll('.subject-list li');
 
-listItems.forEach((li, index) => {
+subListItems.forEach((li, index) => {
     li.onclick = () => {
-        listChanger(index + 1);
+        listSet(index + 1);
     };
 });
 
-const rightList = document.getElementById('task-list');
+const taskList = document.getElementById('task-list');
 
-const rightData = {
-1: ['りんご', 'ばなな', 'みかん', 'ぶどう', 'いちご', 'メロン', 'パイナップル'],
-2: ['キャベツ', 'にんじん', 'トマト', 'きゅうり', '玉ねぎ'],
-3: ['お茶', 'コーヒー', 'オレンジジュース', '水']
-};
+document.addEventListener('DOMContentLoaded', () => {
+    listSet(1);
+});
 
-function listChanger(index) {
+function listSet(index) {
 
-    rightList.innerHTML = '';
+    if(index > Object.keys(taskData).length) {
+        index = 4;
+    }
 
-    const items = rightData[index];
+    taskList.innerHTML = '';
 
-    // 3. 新しい項目を右のリストに追加
+    const items = taskData[index];
+
     items.forEach(text => {
-    const li = document.createElement('li');
-    li.textContent = text;
-    rightList.appendChild(li);
+        const li = document.createElement('li');
+        li.textContent = text;
+        taskList.appendChild(li);
     });
 
-    // 4. 右のリストのスクロール位置を一番上に戻す
-    rightList.scrollTop = 0;
+    const taskListItems = document.querySelectorAll('.task-list li');
+
+    const modal = document.getElementById('myModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalText = document.getElementById('modalText');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    taskListItems.forEach((li) => {
+        li.onclick = () => {
+            modalTitle.textContent = li.textContent;
+
+            modal.showModal();
+        };
+    });
+
+    closeModalBtn.addEventListener('click', () => {
+        modal.close();
+    });
+
+    modal.addEventListener('click', (event) => {
+        if (event.target === modal) {
+        modal.close();
+        }
+    });
+
+    taskList.scrollTop = 0;
 
 }
+
+
+/*------------------------以下テストデータ------------------------*/
+
+const taskData = {
+1: ['Java_task1', 
+    'Java_task2', 
+    'Java_task3', 
+    'Java_task4', 
+    'Java_task5', 
+    'Java_task6', 
+    'Java_task7', 
+    'Java_task8', 
+    'Java_task9', 
+    'Java_task10',],
+
+2: ['Python_task1', 
+    'Python_task2', 
+    'Python_task3', 
+    'Python_task4', 
+    'Python_task5', 
+    'Python_task6', 
+    'Python_task7', 
+    'Python_task8', 
+    'Python_task9', 
+    'Python_task10'],
+
+3: ['DataBase_task1', 
+    'DataBase_task2', 
+    'DataBase_task3', 
+    'DataBase_task4', 
+    'DataBase_task5', 
+    'DataBase_task6', 
+    'DataBase_task7', 
+    'DataBase_task8', 
+    'DataBase_task9', 
+    'DataBase_task10'],
+
+4: ['未設定']
+};
