@@ -6,6 +6,8 @@
     .site-header {
         border-bottom:2px solid #676363;
         padding-bottom:3px;
+        width:100%;
+        border-collapse: collapse;
     }
     
     .v-middle {
@@ -49,6 +51,11 @@
         width:fit-content;
         margin:auto;
     }
+
+    .haba {
+        width:100%;
+        border-collapse: collapse;
+    }
 </style>
 
 <header class="site-header">
@@ -59,13 +66,13 @@
         <button class="v-middle">ログアウト</button>
     </div>
 </header>
-<body>
+<body class="haba">
     
     <form action="http://localhost:8080/upload" method="post" enctype="multipart/form-data" class="example">
 
     <!--<input type="file" name="uploadFile" /><br /><br />-->
     <div class="uploader">
-        <input type="file" name="file" />
+        <input type="file" name="uploadFile" />
     </div>
     <button type="submit">送信する</button>
     </form>
