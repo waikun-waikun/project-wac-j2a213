@@ -1,2 +1,2 @@
-select i,nam
-    from 生徒
+select userid,username
+    from users
