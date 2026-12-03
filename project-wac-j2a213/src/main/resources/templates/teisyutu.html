@@ -7,7 +7,6 @@
         border-bottom:2px solid #676363;
         padding-bottom:3px;
         width:100%;
-        border-collapse: collapse;
     }
     
     .v-middle {
@@ -16,12 +15,26 @@
         width:90px;
     }
 
+    .example {
+        width:100%;
+        max-width:999px;
+        margin:0 auto;
+        box-sizing:border-box;
+    }
+
     .uploader {
         position: relative;
         border-radius: 8px;
-        width: 999px; height: 500px;
+        width: 100%;
+        max-width:999px;
+        min-height:260px;
+        height:45vh;
+        max-height:500px;
         background: #ffffff;
-        overflow: hidden;
+        overflow:hidden;
+        margin-top:16px;
+        box-sizing:border-box;
+        cursor:pointer;
     }
 
     .uploader:before {
@@ -33,28 +46,137 @@
         left: 24px; right: 24px;
         border: dashed 2px #000000;
         color: #000000;
-        font-size: 40px;
+        font-size: clamp(20px,3vw,40px);
         content: '提出ファイル';
         pointer-events: none;
     }
 
-    .uploader input {
-        display: block;
-        position: absolute;
-        top: 0; left: 0;
-        width: 1500px; height: 1500px;
-        font-size: 1500px;
-        opacity: 0;
+    .uploader.is-dragover {
+        background:#f3f3f3;
     }
 
-    .example {
-        width:fit-content;
-        margin:auto;
+    .uploader.is-dragover:before {
+        border-style:solid;
+    }
+
+    .uploader-controls {
+        position:relative;
+        z-index:1;
+        height:100%;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:flex-end;
+        padding-bottom:44px;
+        box-sizing:border-box;
+        gap:8px;
+    }
+
+    .uploader-sub {
+        margin:0;
+        font-size:13px;
+        color:#333333;
+        background:rgba(255,255,255,0.85);
+        padding:2px 8px;
     }
 
     .haba {
         width:100%;
         border-collapse: collapse;
+        margin:0;
+        padding:0 12px 24px;
+        box-sizing:border-box;
+    }
+
+    .list-header {
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:12px;
+        margin-top:16px;
+    }
+
+    .upload-summary {
+        margin:0;
+        font-size:14px;
+        color: #000000;
+    }
+
+    .file-list {
+        list-style:none;
+        padding:0;
+        margin:8px 0 0;        
+    }
+
+    .file-item {
+        border:1px solid #000000;
+        border-radius:4px;
+        padding:8px 12px;
+        margin-bottom:8px;
+        background:#ffffff;
+        color:#000000;
+    }
+
+    .file-item.is-error {
+        border-style:dashed;
+        background:#f7f7f7;
+    }
+
+    .file-row {
+        display:flex;
+        align-content:center;
+        justify-content:space-between;
+        gap:10px;
+    }
+
+    .file-name {
+        flex:1;
+        min-width:0;
+        overflow:hidden;
+        text-overflow:ellipsis;
+        white-space:nowrap;
+    }
+
+    .file-size {
+        white-space:nowrap;
+        font-size:14px;
+        color:#333333;
+    }
+
+    .file-status {
+        white-space:nowrap;
+        font-size:13px;
+        border:1px solid #000000;
+        padding:1px 6px;
+    }
+
+    .file-remove {
+        cursor:pointer;
+        background:#ffffff;
+        color:#000000;
+        border:1px solid #000000;
+        padding:2px 8px;
+    }
+
+    .file-error-text {
+        margin:6px 0 0;
+        font-size:13px;
+        color:#000000;
+        font-weight:bold;
+    }
+
+    .upload-actions {
+        margin-top:12px;
+        text-align:right;
+    }
+
+    .toast {
+        margin-top:12px;
+        padding:8px 12px;
+        border:1px solid #000000;
+        background:#ffffff;
+        color:#000000;
+        font-size:14px;
     }
 </style>
 
@@ -62,22 +184,32 @@
     <title>課題提出画面</title>
     <h1>課題提出画面</h1>
     <div align="right">
-        <button class="v-middle">管理</button>
-        <button class="v-middle">ログアウト</button>
+        <button type="button" class="v-middle">管理</button>
+        <button type="button" class="v-middle">ログアウト</button>
     </div>
 </header>
 <body class="haba">
     
-    <form action="http://localhost:8080/upload" method="post" enctype="multipart/form-data" class="example">
+    <form action="http://localhost:8080/upload" method="post" enctype="multipart/form-data" class="example" id="uploadForm">
 
     <!--<input type="file" name="uploadFile" /><br /><br />-->
-    <div class="uploader">
-        <input type="file" name="uploadFile" />
+    <div class="uploader" id="dropZone">
+        <input type="file" name="uploadFile" id="fileInput" multiple accept=".sql,.java,.py" hidden />
     </div>
-    <button type="submit">送信する</button>
-    </form>
+    <div class="list-header" id="listHeader" hidden>
+        <p class="upload-summary" id="uploadSummary"></p>
+    </div>
+
+    <ul class="file-list" id="fileList"></ul>
+
+    <div class="upload-actions" id="uploadActions">
+        <button type="button" id="startBtn">送信する</button>
+    </div>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+</form>
 
     
-
+<script src="../static/script/teisyutu.js" defer></script>
 </body>
 </html>
