@@ -2,7 +2,7 @@ package com.study.j2a213.webportal.bean;
 
 public record UserData(
     // ユーザーID（メールアドレス）：主キー、必須入力、メールアドレス形式
-    String userId,
+    String user_id,
 
     // パスワード：必須入力、長さ4から100まで、半角数字のみ
     String password,
