@@ -1,6 +1,10 @@
 package com.study.j2a213.webportal.teisyutu;
 import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -19,8 +23,10 @@ public class Teisyutu {
     private Judge judge;
 
 
+
 // 保存先フォルダのパス
 private static final String UPLOAD_DIR = "P:/2026_J2/ゼミ用/";
+private static final String ANS_DIR = "P:/2026_J2/ゼミ用/解答/";
 @GetMapping("/teisyutu")
 @ResponseBody
     public String index() {
@@ -31,6 +37,10 @@ private static final String UPLOAD_DIR = "P:/2026_J2/ゼミ用/";
     @PostMapping("/upload")
     @ResponseBody
     public String handleFileUpload(@RequestParam("uploadFile") MultipartFile file) {
+        String front = "";
+        String back = "";
+        boolean frag = true;
+
         if (!file.isEmpty()) {
             try {
             //サーバーに保存
@@ -38,8 +48,36 @@ private static final String UPLOAD_DIR = "P:/2026_J2/ゼミ用/";
                 file.transferTo(dest);
 
                 System.out.println("保存成功: " + file.getOriginalFilename());
+                File fi = new File(UPLOAD_DIR + file.getOriginalFilename());
+            
+                FileReader filereader = new FileReader(fi);
+                String fileName = new File(UPLOAD_DIR + file.getOriginalFilename()).getName();
 
-                judge.Judge();
+                int data;
+                for(int i = 0; i < fileName.length(); i++) {
+                    char ch = fileName.charAt(i);
+                    if(frag && ch != '.'){
+                        front = front + (char)ch;
+                    }else{
+                        back = back + (char)ch;
+                        frag = false;
+                    }
+                    System.out.print((char) ch);
+                }
+                System.out.println(front + back);
+                System.out.println("--------------");
+                String Ans_Dir = ANS_DIR + front + "_ans" + back;
+                System.out.println(Ans_Dir);
+                File ansFile = new File(Ans_Dir);
+
+                if(!Files.isRegularFile(Path.of(Ans_Dir))){
+                    System.out.println("解答ファイルが見つかりませんでした。");
+                    return "解答ファイルが見つかりませんでした";
+                }else{
+                    judge.Judge(UPLOAD_DIR + file.getOriginalFilename(),Ans_Dir);
+                }
+                
+
                 } catch (IOException e) {
                 e.printStackTrace();
                 return "error";
@@ -50,3 +88,4 @@ private static final String UPLOAD_DIR = "P:/2026_J2/ゼミ用/";
         // return "error"; 
     }
 }
+
