@@ -24,22 +24,26 @@
     <main>
       <div class="card text-center">
         <div class="card-content">
+          <a href="#" th:href="@{/login}" class="btn btn-secondary"></a>
           <h1>ログイン</h1>
           <div>
             <p class="error-message" th:if="${errorMessage}" th:text="${errormassage}"></p>
 
             <form method="post" th:action="@{/login}">
-              <label for="user_id">ユーザーID(メールアドレス)</label>
-              <input id="user_id" type="text" name="user_id" placeholder="×××××××@×××.×××" />
+              <label for="user_id">ユーザーID(学籍番号)</label>
+              <input id="user_id" type="text" name="user_id" />
               <label for="password">パスワード</label>
-              <input id="password" type="password" name="password" placeholder="××××××××" />
-              <button type="submit">ログイン</button>
+              <input id="password" type="password" name="password" />
+              <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-primary">ログイン</button>
+                <a href="#" th:href="@{/reset}" class="btn btn-secondary">パスワードを忘れた場合</a>
+              </div>
             </form>
           </div>
         </div>
       </div>
       <!-- .card -->
     </main>
-    <footer>&copy; 2024 WebPortal.com</footer>
+    <footer>&copy; YYseminar</footer>
   </body>
 </html>
