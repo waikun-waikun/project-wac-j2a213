@@ -6,13 +6,49 @@ import org.springframework.stereotype.Service;
 
 @Service 
 public class Judge {
+    public void Judge(String Path,String Ans_Dir){
+        File file = new File(Path);
+        String DB_id = ""; //DBが何文なのかを識別するために使うよ
+
+        System.out.println("確認する場所：" + file.getAbsolutePath());
+        System.out.println("ファイルの存在：" + file.exists());
+
+        try {
+            if (file.exists()) {
+
+                FileReader filereader = new FileReader(file);
+
+                int data;
+                while(true){
+                while ((data = filereader.read()) != ' ') {
+                    DB_id += (char)data;
+                    System.out.print((char) data);
+                }
+                if(!(DB_id.equals(""))){
+                    break;
+                }
+            }
+            }
+            //ここで各メソッドへの仕分けをするよ
+            if(DB_id.toUpperCase().equals("SELECT")){
+                DB_Select(Path,Ans_Dir);
+            } else {
+                System.out.println("ファイルは存在しません");
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+    }
+}
 
 
-    public void Judge() {
-        String stu_ans = HAHAHA("P:\\2026_J2\\ゼミ用\\ゼミ3_ans.sql");
-        String ans = HAHAHA("P:\\2026_J2\\ゼミ用\\ゼミ3.sql");
+    public void DB_Select(String Path,String Ans_Path) {
+        String stu_ans = HAHAHA(Path);
+        String ans = HAHAHA(Ans_Path);
 
         System.out.println(stu_ans);
+        System.out.println("-------------------------");
+        System.out.println(ans);
         if(stu_ans == null ){
             System.out.println("生徒の出力結果がnullです。処理を中断します。");
         }else if (stu_ans.equals(ans)) {
@@ -98,3 +134,4 @@ public class Judge {
 
     }
 }
+

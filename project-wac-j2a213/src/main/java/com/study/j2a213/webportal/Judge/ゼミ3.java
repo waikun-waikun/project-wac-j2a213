@@ -5,9 +5,11 @@ import java.sql.*;
 public class ゼミ3 {
     public static void main() {
         String stu_ans = HAHAHA("P:\\2026_J2\\ゼミ用\\ゼミ3.sql");
-        String ans = HAHAHA("C:\\Users\\s20252049\\Desktop\\testproject\\ゼミ3_ans.sql");
+        String ans = HAHAHA("P:\\2026_J2\\ゼミ用\\ゼミ3.sql");
 
         System.out.println(stu_ans);
+        System.out.println("-----------------------");
+        System.out.println(ans);
         if(stu_ans == null ){
             System.out.println("生徒の出力結果がnullです。処理を中断します。");
         }else if (stu_ans.equals(ans)) {
