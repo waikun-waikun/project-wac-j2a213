@@ -1,4 +1,4 @@
-package com.study.j2a213.webportal.user;
+package com.study.j2a213.webportal.bean;
 
 public record UserData(
     // ユーザーID（メールアドレス）：主キー、必須入力、メールアドレス形式
