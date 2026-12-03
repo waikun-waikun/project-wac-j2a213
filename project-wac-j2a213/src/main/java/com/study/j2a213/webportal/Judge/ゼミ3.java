@@ -8,6 +8,7 @@ public class ゼミ3 {
         String ans = HAHAHA("C:\\Users\\s20252049\\Desktop\\testproject\\ゼミ3_ans.sql");
 
         System.out.println(stu_ans);
+        System.out.println(ans);
         if(stu_ans == null ){
             System.out.println("生徒の出力結果がnullです。処理を中断します。");
         }else if (stu_ans.equals(ans)) {
