@@ -5,9 +5,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import com.study.j2a213.webportal.service.LoginService;
+
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import com.study.j2a213.webportal.user.LoginService;
 
 @Controller
 public class LoginController {
@@ -17,13 +18,13 @@ public class LoginController {
 
   @GetMapping("/login")
   public String getLogin() {
-    return "login";
+    return "index";
   }
 
   /**
    * ログイン処理を行う
    *
-   * @param userId   ユーザーID
+   * @param user_id   ユーザーID
    * @param password パスワード
    * @param model    モデルオブジェクト
    * @return ログイン成功時はトップページ、失敗時はログイン画面
@@ -31,12 +32,12 @@ public class LoginController {
 
   @PostMapping("/login")
   public String login(
-      @RequestParam(name = "user_id") String userId,
+      @RequestParam(name = "user_id") String user_id,
       @RequestParam(name = "password") String password,
       Model model) {
     // ログイン処理
-    if (!loginService.login(userId, password)) {
-      model.addAttribute("errorMessage", "ユーザー名またはパスワードが違います。");
+    if (!loginService.login(user_id, password)) {
+      model.addAttribute("errormessage", "ユーザー名またはパスワードが違います。");
       return "login";
     }
     return "redirect:/";

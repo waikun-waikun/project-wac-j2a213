@@ -1,0 +1,46 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebPortal.com</title>
+    <link rel="icon" th:href="@{/img/common/favicon.ico}" href="../static/img/common/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="../static/css/style.css" />
+  </head>
+
+  <body>
+    <header>
+      <a href="#" th:href="@{/}"
+        ><img
+          class="header-logo"
+          th:src="@{/img/common/webportal.png}"
+          src="../static/img/common/webportal.png"
+        /><strong>WebPortal.com</strong></a
+      >
+    </header>
+    <main>
+      <div class="card text-center">
+        <div class="card-content">
+          <h1>パスワードを忘れた場合</h1>
+          <div>
+            <p class="errormessage" th:if="${errormessage}" th:text="${errormassage}"></p>
+            <h4>
+              再設定するユーザーのユーザーIDを入力してください<br />
+              登録されているメールアドレスに再設定用URLを送信します
+            </h4>
+            <form method="post" th:action="@{/reset}">
+              <label for="user_id">ユーザーID(学籍番号)</label>
+              <input id="user_id" type="text" name="user_id" />
+              <button type="submit">確定</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      <!-- .card -->
+    </main>
+    <footer>&copy; YYseminar</footer>
+  </body>
+</html>
