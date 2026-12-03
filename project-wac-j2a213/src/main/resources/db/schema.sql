@@ -1,10 +1,11 @@
-/* テーブル削除：CREATE文と逆順で記載する */
+/* テーブル・ビュー削除：CREATE文と逆順で記載する */
+DROP VIEW IF EXISTS task_k_latest;
 DROP TABLE IF EXISTS task_k;
 DROP TABLE IF EXISTS task_m;
 DROP TABLE IF EXISTS user_d;
 DROP TABLE IF EXISTS user_m;
 
-/* テーブル作成 */
+/* ユーザーマスタ */
 CREATE TABLE user_m (
   user_id   VARCHAR(9) PRIMARY KEY,
   password  VARCHAR(100) NOT NULL,
@@ -14,17 +15,20 @@ CREATE TABLE user_m (
   enabled   BOOLEAN NOT NULL DEFAULT TRUE
 );
 
+/* 年度別ユーザー情報（生徒・教師の所属クラス） */
 CREATE TABLE user_d (
   nendo      INTEGER NOT NULL,
   user_id    VARCHAR(9) NOT NULL REFERENCES user_m (user_id),
   class_id   VARCHAR(4) NOT NULL,
-  syusseki   SMALLINT,
+  syusseki   SMALLINT,  -- 教師は出席番号なし（NULL）
   is_current BOOLEAN NOT NULL,
   PRIMARY KEY (nendo, user_id, class_id)
 );
 
+/* 同じ人の同じクラスで「現在」が重複しないようにする */
 CREATE UNIQUE INDEX uq_user_d_current ON user_d (user_id, class_id) WHERE is_current;
 
+/* 課題マスタ */
 CREATE TABLE task_m (
   task_id  INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   nendo    INTEGER NOT NULL,
@@ -34,6 +38,7 @@ CREATE TABLE task_m (
   UNIQUE (nendo, class_id, kamoku, kadai_no)
 );
 
+/* 課題提出結果（再提出の履歴をすべて残す） */
 CREATE TABLE task_k (
   user_id      VARCHAR(9) NOT NULL REFERENCES user_m (user_id),
   task_id      INTEGER NOT NULL REFERENCES task_m (task_id),
@@ -41,3 +46,10 @@ CREATE TABLE task_k (
   result       BOOLEAN,  -- true=〇, false=×, null=判定待ち
   PRIMARY KEY (user_id, task_id, submitted_at)
 );
+
+/* 最新の提出結果ビュー（生徒×課題ごとに、提出日時が一番新しい1行） */
+CREATE VIEW task_k_latest AS
+SELECT DISTINCT ON (user_id, task_id)
+  user_id, task_id, submitted_at, result
+FROM task_k
+ORDER BY user_id, task_id, submitted_at DESC;
