@@ -22,17 +22,17 @@ public class UserRepository {
    * @param password 取得するユーザーデータのパスワード
    * @return 入力されたユーザーIDのユーザーデータ（存在しない場合はnull）
    */
-  public UserData login(String userId, String password) {
+  public UserData login(String user_id, String password) {
     // ログインチェック
-    final String SQL_LOGIN = "SELECT user_name, role, enabled " +
+    final String SQL_LOGIN = "SELECT user_name, email, role, enabled " +
         "FROM user_m " +
-        "WHERE user_id = :userId " +
+        "WHERE user_id = :user_id " +
         "AND password = :password " +
         "AND enabled = true";
 
     // パラメーターを格納するためのマップを作製
     Map<String, Object> params = new HashMap<>();
-    params.put("userId", userId);
+    params.put("user_id", user_id);
     params.put("password", password);
 
     // データベースのクエリを実行し、結果を取得
@@ -42,9 +42,10 @@ public class UserRepository {
     if (resultList.size() == 1) {
       Map<String, Object> item = resultList.get(0);
       String userName = (String) item.get("user_name");
+      String email = (String) item.get("email");
       String role = (String) item.get("role");
       boolean enabled = (boolean) item.get("enabled");
-      userData = new UserData(userId, "****", userName, role, enabled);
+      userData = new UserData(user_id, "****", userName, email, role, enabled);
     }
     return userData;
   }
