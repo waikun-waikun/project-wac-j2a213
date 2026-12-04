@@ -1,28 +1,36 @@
 {
-    "configurations": [
-        {
-            "type": "java",
-            "name": "ゼミ3",
-            "request": "launch",
-            "mainClass": "com.study.j2a213.webportal.Judge.正誤判定.ゼミ3",
-            "projectName": "project-wac-j2a213"
-        },
-        {
-            "type": "java",
-            "name": "ゼミ",
-            "request": "launch",
-            "mainClass": "com.study.j2a213.webportal.Judge.正誤判定.ゼミ",
-            "projectName": "project-wac-j2a213"
-        },
-        {
-            "type": "java",
-            "name": "Spring Boot-WebportalApplication<project-wac-j2a213>",
-            "request": "launch",
-            "cwd": "${workspaceFolder}",
-            "mainClass": "com.study.j2a213.webportal.WebportalApplication",
-            "projectName": "project-wac-j2a213",
-            "args": "",
-            "envFile": "${workspaceFolder}/.env"
-        }
-    ]
+  "configurations": [
+    {
+      "type": "java",
+      "name": "ゼミ3",
+      "request": "launch",
+      "mainClass": "com.study.j2a213.webportal.Judge.正誤判定.ゼミ3",
+      "projectName": "project-wac-j2a213"
+    },
+    {
+      "type": "java",
+      "name": "ゼミ",
+      "request": "launch",
+      "mainClass": "com.study.j2a213.webportal.Judge.正誤判定.ゼミ",
+      "projectName": "project-wac-j2a213"
+    },
+    {
+      "type": "java",
+      "name": "Spring Boot-WebportalApplication<project-wac-j2a213>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "com.study.j2a213.webportal.WebportalApplication",
+      "projectName": "project-wac-j2a213",
+      "args": "",
+      "envFile": "${workspaceFolder}/.env"
+    }
+    // ,
+    // {
+    //   "type": "java",
+    //   "name": "Spring Boot App",
+    //   "request": "launch",
+    //   "mainClass": "com.study.j2a213.webportal.WebportalApplication",
+    //   "envFile": "${workspaceFolder}/.env"
+    // }
+  ]
 }
