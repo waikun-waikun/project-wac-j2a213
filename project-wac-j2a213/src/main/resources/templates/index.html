@@ -27,7 +27,7 @@
           <a href="#" th:href="@{/login}" class="btn btn-secondary"></a>
           <h1>ログイン</h1>
           <div>
-            <p class="errormessage" th:if="${errormessage}" th:text="${errormassage}"></p>
+            <p class="errormessage" th:if="${errormessage}" th:text="${errormessage}"></p>
 
             <form method="post" th:action="@{/login}">
               <label for="user_id">ユーザーID(学籍番号)</label>
