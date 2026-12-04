@@ -146,7 +146,12 @@
         border:1px solid #000000;
         padding:1px 6px;
     }
-
+    
+    a.file-status {
+        text-decoration:none;
+        color:inherit;
+        cursor:pointer;
+    }
     .file-remove {
         cursor:pointer;
         background:#ffffff;
