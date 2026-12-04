@@ -20,15 +20,17 @@ public class Judge {
 
                 int data;
                 while(true){
-                while ((data = filereader.read()) != ' ') {
-                    DB_id += (char)data;
+                    while ((data = filereader.read()) != ' ') {
+                        
+                        DB_id += (char)data;
+                    }
+                    if(!(DB_id.equals(""))){
+                        break;
+                    }
                 }
-                if(!(DB_id.equals(""))){
-                    break;
-                }
-            }
             }
             //ここで各メソッドへの仕分けをするよ
+            System.out.println("DB_id：" + DB_id);
             if(DB_id.toUpperCase().equals("SELECT")){
                 DB_Select(Path,Ans_Dir);
             }else if(DB_id.toUpperCase().equals("INSERT")){
@@ -71,7 +73,7 @@ public class Judge {
         }
     }
 
-    
+
 
     public static String Selecty(String Path) {
         Connection con = null;
