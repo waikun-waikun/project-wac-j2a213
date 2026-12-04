@@ -51,6 +51,13 @@ fileInput.addEventListener('change', function () {
     fileInput.value = '';
 });
 
+dropZone.addEventListener('click',function(e) {
+    if(e.target.closest('button,a,label,input')) {
+        return;
+    }
+    fileInput.click();
+})
+
 function addFiles(files) {
     Array.prototype.forEach.call(files, function (file) {
         var isDuplicate = fileItems.some(function (item) {
@@ -85,6 +92,8 @@ startBtn.addEventListener('click', function () {
     uploadNext();
 });
 
+var hasUploadedInBatch = false;
+
 function uploadNext() {
     var item = null;
     for (var i = 0; i < fileItems.length; i++) {
@@ -95,11 +104,14 @@ function uploadNext() {
     }
 
     if (!item) {
-        showToast('すべての送信が完了しました');
+        if(hasUploadedInBatch) {
+            showToast('すべての送信が完了しました');
+            hasUploadedInBatch = false;
+        }     
         render();
-        return;
+        return;   
     }
-
+    hasUploadedInBatch = true;
     item.status = 'uploading';
     render();
 
@@ -123,11 +135,13 @@ function uploadNext() {
                 item.status = 'error';
                 item.errorMessage = 'サーバー側でエラーが発生しました';
             }
+            render();
             uploadNext();
         })
         .catch(function () {
             item.status = 'error';
             item.errorMessage = '送信に失敗しました';
+            render();
             uploadNext();
         });
 }
