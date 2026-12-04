@@ -91,8 +91,22 @@ studentCellItems.forEach((cell) => {
     cell.onclick = () => {
         const studentData = document.getElementById('active3').textContent + cell.querySelector('.student-number').textContent + ' / ' + document.getElementById('active2').textContent;
         alert('課題結果画面[ ' + studentData + ' ]に遷移');
+    
+        const active3Text = document.getElementById('active3').textContent;
+        const studentNumber = cell.querySelector('.student-number').textContent;
+        const active2Text = document.getElementById('active2').textContent;
+
+        sessionStorage .setItem('studentData', studentData);
+        sessionStorage.setItem('active3Data', active3Text);
+        sessionStorage.setItem('studentNumberData', studentNumber);
+        sessionStorage.setItem('active2Data', active2Text);
+
+        location.href = 'teacherResult.html';
     };
 });
+
+
+
 
 /*------------------------以下テストデータ------------------------*/
 
