@@ -133,7 +133,7 @@ function uploadNext() {
                 item.status = 'done';
             } else {
                 item.status = 'error';
-                item.errorMessage = 'サーバー側でエラーが発生しました';
+                item.errorMessage = text;
             }
             render();
             uploadNext();
