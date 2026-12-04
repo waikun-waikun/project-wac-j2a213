@@ -28,6 +28,7 @@ dependencies {
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	implementation 'com.fasterxml.jackson.core:jackson-core'
 	implementation 'org.apache.httpcomponents:httpclient:4.5.14'
+	implementation 'org.springframework.security:spring-security-crypto'
 }
 
 tasks.named('test') {

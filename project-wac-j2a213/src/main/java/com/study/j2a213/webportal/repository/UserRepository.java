@@ -7,6 +7,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.study.j2a213.webportal.bean.UserData;
 
@@ -14,11 +15,13 @@ import com.study.j2a213.webportal.bean.UserData;
 public class UserRepository {
   @Autowired
   private NamedParameterJdbcTemplate jdbc;
+  @Autowired
+  private PasswordEncoder passwordEncoder;
 
   /**
-   * 入力されたユーザーIDとパスワードにマッチする弓座データを取得します。
+   * 入力されたユーザーIDとパスワードにマッチするユーザーデータを取得します。
    *
-   * @param userId   取得するユーザーデータのユーザーID
+   * @param user_id  取得するユーザーデータのユーザーID
    * @param password 取得するユーザーデータのパスワード
    * @return 入力されたユーザーIDのユーザーデータ（存在しない場合はnull）
    */
@@ -29,6 +32,8 @@ public class UserRepository {
         "WHERE user_id = :user_id " +
         "AND password = :password " +
         "AND enabled = true";
+
+    password = passwordEncoder.encode(password);
 
     // パラメーターを格納するためのマップを作製
     Map<String, Object> params = new HashMap<>();
