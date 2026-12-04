@@ -22,7 +22,6 @@ public class Judge {
                 while(true){
                 while ((data = filereader.read()) != ' ') {
                     DB_id += (char)data;
-                    System.out.print((char) data);
                 }
                 if(!(DB_id.equals(""))){
                     break;
@@ -89,7 +88,6 @@ public class Judge {
 
                 int data;
                 while ((data = filereader.read()) != -1) {
-                    System.out.print((char) data);
                     s += (char) data;
                 }
                 System.out.println();
@@ -193,7 +191,7 @@ public class Judge {
 
             conn = DriverManager.getConnection(url, user, password);
             stmt = conn.createStatement();
-            rs = stmt.executeQuery("select * from 生徒");
+            rs = stmt.executeQuery("select * from user_m");
             
 
             PreparedStatement preStatement = conn.prepareStatement(s);
@@ -211,7 +209,7 @@ public class Judge {
             conn.setAutoCommit(false);
             PreparedStatement ps = conn.prepareStatement(s);
             ps.executeUpdate();
-            rs = stmt.executeQuery("select * from 生徒");
+            rs = stmt.executeQuery("select * from user_m");
             
             while (rs.next()) {
                 try {
@@ -220,11 +218,10 @@ public class Judge {
                         st_ans += col;
                     }
                 } catch (Exception A) {
-
+                    System.out.println("はにゃはにゃチャンネル");
                 }
 
             }
-            System.out.println(st_ans.replace(stu_ans,""));
 
             rs.close();
             stmt.close();
