@@ -47,9 +47,9 @@ public class Judge {
         String stu_ans = Selecty(Path);
         String ans = Selecty(Ans_Path);
 
-        System.out.println(stu_ans);
+        System.out.println("生徒側の回答：" + stu_ans);
         System.out.println("-------------------------");
-        System.out.println(ans);
+        System.out.println("模範解答：" + ans);
         if(stu_ans == null ){
             System.out.println("生徒の出力結果がnullです。処理を中断します。");
         }else if (stu_ans.equals(ans)) {
@@ -62,14 +62,16 @@ public class Judge {
     public void DB_Insert(String Path,String Ans_Path){
         String stu_ans = Inserty(Path);
         String ans = Inserty(Ans_Path);
-        System.out.println(stu_ans);
-        System.out.println(ans);
+        System.out.println("生徒側の回答：" + stu_ans);
+        System.out.println("模範解答：" + ans);
         if (stu_ans.equals(ans)) {
             System.out.println("正解！");
         } else {
             System.out.println("不正解！");
         }
     }
+
+    
 
     public static String Selecty(String Path) {
         Connection con = null;
