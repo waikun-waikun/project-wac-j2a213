@@ -105,7 +105,15 @@ function uploadNext() {
 
     if (!item) {
         if(hasUploadedInBatch) {
-            showToast('すべての送信が完了しました');
+            var errorCount = fileItems.filter(function (f) {
+                return f.status === 'error';
+            }).length;
+
+            if(errorCount > 0) {
+                showToast('送信に失敗したファイルがあります (エラー ' + errorCount + '）件');
+            } else {
+                showToast('すべての送信が完了しました');
+            }
             hasUploadedInBatch = false;
         }     
         render();
