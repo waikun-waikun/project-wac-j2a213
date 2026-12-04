@@ -4,7 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.study.j2a213.webportal.bean.UserData;
+import com.study.j2a213.webportal.bean.WebPortal_UserData;
 import com.study.j2a213.webportal.repository.UserRepository;
 
 import jakarta.servlet.http.HttpSession;
@@ -32,7 +32,7 @@ public class LoginService {
    */
   public boolean login(String user_id, String password) {
 
-    UserData userData = userRepository.login(user_id, password);
+    WebPortal_UserData userData = userRepository.login(user_id, password);
 
     if (userData == null) {
       return false;
@@ -59,7 +59,7 @@ public class LoginService {
    * @return ログイン中のユーザーのユーザーID
    */
   public String getLoginUserId() {
-    UserData userData = (UserData) session.getAttribute(SESSION_USER_DATA_KEY);
+    WebPortal_UserData userData = (WebPortal_UserData) session.getAttribute(SESSION_USER_DATA_KEY);
 
     if (userData == null) {
       return "Unknown User";
@@ -73,7 +73,7 @@ public class LoginService {
    * @return ログイン中の場合true
    */
   public boolean isLogin() {
-    UserData userData = (UserData) session.getAttribute(SESSION_USER_DATA_KEY);
+    WebPortal_UserData userData = (WebPortal_UserData) session.getAttribute(SESSION_USER_DATA_KEY);
     return userData != null;
   }
 }
