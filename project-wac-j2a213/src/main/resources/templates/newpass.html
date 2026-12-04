@@ -27,8 +27,8 @@
         <div class="card-content">
           <h1>パスワード設定</h1>
           <div>
-            <p class="errormessage" th:if="${errormessage}" th:text="${errormassage}"></p>
-            <h4>新しいパスワードを入力してください<br /></h4>
+            <p class="errormessage" th:if="${errormessage}" th:text="${errormessage}"></p>
+            <h4>新しいパスワードを入力してください</h4>
             <form method="post" th:action="@{/reset}">
               <!-- エラー再表示時に遷移元を維持するコード -->
               <input type="hidden" name="from" th:value="${from}" />

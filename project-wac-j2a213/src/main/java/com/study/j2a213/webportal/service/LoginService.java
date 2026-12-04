@@ -26,13 +26,13 @@ public class LoginService {
   /**
    * ログイン処理を行います。
    *
-   * @param userId   ユーザーID
+   * @param user_id   ユーザーID
    * @param password パスワード
    * @return ログイン成功時はtrue、失敗時はfalse
    */
-  public boolean login(String userId, String password) {
+  public boolean login(String user_id, String password) {
 
-    UserData userData = userRepository.login(userId, password);
+    UserData userData = userRepository.login(user_id, password);
 
     if (userData == null) {
       return false;
@@ -64,7 +64,7 @@ public class LoginService {
     if (userData == null) {
       return "Unknown User";
     }
-    return userData.userId();
+    return userData.user_id();
   }
 
   /**
