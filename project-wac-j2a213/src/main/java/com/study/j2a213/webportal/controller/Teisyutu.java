@@ -46,14 +46,6 @@ private static final String ANS_DIR = "P:/2026_J2/ゼミ用/解答/";
 
         if (!file.isEmpty()) {
             try {
-            //サーバーに保存
-                File dest = new File(UPLOAD_DIR + file.getOriginalFilename());
-                file.transferTo(dest);
-
-                System.out.println("保存成功: " + file.getOriginalFilename());
-                File fi = new File(UPLOAD_DIR + file.getOriginalFilename());
-            
-                FileReader filereader = new FileReader(fi);
                 String fileName = new File(UPLOAD_DIR + file.getOriginalFilename()).getName();
 
                 int data;
@@ -79,6 +71,15 @@ private static final String ANS_DIR = "P:/2026_J2/ゼミ用/解答/";
                 }else{
                     judge.Judge(UPLOAD_DIR + file.getOriginalFilename(),Ans_Dir);
                 }
+
+            //サーバーに保存
+                File dest = new File(UPLOAD_DIR + file.getOriginalFilename());
+                file.transferTo(dest);
+
+                System.out.println("保存成功: " + file.getOriginalFilename());
+                File fi = new File(UPLOAD_DIR + file.getOriginalFilename());
+            
+                FileReader filereader = new FileReader(fi);
                 
 
                 } catch (IOException e) {
