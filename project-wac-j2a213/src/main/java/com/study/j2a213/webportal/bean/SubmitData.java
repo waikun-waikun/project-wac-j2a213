@@ -1,6 +1,6 @@
 package com.study.j2a213.webportal.bean;
 
-public record UserData(
+public record SubmitData(
     int nendo,
 
     String user_id,

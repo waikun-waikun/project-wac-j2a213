@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import com.study.j2a213.webportal.bean.UserData;
+import com.study.j2a213.webportal.bean.SubmitData;
 import com.study.j2a213.webportal.bean.WebPortal_UserData;
 
 @Repository 
