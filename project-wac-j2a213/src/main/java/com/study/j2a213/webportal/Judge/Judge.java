@@ -20,16 +20,17 @@ public class Judge {
 
                 int data;
                 while(true){
-                while ((data = filereader.read()) != ' ') {
-                    DB_id += (char)data;
-                    System.out.print((char) data);
+                    while ((data = filereader.read()) != ' ') {
+                        
+                        DB_id += (char)data;
+                    }
+                    if(!(DB_id.equals(""))){
+                        break;
+                    }
                 }
-                if(!(DB_id.equals(""))){
-                    break;
-                }
-            }
             }
             //ここで各メソッドへの仕分けをするよ
+            System.out.println("DB_id：" + DB_id);
             if(DB_id.toUpperCase().equals("SELECT")){
                 DB_Select(Path,Ans_Dir);
             }else if(DB_id.toUpperCase().equals("INSERT")){
@@ -48,9 +49,9 @@ public class Judge {
         String stu_ans = Selecty(Path);
         String ans = Selecty(Ans_Path);
 
-        System.out.println(stu_ans);
+        System.out.println("生徒側の回答：" + stu_ans);
         System.out.println("-------------------------");
-        System.out.println(ans);
+        System.out.println("模範解答：" + ans);
         if(stu_ans == null ){
             System.out.println("生徒の出力結果がnullです。処理を中断します。");
         }else if (stu_ans.equals(ans)) {
@@ -63,14 +64,16 @@ public class Judge {
     public void DB_Insert(String Path,String Ans_Path){
         String stu_ans = Inserty(Path);
         String ans = Inserty(Ans_Path);
-        System.out.println(stu_ans);
-        System.out.println(ans);
+        System.out.println("生徒側の回答：" + stu_ans);
+        System.out.println("模範解答：" + ans);
         if (stu_ans.equals(ans)) {
             System.out.println("正解！");
         } else {
             System.out.println("不正解！");
         }
     }
+
+
 
     public static String Selecty(String Path) {
         Connection con = null;
@@ -89,7 +92,6 @@ public class Judge {
 
                 int data;
                 while ((data = filereader.read()) != -1) {
-                    System.out.print((char) data);
                     s += (char) data;
                 }
                 System.out.println();
@@ -193,7 +195,7 @@ public class Judge {
 
             conn = DriverManager.getConnection(url, user, password);
             stmt = conn.createStatement();
-            rs = stmt.executeQuery("select * from 生徒");
+            rs = stmt.executeQuery("select * from user_m");
             
 
             PreparedStatement preStatement = conn.prepareStatement(s);
@@ -211,7 +213,7 @@ public class Judge {
             conn.setAutoCommit(false);
             PreparedStatement ps = conn.prepareStatement(s);
             ps.executeUpdate();
-            rs = stmt.executeQuery("select * from 生徒");
+            rs = stmt.executeQuery("select * from user_m");
             
             while (rs.next()) {
                 try {
@@ -220,11 +222,10 @@ public class Judge {
                         st_ans += col;
                     }
                 } catch (Exception A) {
-
+                    System.out.println("はにゃはにゃチャンネル");
                 }
 
             }
-            System.out.println(st_ans.replace(stu_ans,""));
 
             rs.close();
             stmt.close();

@@ -1,7 +1,7 @@
 var UPLOAD_URL = 'http://localhost:8080/upload';
 var ALLOWED_EXTENSIONS = ['sql', 'java', 'py'];
 var MAX_SIZE = 100 * 1024; // 100KBを上限にする
-var TOAST_DURATION_MS = 3000;
+var TOAST_DURATION_MS = 10000;
 
 var STATUS_LABEL = {
     waiting: '待機',
@@ -51,6 +51,13 @@ fileInput.addEventListener('change', function () {
     fileInput.value = '';
 });
 
+dropZone.addEventListener('click',function(e) {
+    if(e.target.closest('button,a,label,input')) {
+        return;
+    }
+    fileInput.click();
+})
+
 function addFiles(files) {
     Array.prototype.forEach.call(files, function (file) {
         var isDuplicate = fileItems.some(function (item) {
@@ -85,6 +92,8 @@ startBtn.addEventListener('click', function () {
     uploadNext();
 });
 
+var hasUploadedInBatch = false;
+
 function uploadNext() {
     var item = null;
     for (var i = 0; i < fileItems.length; i++) {
@@ -95,11 +104,22 @@ function uploadNext() {
     }
 
     if (!item) {
-        showToast('すべての送信が完了しました');
-        render();
-        return;
-    }
+        if(hasUploadedInBatch) {
+            var errorCount = fileItems.filter(function (f) {
+                return f.status === 'error';
+            }).length;
 
+            if(errorCount > 0) {
+                showToast('送信に失敗したファイルがあります (エラー ' + errorCount + '件）');
+            } else {
+                showToast('すべての送信が完了しました');
+            }
+            hasUploadedInBatch = false;
+        }     
+        render();
+        return;   
+    }
+    hasUploadedInBatch = true;
     item.status = 'uploading';
     render();
 
@@ -121,13 +141,15 @@ function uploadNext() {
                 item.status = 'done';
             } else {
                 item.status = 'error';
-                item.errorMessage = 'サーバー側でエラーが発生しました';
+                item.errorMessage = text;
             }
+            render();
             uploadNext();
         })
         .catch(function () {
             item.status = 'error';
             item.errorMessage = '送信に失敗しました';
+            render();
             uploadNext();
         });
 }
