@@ -33,6 +33,10 @@
         </ul>
 
         <ul id="task-list" class="task-list">
+            <li th:each="task : ${tasks}">
+                <span th:text="${task.kadai_name}"></span>
+            </li>
+            <!--
             <li>subject_task1</li>
             <li>subject_task2</li>
             <li>subject_task3</li>
@@ -53,6 +57,7 @@
             <li>subject_task18</li>
             <li>subject_task19</li>
             <li>subject_task20</li>
+            -->
         </ul>
     </div>
 
