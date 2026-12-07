@@ -61,15 +61,6 @@ CREATE TABLE task_k (
   text         VARCHAR,
   kekka      VARCHAR,
   PRIMARY KEY (user_id, task_id, submitted_at)
-    user_id VARCHAR(9) NOT NULL REFERENCES user_m (user_id),
-    task_id INTEGER NOT NULL REFERENCES task_m (task_id),
-    submitted_at TIMESTAMP NOT NULL,
-    result BOOLEAN, -- true=〇, false=×, null=判定待ち
-    PRIMARY KEY (
-        user_id,
-        task_id,
-        submitted_at
-    )
 );
 
 /* 最新の提出結果ビュー（生徒×課題ごとに、提出日時が一番新しい1行） */
