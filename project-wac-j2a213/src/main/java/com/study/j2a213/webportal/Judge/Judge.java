@@ -1,6 +1,7 @@
 package com.study.j2a213.webportal.Judge;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.sql.*;
 import java.util.ArrayList;
 
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Service;
 @Service 
 public class Judge {
     Connection conn = null;
+    
 
     final String url = "jdbc:postgresql://127.0.0.1:5432/postgres";        
     final String user = "postgres";
@@ -399,6 +401,62 @@ public class Judge {
 
         }
     }
-}
+    
+        public void Python(){
+            String ans = HAHAHA("ゼミ6.py");
+            String Stu_ans = HAHAHA("ゼミ6_ans.py");
+    
+            if(ans.equals(Stu_ans)){
+                System.out.println("正解！！");
+            }else{
+                System.out.println("不正解！！");
+            }
+        }
+    
+    
+    
+        public static String HAHAHA (String Path){
+            try{
+                System.out.println(System.getProperty("user.dir"));
+                ProcessBuilder pd = new ProcessBuilder("C:\\Users\\s20252049\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe","-X","utf8", Path);
+                // Python側のエラーも受け取る
+                pd.redirectErrorStream(true);
+    
+    
+                Process process = pd.start();
+            BufferedReader reader = new BufferedReader(
+                new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8));
+    
+                StringBuilder result = new StringBuilder();
+                String line;
+                String pythonOutput = "";
+    
+                while((line = reader.readLine()) != null){
+                    System.out.println("Python:" + line);
+                    pythonOutput = line;
+                }
+                process.waitFor();
+    
+                int resul = process.waitFor();
+                System.out.println("終了コード" + resul);
+    
+    
+                
+                
+    
+                return pythonOutput;
+            }catch(Exception e){
+                System.out.println("バグったよ");
+                e.printStackTrace();
+                return Path;
+            }
+    
+    
+        }
+    
+    }
+    
+    
+
 
 
