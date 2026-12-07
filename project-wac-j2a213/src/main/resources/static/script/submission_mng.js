@@ -9,7 +9,7 @@ subListItems.forEach((li, index) => {
 const taskList = document.getElementById('task-list');
 
 document.addEventListener('DOMContentLoaded', () => {
-    listSet(1);
+    // listSet(1);
 });
 
 function listSet(index) {
