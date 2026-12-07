@@ -6,7 +6,7 @@ var TOAST_DURATION_MS = 10000;
 var STATUS_LABEL = {
     waiting: '待機',
     uploading: '送信中',
-    done: '完了',
+    done: '内容確認へ',
     error: 'エラー'
 };
 
@@ -197,7 +197,13 @@ function createFileItem(item, isUploading) {
     size.className = 'file-size';
     size.textContent = formatSize(item.file.size);
 
-    var status = document.createElement('span');
+    var status;
+    if(item.status === 'done') {
+        status = document.createElement('a');
+        status.href = '/studentResult';
+    } else {
+        status = document.createElement('span');
+    }
     status.className = 'file-status';
     status.textContent = STATUS_LABEL[item.status];
 

@@ -10,11 +10,11 @@ import org.springframework.stereotype.Repository;
 
 import com.study.j2a213.webportal.bean.SubmitData;
 
-@Repository 
+@Repository
 
 public class SubmitRepository {
-    
-    @Autowired 
+
+    @Autowired
     private NamedParameterJdbcTemplate jdbc;
 
     public List<Map<String, Object>> getUserList(String class_id) {
