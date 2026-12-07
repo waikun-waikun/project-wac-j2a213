@@ -54,6 +54,13 @@ CREATE TABLE task_m (
 
 /* 課題提出結果（再提出の履歴をすべて残す） */
 CREATE TABLE task_k (
+  user_id      VARCHAR(9) NOT NULL REFERENCES user_m (user_id),
+  task_id      INTEGER NOT NULL REFERENCES task_m (task_id),
+  submitted_at TIMESTAMP NOT NULL,
+  result       BOOLEAN,  -- true=〇, false=×, null=判定待ち
+  text         VARCHAR,
+  kekka      VARCHAR,
+  PRIMARY KEY (user_id, task_id, submitted_at)
     user_id VARCHAR(9) NOT NULL REFERENCES user_m (user_id),
     task_id INTEGER NOT NULL REFERENCES task_m (task_id),
     submitted_at TIMESTAMP NOT NULL,

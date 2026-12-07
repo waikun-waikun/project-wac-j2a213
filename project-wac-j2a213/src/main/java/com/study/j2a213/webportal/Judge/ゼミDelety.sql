@@ -1,2 +1,2 @@
-delete from user_m   
-    where user_id = 's00000001';
+delete from user_d   
+    where nendo = 2026;

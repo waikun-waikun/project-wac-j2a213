@@ -2,10 +2,35 @@ package com.study.j2a213.webportal.Judge;
 
 import java.io.*;
 import java.sql.*;
+import java.util.ArrayList;
+
 import org.springframework.stereotype.Service;
 
 @Service 
 public class Judge {
+    Connection conn = null;
+
+    final String url = "jdbc:postgresql://127.0.0.1:5432/postgres";        
+    final String user = "postgres";
+    final String password = "postgres";
+
+    public void akino(String text,String Result,boolean ok){
+        String SQL = ("INSERT INTO task_k (user_id,task_id,submitted_at,result,text,kekka)" + "VALUES (?,?,now(),?,?,?)");
+
+        try (Connection c = DriverManager.getConnection(url,user,password);
+            PreparedStatement ps = c.prepareStatement(SQL)){
+            ps.setString(1, "s00000001");
+            ps.setInt(2, 5);
+            ps.setBoolean(3, ok);
+            ps.setString(4,text);
+            ps.setString(5,Result);
+            ps.executeUpdate();
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+    }
+    
+
     public void Judge(String Path,String Ans_Dir){
         File file = new File(Path);
         String DB_id = ""; //DBが何文なのかを識別するために使うよ
@@ -29,12 +54,15 @@ public class Judge {
                     }
                 }
             }
+
             //ここで各メソッドへの仕分けをするよ
             System.out.println("DB_id：" + DB_id);
             if(DB_id.toUpperCase().equals("SELECT")){
                 DB_Select(Path,Ans_Dir);
             }else if(DB_id.toUpperCase().equals("INSERT")){
                 DB_Insert(Path,Ans_Dir);
+            }else if(DB_id.toUpperCase().equals("DELETE")){
+                DB_Delete(Path,Ans_Dir);
             }else{
                 System.out.println("知らんSQL文らしい");
             }
@@ -52,14 +80,19 @@ public class Judge {
         System.out.println("生徒側の回答：" + stu_ans);
         System.out.println("-------------------------");
         System.out.println("模範解答：" + ans);
-        if(stu_ans == null ){
-            System.out.println("生徒の出力結果がnullです。処理を中断します。");
-        }else if (stu_ans.equals(ans)) {
-            System.out.println("正解！");
-        } else {
-            System.out.println("不正解！");
+
+        boolean ok = stu_ans != null && stu_ans.equals(ans);
+
+        System.out.println(ok ? "正解！" : "不正解！");
+
+        try{
+            String sql = java.nio.file.Files.readString(java.nio.file.Path.of(Path));
+            akino(sql,stu_ans,ok);
+        }catch (IOException e){
+            e.printStackTrace();
         }
     }
+
 
     public void DB_Insert(String Path,String Ans_Path){
         String stu_ans = Inserty(Path);
@@ -73,9 +106,20 @@ public class Judge {
         }
     }
 
+    public void DB_Delete(String Path,String Ans_Path) throws IOException {
+        String stu_ans = Delety(Path);
+        String ans = Delety(Ans_Path);
+        System.out.println("生徒側の回答：" + stu_ans);
+        System.out.println("模範解答" + ans);
+        if (stu_ans.equals(ans)) {
+            System.out.println("正解！");
+        } else {
+            System.out.println("不正解！");
+        }
+    }
 
 
-    public static String Selecty(String Path) {
+    public String Selecty(String Path) {
         Connection con = null;
         Statement stmt = null;
         ResultSet rs = null;
@@ -152,7 +196,7 @@ public class Judge {
 
 
 
-    public static String Inserty(String Path) {
+    public String Inserty(String Path) {
         Connection con = null;
         Statement stmt = null;
         ResultSet rs = null;
@@ -243,7 +287,118 @@ public class Judge {
             return (st_ans.replace(stu_ans,""));
 
         }
-}
+    }
+
+    public String Delety(String Path){
+        Connection con = null;
+        Statement stmt = null;
+        ResultSet rs = null;
+        String s = "";
+        String col = "";
+        ArrayList<String> A = new ArrayList<>();
+        ArrayList<String> B = new ArrayList<>();
+
+        // SQL文のインポート
+        try {
+            File file = new File(Path);
+            if (file.exists()) {
+
+                FileReader filereader = new FileReader(file);
+
+                int data;
+                while ((data = filereader.read()) != -1) {
+                    System.out.print((char) data);
+                    s += (char) data;
+                }
+
+                System.out.println();
+                filereader.close();
+                System.out.println();
+
+            } else {
+                System.out.println("ファイルは存在しません");
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        Connection conn = null;
+
+        String url = "jdbc:postgresql://127.0.0.1:5432/postgres";
+        String user = "postgres";
+        String password = "postgres";
+
+        try {
+
+            conn = DriverManager.getConnection(url, user, password);
+            stmt = conn.createStatement();
+            rs = stmt.executeQuery("select * from user_m");
+            
+
+            
+            while (rs.next()) {
+                String stu_ans = "";
+                try {
+                    
+                    for (int y = 1;; y++) {
+                        col = rs.getString(y);
+                        stu_ans += col;
+                    }
+                    
+                } catch (Exception C) {
+                    A.add(stu_ans);
+                }
+
+            }
+            PreparedStatement preStatement = conn.prepareStatement(s);
+            conn.setAutoCommit(false);
+            PreparedStatement ps = conn.prepareStatement(s);
+            ps.executeUpdate();
+            rs = stmt.executeQuery("select * from user_m");
+            
+            while (rs.next()) {
+                String st_ans = "";
+                try {
+                    
+                    for (int y = 1;; y++) {
+                        col = rs.getString(y);
+                        st_ans += col;
+                    }
+                    
+                } catch (Exception Z) {
+                    B.add(st_ans);
+                }
+
+            }
+            A.removeAll(B);
+            System.out.println(A);
+
+            rs.close();
+            stmt.close();
+            System.out.println();
+            String k = String.join("",A);
+            return (k);
+        } catch (SQLException e) {
+            e.printStackTrace();String k = String.join("",A);
+            System.out.println(k);
+            return (k);
+        } finally {
+            try {
+                if (conn != null) {
+                    conn.close();
+                    
+                }
+            } catch (SQLException e) {
+                System.out.println(e);
+                e.printStackTrace();
+                String k = String.join("",A);
+            System.out.println(k);
+            return (k);
+            }
+            
+
+        }
+    }
 }
 
 
