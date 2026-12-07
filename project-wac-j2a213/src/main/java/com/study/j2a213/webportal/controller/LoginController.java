@@ -38,9 +38,13 @@ public class LoginController {
     // ログイン処理
     if (!loginService.login(user_id, password)) {
       model.addAttribute("errormessage", "ユーザー名またはパスワードが違います。");
-      return "login";
+      return "/index";
     }
-    return "redirect:/index";
+
+    if (user_id.substring(0, 1).equals("t")) {
+      return "redirect:/submission";
+    }
+    return "redirect:/teisyutu";
   }
 
   /**
