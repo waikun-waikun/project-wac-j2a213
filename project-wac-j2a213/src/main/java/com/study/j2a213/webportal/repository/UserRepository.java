@@ -9,6 +9,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
+import com.study.j2a213.webportal.bean.TokenGenerator;
 import com.study.j2a213.webportal.bean.UserData;
 
 @Repository
@@ -17,6 +18,8 @@ public class UserRepository {
   private NamedParameterJdbcTemplate jdbc;
   @Autowired
   private BCryptPasswordEncoder passwordEncoder;
+  @Autowired
+  private TokenGenerator tokenGenerator;
 
   /**
    * 入力されたユーザーIDとパスワードにマッチするユーザーデータを取得します。
@@ -59,17 +62,18 @@ public class UserRepository {
     return userData;
   }
 
-  public boolean setLoginNow(String user_id) {
-    final String SQL_SET_LOGIN_NOW = "insert into login_now (user_id, login_at, token) values (:user_id, NOW(),:token)"
+  public boolean setToken(String user_id, String rawToken) {
+    final String SQL_SET_LOGIN_NOW = "insert into token (user_id, login_at, token) values (:user_id, NOW(),:token)"
         +
         " ON CONFLICT (user_id) DO UPDATE SET login_at = EXCLUDED.login_at, token = EXCLUDED.token;";
+
+    String tokenHash = tokenGenerator.sha256Hex(rawToken);
 
     // パラメーターを格納するためのマップを作製
     Map<String, Object> params = new HashMap<>();
     params.put("user_id", user_id);
-    params.put("token", "dummy_token"); // ここで適切なトークンを生成して設定する必要があります
-    jdbc.update(SQL_SET_LOGIN_NOW, params);
-
-    return true;
+    params.put("token", tokenHash);
+    int updatedRows = jdbc.update(SQL_SET_LOGIN_NOW, params);
+    return updatedRows == 1;
   }
 }
