@@ -17,10 +17,8 @@ public class SubmitController {
     @Autowired 
     private SubmitRepository submitRepository;
     
-    @GetMapping("/")
+    @GetMapping("/submission")
     public String submit(Model model) {
-        // List<Map<String, Object>> userList = submitRepository.getUserList("j2A1");
-
         String user_id = "s00000001";
         int nendo = 2026;
 
@@ -31,6 +29,8 @@ public class SubmitController {
         List<Map<String, Object>> taskList = submitRepository.getTaskList(user_id, nendo);
 
         model.addAttribute("tasks", taskList);
+
+        System.out.println(taskList);
 
         return "submission_mng";
     }

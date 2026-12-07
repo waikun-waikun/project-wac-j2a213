@@ -19,8 +19,6 @@ public class ResultController {
         System.out.println("生徒番号: " + request.getStudentNo());
         System.out.println("課題番号: " + request.getTaskNo());
 
-        // データベースの処理記述部分
-
         return request;
     }
 }

@@ -28,8 +28,8 @@ public class Teisyutu {
 
 
 // 保存先フォルダのパス
-private static final String UPLOAD_DIR = "P:/2026_J2/ゼミ用/";
-private static final String ANS_DIR = "P:/2026_J2/ゼミ用/解答/";
+private static final String UPLOAD_DIR = "P:/2026_J2/ゼミYY/";
+private static final String ANS_DIR = "P:/2026_J2/ゼミYY/解答/";
 @GetMapping("/teisyutu")
 @ResponseBody
     public String index() {
