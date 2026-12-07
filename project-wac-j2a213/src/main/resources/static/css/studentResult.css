@@ -1,0 +1,20 @@
+.site-header {
+        border-bottom:2px solid #676363;
+        padding-bottom:3px;
+        width:100%;
+    }
+    
+    .v-middle {
+        vertical-align: middle; 
+        display: inline-block; 
+        width: 90px; 
+        position: relative; 
+        top: -40px;
+    }
+
+    .example {
+        width:100%;
+        max-width:999px;
+        margin:0 auto;
+        box-sizing:border-box;
+    }
