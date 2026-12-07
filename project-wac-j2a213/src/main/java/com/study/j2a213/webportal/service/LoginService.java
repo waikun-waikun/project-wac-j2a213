@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.study.j2a213.webportal.bean.UserData;
+import com.study.j2a213.webportal.bean.TokenGenerator;
 import com.study.j2a213.webportal.repository.UserRepository;
 
 import jakarta.servlet.http.HttpSession;
@@ -22,6 +23,10 @@ public class LoginService {
   /** ユーザーリポジトリ */
   @Autowired
   private UserRepository userRepository;
+
+  /** トークン生成器 */
+  @Autowired
+  private TokenGenerator tokenGenerator;
 
   /**
    * ログイン処理を行います。
@@ -74,5 +79,16 @@ public class LoginService {
   public boolean isLogin() {
     UserData userData = (UserData) session.getAttribute(SESSION_USER_DATA_KEY);
     return userData != null;
+  }
+
+  /**
+   * トークンを生成してDBに保存します。
+   *
+   * @return トークンの生成に成功した場合はtrue、失敗した場合はfalse
+   */
+  public boolean addToken() {
+    String rawToken = tokenGenerator.generateRawToken();
+    // メールでトークンをURLに埋め込んで送信する
+    return userRepository.setToken(getLoginUserId(), rawToken);
   }
 }
