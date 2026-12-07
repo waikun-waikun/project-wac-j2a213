@@ -40,8 +40,6 @@ public class LoginService {
 
     // セッションにユーザー情報を保存
     session.setAttribute(SESSION_USER_DATA_KEY, userData);
-    // login_nowにログイン情報をセット
-    // userRepository.setLoginNow(user_id);
 
     return true;
   }
