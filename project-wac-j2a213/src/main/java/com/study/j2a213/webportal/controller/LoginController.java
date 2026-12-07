@@ -42,9 +42,9 @@ public class LoginController {
     }
 
     if (user_id.substring(0, 1).equals("t")) {
-      return "redirect:/submission";
+      return "submission";
     }
-    return "redirect:/teisyutu";
+    return "teisyutu";
   }
 
   /**
