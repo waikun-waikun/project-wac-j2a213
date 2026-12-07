@@ -19,9 +19,14 @@ public class SubmitController {
     
     @GetMapping("/")
     public String submit(Model model) {
-        List<Map<String, Object>> userList = submitRepository.getList("j2A1");
+        // List<Map<String, Object>> userList = submitRepository.getUserList("j2A1");
 
-        model.addAttribute("users", userList);
+        String user_id = "s00000001";
+        int nendo = 2026;
+
+        List<Map<String, Object>> subjectList = submitRepository.getSubjectList(user_id, nendo);
+
+        model.addAttribute("subs", subjectList);
 
         return "submission_mng";
     }
