@@ -28,6 +28,10 @@ public class SubmitController {
 
         model.addAttribute("subs", subjectList);
 
+        List<Map<String, Object>> taskList = submitRepository.getTaskList(user_id, nendo);
+
+        model.addAttribute("tasks", taskList);
+
         return "submission_mng";
     }
     
