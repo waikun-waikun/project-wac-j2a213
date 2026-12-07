@@ -74,6 +74,9 @@
         <button type="submit">戻るぜ</button>
     </form>
 
+    <script th:inline="javascript">
+        const tasks = /*[[${tasks}]]*/ [];
+    </script>
     <script 
         th:src="@{/script/submission_mng.js}" 
         src="../static/script/submission_mng.js">

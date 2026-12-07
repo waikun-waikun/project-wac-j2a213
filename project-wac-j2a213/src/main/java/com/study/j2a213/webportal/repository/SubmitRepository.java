@@ -36,14 +36,14 @@ public class SubmitRepository {
 
     public List<Map<String, Object>> getTaskList(String user_id, int nendo) {
         final String SQL = 
-        "SELECT kadai_name " +
+        "SELECT kamoku, kadai_name " +
         "FROM task_m " +
         "WHERE class_id = " +
         "(SELECT class_id " +
         "FROM user_d " +
         "WHERE user_id = :user_id " +
-        "AND nendo = :nendo)" +
-        "ORDER BY kadai_no";
+        "AND nendo = :nendo) " +
+        "AND nendo = :nendo";
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);
