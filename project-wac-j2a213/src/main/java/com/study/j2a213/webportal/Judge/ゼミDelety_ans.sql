@@ -1,3 +1,3 @@
 delete from user_d
-    where nendo = 2026;
+    where nendo = 2025;
     

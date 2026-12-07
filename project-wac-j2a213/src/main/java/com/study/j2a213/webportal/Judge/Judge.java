@@ -33,7 +33,7 @@ public class Judge {
     }
     
 
-    public void Judge(String Path,String Ans_Dir){
+    public void Judge(String Path,String Ans_Dir,String ex){
         File file = new File(Path);
         String DB_id = ""; //DBが何文なのかを識別するために使うよ
 
@@ -56,6 +56,15 @@ public class Judge {
                     }
                 }
             }
+            System.out.println(ex);
+            if(ex.equals(".java")){
+                System.out.println("Javaだにょーん");
+            }else if(ex.equals(".py")){
+                System.out.println("Pythonだにょーん");
+                Python(Path,Ans_Dir);
+            }else if(ex.equals(".sql")){
+
+            
 
             //ここで各メソッドへの仕分けをするよ
             System.out.println("DB_id：" + DB_id);
@@ -68,6 +77,9 @@ public class Judge {
             }else{
                 System.out.println("知らんSQL文らしい");
             }
+        }else{
+            System.out.println("なんでもないらしい");
+        }
 
         } catch (IOException e) {
             e.printStackTrace();
@@ -99,26 +111,43 @@ public class Judge {
     public void DB_Insert(String Path,String Ans_Path){
         String stu_ans = Inserty(Path);
         String ans = Inserty(Ans_Path);
+
         System.out.println("生徒側の回答：" + stu_ans);
+        System.out.println("-------------------------");
         System.out.println("模範解答：" + ans);
-        if (stu_ans.equals(ans)) {
-            System.out.println("正解！");
-        } else {
-            System.out.println("不正解！");
+
+        boolean ok = stu_ans != null && stu_ans.equals(ans);
+
+        System.out.println(ok ? "正解！" : "不正解！");
+
+        try{
+            String sql = java.nio.file.Files.readString(java.nio.file.Path.of(Path));
+            akino(sql,stu_ans,ok);
+        }catch (IOException e){
+            e.printStackTrace();
         }
     }
 
     public void DB_Delete(String Path,String Ans_Path) throws IOException {
         String stu_ans = Delety(Path);
         String ans = Delety(Ans_Path);
+
         System.out.println("生徒側の回答：" + stu_ans);
-        System.out.println("模範解答" + ans);
-        if (stu_ans.equals(ans)) {
-            System.out.println("正解！");
-        } else {
-            System.out.println("不正解！");
+        System.out.println("-------------------------");
+        System.out.println("模範解答：" + ans);
+
+        boolean ok = stu_ans != null && stu_ans.equals(ans);
+
+        System.out.println(ok ? "正解！" : "不正解！");
+
+        try{
+            String sql = java.nio.file.Files.readString(java.nio.file.Path.of(Path));
+            akino(sql,stu_ans,ok);
+        }catch (IOException e){
+            e.printStackTrace();
         }
     }
+    
 
 
     public String Selecty(String Path) {
@@ -241,7 +270,7 @@ public class Judge {
 
             conn = DriverManager.getConnection(url, user, password);
             stmt = conn.createStatement();
-            rs = stmt.executeQuery("select * from user_m");
+            rs = stmt.executeQuery("select * from user_d");
             
 
             PreparedStatement preStatement = conn.prepareStatement(s);
@@ -272,7 +301,7 @@ public class Judge {
                 }
 
             }
-
+            conn.rollback();
             rs.close();
             stmt.close();
             System.out.println();
@@ -334,7 +363,7 @@ public class Judge {
 
             conn = DriverManager.getConnection(url, user, password);
             stmt = conn.createStatement();
-            rs = stmt.executeQuery("select * from user_m");
+            rs = stmt.executeQuery("select * from user_d");
             
 
             
@@ -352,12 +381,12 @@ public class Judge {
                 }
 
             }
-            PreparedStatement preStatement = conn.prepareStatement(s);
+
             conn.setAutoCommit(false);
             PreparedStatement ps = conn.prepareStatement(s);
             ps.executeUpdate();
-            rs = stmt.executeQuery("select * from user_m");
-            
+            rs = stmt.executeQuery("select * from user_d");
+
             while (rs.next()) {
                 String st_ans = "";
                 try {
@@ -373,7 +402,7 @@ public class Judge {
 
             }
             A.removeAll(B);
-            System.out.println(A);
+            conn.rollback();
 
             rs.close();
             stmt.close();
@@ -402,9 +431,9 @@ public class Judge {
         }
     }
     
-        public void Python(){
-            String ans = HAHAHA("ゼミ6.py");
-            String Stu_ans = HAHAHA("ゼミ6_ans.py");
+        public void Python(String Path,String Ans_Dir){
+            String ans = HAHAHA(Path);
+            String Stu_ans = HAHAHA(Ans_Dir);
     
             if(ans.equals(Stu_ans)){
                 System.out.println("正解！！");
