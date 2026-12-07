@@ -19,6 +19,8 @@ public class SubmitController {
     
     @GetMapping("/submission")
     public String submit(Model model) {
+
+        // テストデータなのですっ
         String user_id = "s00000001";
         int nendo = 2026;
 
