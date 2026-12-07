@@ -45,7 +45,7 @@ public class SubmitRepository {
         "FROM user_d " +
         "WHERE user_id = :user_id " +
         "AND nendo = :nendo)" +
-        "ORDER BY kadai_ no";
+        "ORDER BY kadai_no";
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);
