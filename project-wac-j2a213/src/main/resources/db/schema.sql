@@ -44,6 +44,8 @@ CREATE TABLE task_k (
   task_id      INTEGER NOT NULL REFERENCES task_m (task_id),
   submitted_at TIMESTAMP NOT NULL,
   result       BOOLEAN,  -- true=〇, false=×, null=判定待ち
+  text         VARCHAR,
+  kekka      VARCHAR,
   PRIMARY KEY (user_id, task_id, submitted_at)
 );
 
@@ -53,3 +55,4 @@ SELECT DISTINCT ON (user_id, task_id)
   user_id, task_id, submitted_at, result
 FROM task_k
 ORDER BY user_id, task_id, submitted_at DESC;
+

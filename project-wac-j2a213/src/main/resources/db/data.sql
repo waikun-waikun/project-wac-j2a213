@@ -67,3 +67,13 @@ INSERT INTO task_k (user_id, task_id, submitted_at, result) VALUES
   ('s00000006', 1, '2026-04-21 10:30:00', TRUE),
   -- 卒業生の履歴
   ('s00000007', 6, '2025-04-18 11:00:00', TRUE);
+
+INSERT INTO task_k (user_id, task_id, submitted_at, result,text,kekka) VALUES
+    ('s00000001', 1, '2026-04-20 12:00:00', TRUE,'じゅげむじゅげむごこうのすりきれかいじゃりすいぎょうの
+  す
+  い
+  ぎ
+  ょ
+  う
+  ま
+  つ','ちょーすけ！');
