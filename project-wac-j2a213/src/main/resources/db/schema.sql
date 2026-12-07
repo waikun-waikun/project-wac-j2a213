@@ -1,7 +1,7 @@
 /* テーブル・ビュー削除：CREATE文と逆順で記載する */
 DROP VIEW IF EXISTS task_k_latest;
 
-DROP TABLE IF EXISTS login_now;
+DROP TABLE IF EXISTS token;
 
 DROP TABLE IF EXISTS task_k;
 
@@ -54,13 +54,17 @@ CREATE TABLE task_m (
 
 /* 課題提出結果（再提出の履歴をすべて残す） */
 CREATE TABLE task_k (
-  user_id      VARCHAR(9) NOT NULL REFERENCES user_m (user_id),
-  task_id      INTEGER NOT NULL REFERENCES task_m (task_id),
-  submitted_at TIMESTAMP NOT NULL,
-  result       BOOLEAN,  -- true=〇, false=×, null=判定待ち
-  text         VARCHAR,
-  kekka      VARCHAR,
-  PRIMARY KEY (user_id, task_id, submitted_at)
+    user_id VARCHAR(9) NOT NULL REFERENCES user_m (user_id),
+    task_id INTEGER NOT NULL REFERENCES task_m (task_id),
+    submitted_at TIMESTAMP NOT NULL,
+    result BOOLEAN, -- true=〇, false=×, null=判定待ち
+    text VARCHAR,
+    kekka VARCHAR,
+    PRIMARY KEY (
+        user_id,
+        task_id,
+        submitted_at
+    )
 );
 
 /* 最新の提出結果ビュー（生徒×課題ごとに、提出日時が一番新しい1行） */
@@ -73,7 +77,7 @@ SELECT DISTINCT
 FROM task_k
 ORDER BY user_id, task_id, submitted_at DESC;
 
-create TABLE login_now (
+create TABLE token (
     user_id VARCHAR(9) NOT NULL REFERENCES user_m (user_id),
     login_at TIMESTAMP NOT NULL,
     token VARCHAR(100) NOT NULL,

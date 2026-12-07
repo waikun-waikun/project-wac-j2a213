@@ -31,8 +31,6 @@ public class SubmitRepository {
 
         List<Map<String, Object>> resultList = jdbc.queryForList(SQL, params);
 
-        System.out.println(resultList);
-
         return resultList;
     }
 
@@ -52,8 +50,6 @@ public class SubmitRepository {
         params.put("nendo", nendo);
 
         List<Map<String, Object>> resultList = jdbc.queryForList(SQL, params);
-
-        System.out.println(resultList);
 
         return resultList;
     }

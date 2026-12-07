@@ -3,15 +3,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <body>
 
-        <div class ="container">
-            <div class="header">
-                <h3>課題結果画面</h3>
-                <button class="pm">課題管理</button>/*課題管理画面へ*/
-                <button class="logout">ログアウト</button>/*ログイン画面へ*/
-            </div>
-            
+    <header class="site-header">
+    <link 
+        rel="stylesheet" 
+        th:href="@{/css/studentResult.css}" 
+        href="../static/css/studentResult.css"
+    />
+    <title>課題結果画面</title>
+    <h1>課題結果画面</h1>
+    <div align="right">
+        <button type="button" class="v-middle">課題管理</button>
+        <button type="button" class="v-middle">ログアウト</button>
+    </div>
+</header>
+
+    <body>
             <div class="main">
                 <div class="source">
                     <p>提出ソースコード</p>
