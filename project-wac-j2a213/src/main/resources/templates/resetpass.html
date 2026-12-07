@@ -31,7 +31,7 @@
               再設定するユーザーのユーザーIDを入力してください<br />
               登録されているメールアドレスに再設定用URLを送信します
             </h4>
-            <form method="post" th:action="@{/reset}">
+            <form method="post" th:action="@{/pass}">
               <input type="hidden" name="from" th:value="${from}" />
 
               <label for="user_id">ユーザーID(学籍番号)</label>

@@ -18,13 +18,13 @@ public class LoginController {
 
   @GetMapping("/login")
   public String getLogin() {
-    return "index";
+    return "redirect:/index";
   }
 
   /**
    * ログイン処理を行う
    *
-   * @param user_id   ユーザーID
+   * @param user_id  ユーザーID
    * @param password パスワード
    * @param model    モデルオブジェクト
    * @return ログイン成功時はトップページ、失敗時はログイン画面
@@ -40,7 +40,7 @@ public class LoginController {
       model.addAttribute("errormessage", "ユーザー名またはパスワードが違います。");
       return "login";
     }
-    return "redirect:/";
+    return "redirect:/index";
   }
 
   /**
@@ -54,7 +54,7 @@ public class LoginController {
     // ログアウト処理
     loginService.logout();
 
-    return "login";
+    return "redirect:/index";
   }
 
 }

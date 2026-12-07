@@ -54,4 +54,20 @@ public class UserRepository {
     }
     return userData;
   }
+
+  // public setLoginNow(String user_id) {
+  // final String SQL_SET_LOGIN_NOW =
+  // "insert into login_now (user_id, login_at, token) values (:user_id, NOW(),
+  // :token)"+
+  // " ON CONFLICT (user_id) DO UPDATE SET login_at = EXCLUDED.login_at, token =
+  // EXCLUDED.token;";
+
+  // // パラメーターを格納するためのマップを作製
+  // Map<String, Object> params = new HashMap<>();
+  // params.put("user_id", user_id);
+  // params.put("token", passwordEncoder.encode());
+  // jdbc.update(SQL_SET_LOGIN_NOW, params);
+
+  // return true;
+  // }
 }

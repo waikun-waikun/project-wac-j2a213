@@ -15,8 +15,8 @@
 <body>
     <div class="list-container">
         <ul id="subject-list" class="subject-list">
-            <li th:each="user : ${users}">
-                <span th:text="${user.user_id}"></span>
+            <li th:each="sub : ${subs}">
+                <span th:text="${sub.kamoku}"></span>
             </li>
             <!--
             <li>Java</li>
@@ -33,6 +33,10 @@
         </ul>
 
         <ul id="task-list" class="task-list">
+            <li th:each="task : ${tasks}">
+                <span th:text="${task.kadai_name}"></span>
+            </li>
+            <!--
             <li>subject_task1</li>
             <li>subject_task2</li>
             <li>subject_task3</li>
@@ -53,6 +57,7 @@
             <li>subject_task18</li>
             <li>subject_task19</li>
             <li>subject_task20</li>
+            -->
         </ul>
     </div>
 
