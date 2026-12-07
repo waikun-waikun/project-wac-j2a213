@@ -5,9 +5,11 @@
     }
     
     .v-middle {
-        vertical-align:middle;
-        display:inline-block;
-        width:90px;
+        vertical-align: middle; 
+        display: inline-block; 
+        width: 90px; 
+        position: relative; 
+        top: -40px;
     }
 
     .example {
@@ -144,7 +146,12 @@
         border:1px solid #000000;
         padding:1px 6px;
     }
-
+    
+    a.file-status {
+        text-decoration:none;
+        color:inherit;
+        cursor:pointer;
+    }
     .file-remove {
         cursor:pointer;
         background:#ffffff;
@@ -162,7 +169,13 @@
 
     .upload-actions {
         margin-top:12px;
-        text-align:right;
+        text-align:center;
+    }
+
+    .upload-actions button { 
+        width: 240px; 
+        height: 48px; 
+        font-size: 20px; 
     }
 
     .toast {

@@ -26,7 +26,7 @@ public class LoginService {
   /**
    * ログイン処理を行います。
    *
-   * @param user_id   ユーザーID
+   * @param user_id  ユーザーID
    * @param password パスワード
    * @return ログイン成功時はtrue、失敗時はfalse
    */
@@ -40,7 +40,8 @@ public class LoginService {
 
     // セッションにユーザー情報を保存
     session.setAttribute(SESSION_USER_DATA_KEY, userData);
-    ;
+    // login_nowにログイン情報をセット
+    // userRepository.setLoginNow(user_id);
 
     return true;
   }

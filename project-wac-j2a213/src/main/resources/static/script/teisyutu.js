@@ -1,12 +1,12 @@
 var UPLOAD_URL = 'http://localhost:8080/upload';
 var ALLOWED_EXTENSIONS = ['sql', 'java', 'py'];
 var MAX_SIZE = 100 * 1024; // 100KBを上限にする
-var TOAST_DURATION_MS = 3000;
+var TOAST_DURATION_MS = 10000;
 
 var STATUS_LABEL = {
     waiting: '待機',
     uploading: '送信中',
-    done: '完了',
+    done: '内容確認へ',
     error: 'エラー'
 };
 
@@ -110,7 +110,7 @@ function uploadNext() {
             }).length;
 
             if(errorCount > 0) {
-                showToast('送信に失敗したファイルがあります (エラー ' + errorCount + '）件');
+                showToast('送信に失敗したファイルがあります (エラー ' + errorCount + '件）');
             } else {
                 showToast('すべての送信が完了しました');
             }
@@ -197,7 +197,13 @@ function createFileItem(item, isUploading) {
     size.className = 'file-size';
     size.textContent = formatSize(item.file.size);
 
-    var status = document.createElement('span');
+    var status;
+    if(item.status === 'done') {
+        status = document.createElement('a');
+        status.href = '/studentResult';
+    } else {
+        status = document.createElement('span');
+    }
     status.className = 'file-status';
     status.textContent = STATUS_LABEL[item.status];
 
