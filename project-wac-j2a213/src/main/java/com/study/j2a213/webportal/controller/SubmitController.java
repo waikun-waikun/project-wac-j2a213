@@ -9,7 +9,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import com.study.j2a213.webportal.repository.SubmitRepository;
-import org.springframework.web.bind.annotation.RequestParam;
+import com.study.j2a213.webportal.service.LoginService;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
 
 
 @Controller 
@@ -18,10 +21,12 @@ public class SubmitController {
 
     @Autowired 
     private SubmitRepository submitRepository;
+
+    @Autowired 
+    private LoginService loginService;
     
     @GetMapping("/submission")
     public String submit(Model model) {
-
         // テストデータなのですっ
         String user_id = "s00000001";
         int nendo = 2026;
@@ -37,15 +42,15 @@ public class SubmitController {
         return "submission_mng";
     }
 
-    /*
-    @GetMapping("/teisyutu")
-    public String teisyutu() {
+    @PostMapping("/sub_teisyutu")
+    public String sub_teisyutu() {
         return "teisyutu";
     }
-    
-    @GetMapping("/logout")
-    public String logout() {
+
+    @GetMapping("/sub_logout")
+    public String sub_logout() {
+        // loginService.logout();
+
         return "index";
     }
-    */
 }
