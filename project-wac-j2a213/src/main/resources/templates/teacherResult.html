@@ -3,14 +3,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+
+    <header class="site-header">
+    <link 
+        rel="stylesheet" 
+        th:href="@{/css/teacherResult.css}" 
+        href="../static/css/teacherResult.css"
+    />
+    <title>課題提出画面</title>
+    <h1>課題提出画面</h1>
+    <div align="right">
+        <button type="button" class="v-middle">課題管理</button>
+        <button type="button" class="v-middle">ログアウト</button>
+    </div>
+</header>
+
+
     <body>
 
         <div class ="container">
-            <div class="header">
-                <h3>課題結果画面</h3>
-                <button class="stt">課題設定</button> /*課題設定画面へ*/
-                <button class="logout">ログアウト</button> /*ログイン画面へ*/
-            </div>
             
             <div class="main">
                 <div class="source">
@@ -34,7 +45,7 @@
         </div>
     </body>
 
-    <script>
+    <!--<script>
     /*保存したデータを取り出す*/
     const data = sessionStorage.getItem('studentData');
     document.getElementById('result').textContent = `受け取ったデータ：${data}`;
@@ -46,7 +57,7 @@
     console.log(studentNumber);
     console.log(active2);
 
-    </script>
+    </script>-->
     <script
         src="../static/script/getInfo.js">
     </script>
