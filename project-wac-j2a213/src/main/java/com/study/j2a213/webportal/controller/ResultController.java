@@ -21,24 +21,20 @@ public class ResultController {
     @Autowired 
     private ResultRepository resultRepository;
 
-    @PostMapping("/search-orders")
-     public List<Map<String, Object>> searchOrders(@RequestBody Result request) {
-        
-        System.out.println("年度: " + request.getYearNo());
-        System.out.println("クラス: " + request.getClassNo());
-        System.out.println("生徒番号: " + request.getStudentNo());
-        System.out.println("課題番号: " + request.getTaskNo());
+   @PostMapping("/search-orders")
+    public List<Map<String, Object>> searchOrders(@RequestBody Result request) {
         
         int nendo = request.getYearNo();
-        
+        int syusseki = Integer.parseInt(request.getStudentNo()); 
+
         String[] taskParts = request.getTaskNo().split("_task");
         String kamoku = taskParts[0];
         int kadaiNo = Integer.parseInt(taskParts[1]);
-        
+
         return resultRepository.getResultList(
             nendo,
             request.getClassNo(),
-            request.getStudentNo(),
+            syusseki, 
             kamoku,
             kadaiNo
         );

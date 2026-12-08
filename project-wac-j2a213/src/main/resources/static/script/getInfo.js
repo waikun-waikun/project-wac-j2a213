@@ -1,21 +1,27 @@
 
 /*保存したデータを取り出す*/
-    const data = sessionStorage.getItem('studentData');
-    document.getElementById('result').textContent = `受け取ったデータ：${data}`;
+const data = sessionStorage.getItem('studentData');
+document.getElementById('result').textContent = `受け取ったデータ：${data}`;
 
-    const active3 = sessionStorage.getItem('active3Data');
-    const studentNumber = sessionStorage.getItem('studentNumberData');
-    const active2 = sessionStorage.getItem('active2Data');
-    const active4 = sessionStorage.getItem('active4Data');
-    console.log(active4);
-    console.log(active3);
-    console.log(studentNumber);
-    console.log(active2);
+const active3 = sessionStorage.getItem('active3Data');
+const studentNumber = sessionStorage.getItem('studentNumberData');
+const active2 = sessionStorage.getItem('active2Data');
+const active4 = sessionStorage.getItem('active4Data');
+   
 
 const yearNo = sessionStorage.getItem('active4Data');
 const classNo = sessionStorage.getItem('active3Data');
 const studentNo = sessionStorage.getItem('studentNumberData');
-const taskNo = sessionStorage.getItem('active2Data');
+const taskNo = sessionStorage.getItem('active2Data'); 
+console.log({ yearNo, classNo, studentNo, taskNo });
+
+const formattedClass = classNo ? classNo.replace(/^J/, 'j') : '';
+
+let kamoku = '';
+let kadaiNo = '';
+if (taskNo && taskNo.includes('_task')) {
+  [kamoku, kadaiNo] = taskNo.split('_task');
+}
 
 fetch('http://localhost:8080/api/search-orders', {
   method: 'POST',
