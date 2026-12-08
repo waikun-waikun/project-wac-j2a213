@@ -1,2 +1,2 @@
-select userid,username
-    from users
+select *
+    from chatlog
