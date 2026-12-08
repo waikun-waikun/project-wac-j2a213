@@ -21,6 +21,7 @@ const tasksValue = Object.values(grouped);
 
 document.addEventListener('DOMContentLoaded', () => {
     listSet(0);
+    console.log(tasksValue);
 });
 
 function listSet(index) {
@@ -38,16 +39,16 @@ function listSet(index) {
 
     const modal = document.getElementById('Modal');
     const modalTitle = document.getElementById('modalTitle');
+    const submitTime = document.getElementById('submitTime');
+    const judge = document.getElementById('judge');
     const closeModalBtn = document.getElementById('closeModalBtn');
 
-    taskListItems.forEach((li) => {
+    taskListItems.forEach((li, index) => {
         li.onclick = () => {
-            if(li.textContent === '未設定'){
-                alert("設定されてないよ");
-            } else {
-                modalTitle.textContent = li.textContent;
-                modal.showModal();
-            }
+            modalTitle.textContent = li.textContent;
+            submitTime.textContent = li.textContent;
+            judge.textContent = li.textContent;
+            modal.showModal();
         };
     });
 

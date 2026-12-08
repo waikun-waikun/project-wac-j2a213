@@ -43,8 +43,9 @@
 
         <ul id="task-list" class="task-list">
             <li th:each="task : ${tasks}">
-                <span th:text="${task.kadai_name}"></span>
-                
+                <span th:text="${task.kadai_name}" id="name"></span>
+                <span th:text="${task.submitted_at}" id="time"></span>
+                <span th:text="${task.result}" id="result"></span>
             </li>
             <!--
             <li>subject_task1</li>
