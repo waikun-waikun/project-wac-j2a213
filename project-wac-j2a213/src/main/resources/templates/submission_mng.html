@@ -13,11 +13,11 @@
     <title>課題管理画面</title>
     <h1 class="head-text">課題管理画面</h1>
     <div align="right">
-        <form th:action="@{/teisyutu}" method="get" class="v-middle">
-            <button type="button" class="head-btn">課題提出</button>
+        <form method="post" th:action="@{/sub_teisyutu}" class="v-middle">
+            <button type="submit" class="head-btn">課題提出</button>
         </form>
-        <form th:action="@{/logout}" method="get" class="v-middle">
-            <button type="button" class="head-btn">ログアウト</button>
+        <form method="get" th:action="@{/sub_logout}" class="v-middle">
+            <button type="submit" class="head-btn">ログアウト</button>
         </form>
     </div>
 </header>
@@ -44,6 +44,7 @@
         <ul id="task-list" class="task-list">
             <li th:each="task : ${tasks}">
                 <span th:text="${task.kadai_name}"></span>
+                
             </li>
             <!--
             <li>subject_task1</li>
@@ -76,7 +77,8 @@
         <p id="submitTime">YYYY/MM/DD　HH:MM</p>
         <h4>提出結果</h4>
         <p id="judge">ー</p>
-        <button id="closeModalBtn" class="close-btn">閉じる</button>
+        <button class="modal-btn">詳細</button>
+        <button id="closeModalBtn" class="modal-btn">閉じる</button>
     </dialog>
 
     <script th:inline="javascript">
