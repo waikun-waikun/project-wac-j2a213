@@ -2,7 +2,7 @@
 
 <html xmlns:th="http://thymeleaf.org">
 
-<head>
+<header class="site-header">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link 
@@ -11,7 +11,16 @@
         href="../static/css/submission_mng.css"
     />
     <title>課題管理画面</title>
-</head>
+    <h1 class="head-text">課題管理画面</h1>
+    <div align="right">
+        <form th:action="@{/teisyutu}" method="get" class="v-middle">
+            <button type="button" class="head-btn">課題提出</button>
+        </form>
+        <form th:action="@{/logout}" method="get" class="v-middle">
+            <button type="button" class="head-btn">ログアウト</button>
+        </form>
+    </div>
+</header>
 <body>
     <div class="list-container">
         <ul id="subject-list" class="subject-list">
@@ -69,10 +78,6 @@
         <p id="judge">ー</p>
         <button id="closeModalBtn" class="close-btn">閉じる</button>
     </dialog>
-
-    <form class="pageback-button" action="" method="get">
-        <button type="submit">戻るぜ</button>
-    </form>
 
     <script th:inline="javascript">
         const tasks = /*[[${tasks}]]*/ [];

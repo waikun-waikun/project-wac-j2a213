@@ -9,6 +9,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import com.study.j2a213.webportal.repository.SubmitRepository;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @Controller 
 
@@ -34,5 +36,16 @@ public class SubmitController {
 
         return "submission_mng";
     }
+
+    /*
+    @GetMapping("/teisyutu")
+    public String teisyutu() {
+        return "teisyutu";
+    }
     
+    @GetMapping("/logout")
+    public String logout() {
+        return "index";
+    }
+    */
 }

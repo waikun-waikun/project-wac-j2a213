@@ -1,8 +1,31 @@
+.site-header {
+    border-bottom: 2px solid #676363;
+    padding-bottom: 3px;
+    width:100%;
+}
+
+.head-text {
+    padding-top: 20px;
+    padding-left: 80px;
+}
+
+.v-middle {
+    vertical-align: middle; 
+    display: inline-block; 
+    position: relative; 
+    bottom: 10px;
+    right: 60px;
+}
+
+.head-btn {
+    width: 90px; 
+}
+
 .list-container {
     display: flex;
     justify-content: space-between;
     margin: auto;
-    margin-top: 65px;
+    margin-top: 30px;
     width: 80%;
     height: 500px;
     border: 1px solid black;
