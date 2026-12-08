@@ -18,3 +18,33 @@
         margin:0 auto;
         box-sizing:border-box;
     }
+
+    .box {
+        width: 1000px;               
+        height: 350px;               
+        border: 1px solid #000;      
+        overflow-y: scroll;          
+    }
+
+    .result-box{
+        width: 1000px;               
+        height: 150px;               
+        border: 1px solid #000;      
+        overflow-y: scroll; 
+    }
+
+    .container {
+        display: flex;   
+        gap: 20px;       
+        width: 100%;
+        max-width: 1200px; 
+        margin: 0 auto
+    }
+
+    .haba {
+        width:100%;
+        border-collapse: collapse;
+        margin:0;
+        padding:0 12px 24px;
+        box-sizing:border-box;
+    }
