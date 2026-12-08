@@ -2,14 +2,16 @@
         border-bottom:2px solid #676363;
         padding-bottom:3px;
         width:100%;
+        height:75px;
     }
     
     .v-middle {
         vertical-align: middle; 
         display: inline-block; 
-        width: 90px; 
+        width: 120px; 
+        height:35px;
         position: relative; 
-        top: -40px;
+        bottom: 60px;
     }
 
     .example {
@@ -19,6 +21,43 @@
         box-sizing:border-box;
     }
 
-    .back {
-        align-items:right;
+    .box {
+        width: 600px;               
+        height: 510px;               
+        border: 1px solid #000;      
+        overflow-y: scroll;          
+    }
+
+    .result-box{
+        width: 600px;               
+        height: 220px;               
+        border: 1px solid #000;      
+        overflow-y: scroll; 
+    }
+
+    .container {
+        display: flex;   
+        gap: 70px;       
+        width: 100%;
+        max-width: 1300px; 
+        margin: 0 auto
+    }
+
+    .haba {
+        width:100%;
+        border-collapse: collapse;
+        margin:0;
+        padding:0 12px 24px;
+        box-sizing:border-box;
+    }
+
+    .modoru-actions {
+        margin-top:20px;
+        text-align:right;
+    }
+
+    .modoru-actions button { 
+        width: 200px; 
+        height: 48px; 
+        font-size: 20px; 
     }

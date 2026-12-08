@@ -1,8 +1,34 @@
+.site-header {
+    border-bottom: 2px solid #676363;
+    padding-bottom: 3px;
+    width: 100%;
+    height: 80px;
+}
+
+.head-text {
+    padding-top: 6px;
+    padding-left: 100px;
+}
+
+.v-middle {
+    vertical-align: middle; 
+    display: inline-block; 
+    position: relative; 
+    bottom: 58px;
+    right: 80px;
+}
+
+.head-btn {
+    height: 35px;
+    width: 95px; 
+    margin-left: 20px;
+}
+
 .list-container {
     display: flex;
     justify-content: space-between;
     margin: auto;
-    margin-top: 65px;
+    margin-top: 45px;
     width: 80%;
     height: 500px;
     border: 1px solid black;
@@ -54,13 +80,6 @@
     background-color: #e0e0e0;
 }
 
-.pageback-button {
-    text-align: center;
-    margin-top: 30px;
-    margin-top: 16px;
-    padding: 8px 16px;
-}
-
 dialog {
     text-align: center;
     border: none;
@@ -74,9 +93,11 @@ dialog::backdrop {
     background-color: rgba(0, 0, 0, 0.5);
 }
 
-.close-btn {
-    margin-top: 16px;
+.modal-btn {
     margin-top: 16px;
     padding: 8px 16px;
     cursor: pointer;
+    width: 100px;
+    margin-left: 10px;
+    margin-right: 10px;
 }
