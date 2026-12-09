@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html xmlns:th="http://www.thymeleaf.org">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -25,7 +25,8 @@
                 <br/>
                 <div class="container">
                     <div class="box">
-                        <p>提出ソースコード</p>
+                        <h4>提出ソースコード</h4>
+                        <pre><code id="teisyutu-code">読み込み中...</code></pre>
                     </div>
                     <div class="box">
                         <p>模範ソースコード</p>
@@ -35,7 +36,8 @@
 
                 <div class="container">
                     <div class="result-box">
-                        <p>生徒出力結果</p>
+                        <h4>実行結果</h4>
+                        <pre><code id="teisyutu-result">読み込み中...</code></pre>
                     </div>
                     <div class="result-box">
                         <p>模範出力結果</p>
@@ -46,24 +48,10 @@
         <div class="modoru-actions">
             <button type="button" class="back" onclick="location.href='submission_mng_class.html?mode=return'">戻る</button>
         </div>
-        <ul id="source_T">読み込み中...</ul>
-        <p id="result">仮表示</p>
+        <div id="result"></div>
         
     </body>
-
-    <!--<script>
-    /*保存したデータを取り出す*/
-    const data = sessionStorage.getItem('studentData');
-    document.getElementById('result').textContent = `受け取ったデータ：${data}`;
-
-    const active3 = sessionStorage.getItem('active3Data');
-    const studentNumber = sessionStorage.getItem('studentNumberData');
-    const active2 = sessionStorage.getItem('active2Data');
-    console.log(active3);
-    console.log(studentNumber);
-    console.log(active2);
-
-    </script>-->
+    
     <script
         src="../static/script/getInfo.js">
     </script>

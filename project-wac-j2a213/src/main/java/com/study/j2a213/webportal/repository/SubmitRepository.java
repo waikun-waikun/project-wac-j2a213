@@ -35,19 +35,55 @@ public class SubmitRepository {
     }
 
     public List<Map<String, Object>> getTaskList(String user_id, int nendo) {
+        // 提出結果全部出るよ
+        // final String SQL = 
+        // "SELECT kamoku, kadai_name, result, submitted_at " +
+        // "FROM task_m M " +
+        // "JOIN task_k K " +
+        // "ON M.task_id = K.task_id " +
+        // "WHERE class_id = " +
+        // "(SELECT class_id " +
+        // "FROM user_d " +
+        // "WHERE user_id = :user_id " +
+        // "AND nendo = :nendo) " +
+        // "AND user_id = :user_id " +
+        // "AND nendo = :nendo";
+
+        // 直近の提出のみ出るよ
         final String SQL = 
-        "SELECT kamoku, kadai_name, result, MAX(submitted_at) AS submitted_at " +
+        "SELECT M.kamoku, M.kadai_name, K.result, K.submitted_at " +
         "FROM task_m M " +
         "JOIN task_k K " +
-        "ON M.task_id = K.task_id " +
-        "WHERE class_id = " +
-        "(SELECT class_id " +
-        "FROM user_d " +
-        "WHERE user_id = :user_id " +
-        "AND nendo = :nendo) " +
-        "AND user_id = :user_id " +
-        "AND nendo = :nendo " +
-        "GROUP BY kamoku, kadai_name, result";
+        "    ON M.task_id = K.task_id " +
+        "JOIN ( " +
+        "    SELECT " +
+        "        M2.kamoku, " +
+        "        M2.kadai_name, " +
+        "        MAX(K2.submitted_at) AS max_submitted_at " +
+        "    FROM task_m M2 " +
+        "    JOIN task_k K2 " +
+        "        ON M2.task_id = K2.task_id " +
+        "    WHERE M2.class_id = ( " +
+        "        SELECT class_id " +
+        "        FROM user_d " +
+        "        WHERE user_id = :user_id " +
+        "        AND nendo = :nendo " +
+        "    ) " +
+        "    AND K2.user_id = :user_id " +
+        "    AND M2.nendo = :nendo " +
+        "    GROUP BY M2.kamoku, M2.kadai_name " +
+        ") latest " +
+        "    ON M.kamoku = latest.kamoku " +
+        "    AND M.kadai_name = latest.kadai_name " +
+        "    AND K.submitted_at = latest.max_submitted_at " +
+        "WHERE M.class_id = ( " +
+        "    SELECT class_id " +
+        "    FROM user_d " +
+        "    WHERE user_id = :user_id " +
+        "    AND nendo = :nendo " +
+        ") " +
+        "AND K.user_id = :user_id " +
+        "AND M.nendo = :nendo ";
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);

@@ -53,4 +53,16 @@ public class SubmitController {
 
         return "index";
     }
+
+    @PostMapping("/sub_result")
+    public String sub_result() {
+        return "studentResult";
+    }
+
+    //------------------------------------------------------------------------
+
+    @GetMapping("/submission_class")
+    public String submit_class() {
+        return "submission_mng_class";
+    }
 }

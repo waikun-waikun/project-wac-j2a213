@@ -13,18 +13,21 @@ public class ResultRepository {
     @Autowired 
     private NamedParameterJdbcTemplate jdbc;
 
-    // ★第3引数を「int syusseki」に変更
     public List<Map<String, Object>> getResultList(int nendo, String class_id, int syusseki, String kamoku, int kadai_no) {
-        final String SQL = "SELECT D.nendo, D.class_id, D.user_id, D.syusseki, M.task_id, M.kamoku, M.kadai_no, M.kadai_name " +
-                           "FROM user_d D " +
-                           "INNER JOIN task_m M " +
-                           "  ON D.nendo = M.nendo " +
-                           "  AND LOWER(D.class_id) = LOWER(M.class_id) " +
-                           "WHERE D.nendo = :nendo " +
-                           "  AND LOWER(D.class_id) = LOWER(:class_id) " +
-                           "  AND D.syusseki = :syusseki " +
-                           "  AND M.kamoku = :kamoku " +
-                           "  AND M.kadai_no = :kadai_no ";
+        final String SQL = "SELECT D.nendo, D.class_id, D.user_id, D.syusseki, M.task_id, M.kamoku, M.kadai_no, M.kadai_name, " +
+        "K.text, K.kekka " + 
+        "FROM user_d D " +
+        "INNER JOIN task_m M " +
+        "ON D.nendo = M.nendo " +
+        "AND LOWER(D.class_id) = LOWER(M.class_id) " +
+        "LEFT JOIN task_k K " +
+        "ON D.user_id = K.user_id " +
+        "AND M.task_id = K.task_id " +
+        "WHERE D.nendo = :nendo " +
+        "AND LOWER(D.class_id) = LOWER(:class_id) " +
+        "AND D.syusseki = :syusseki " +
+        "AND M.kamoku = :kamoku " +
+        "AND M.kadai_no = :kadai_no ";
 
         Map<String, Object> params = new HashMap<>();
         params.put("nendo", nendo);

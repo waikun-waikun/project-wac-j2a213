@@ -78,8 +78,12 @@
         <p id="submitTime">YYYY/MM/DD　HH:MM</p>
         <h4>提出結果</h4>
         <p id="judge">ー</p>
-        <button class="modal-btn">詳細</button>
-        <button id="closeModalBtn" class="modal-btn">閉じる</button>
+        <div class="modal-actions">
+            <form method="post" th:action="@{/sub_result}">
+                <button type="submit" class="modal-btn">詳細</button>
+            </form>
+            <button id="closeModalBtn" class="modal-btn">閉じる</button>
+        </div>
     </dialog>
 
     <script th:inline="javascript">
