@@ -37,7 +37,7 @@ public class TokenGenerator {
             byte[] hashedBytes = digest.digest(rawToken.getBytes(StandardCharsets.UTF_8));
             return HEX_FORMAT.formatHex(hashedBytes);
         } catch (NoSuchAlgorithmException e) {
-            // 標準仕様でSHA-256は必ず存在するため通常は到達しない
+            // こっちに来ることは基本的にない
             throw new IllegalStateException("SHA-256 algorithm is not available", e);
         }
     }
