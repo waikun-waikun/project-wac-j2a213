@@ -34,7 +34,6 @@ public class SubmitRepository {
         return resultList;
     }
 
-    public List<Map<String, Object>> getTaskList(String user_id, int nendo) {
         // 提出結果全部出るよ
         // final String SQL = 
         // "SELECT kamoku, kadai_name, result, submitted_at " +
@@ -50,11 +49,24 @@ public class SubmitRepository {
         // "AND nendo = :nendo";
 
         // 直近の提出のみ出るよ
+            public List<Map<String, Object>> getTaskList(String user_id, int nendo) {
+        // 直近の提出のみ出るよ
         final String SQL = 
-        "SELECT M.kamoku, M.kadai_name, K.result, K.submitted_at " +
+        "SELECT " +
+        "    D.nendo, " +
+        "    D.class_id, " +
+        "    D.syusseki, " +
+        "    M.kadai_no, " +
+        "    M.kamoku, " +
+        "    M.kadai_name, " +
+        "    K.result, " +
+        "    K.submitted_at " +
         "FROM task_m M " +
         "JOIN task_k K " +
         "    ON M.task_id = K.task_id " +
+        "JOIN user_d D " +
+        "    ON K.user_id = D.user_id " +
+        "    AND M.nendo = D.nendo " +
         "JOIN ( " +
         "    SELECT " +
         "        M2.kamoku, " +
@@ -93,4 +105,5 @@ public class SubmitRepository {
 
         return resultList;
     }
+
 }

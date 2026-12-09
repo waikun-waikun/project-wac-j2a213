@@ -7,11 +7,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 
 import com.study.j2a213.webportal.repository.SubmitRepository;
 import com.study.j2a213.webportal.service.LoginService;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 
 
 
@@ -57,6 +56,11 @@ public class SubmitController {
     @PostMapping("/sub_result")
     public String sub_result() {
         return "studentResult";
+    }
+
+    @GetMapping("/teacherResult")
+    public String teacher_result() {
+        return "teacherResult";
     }
 
     //------------------------------------------------------------------------
