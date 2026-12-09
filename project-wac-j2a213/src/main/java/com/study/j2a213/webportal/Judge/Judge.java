@@ -221,6 +221,10 @@ System.out.println("出力終了");
     
 
     public void Judge(String Path,String Ans_Dir,String ex){
+        System.out.println("Judgeメソッド開始");
+System.out.println("Path：" + Path);
+System.out.println("Ans_Dir：" + Ans_Dir);
+System.out.println("ex：" + ex);
         File file = new File(Path);
         String DB_id = ""; //DBが何文なのかを識別するために使うよ
 
@@ -298,24 +302,36 @@ System.out.println("出力終了");
 
 
     public void DB_Insert(String Path,String Ans_Path){
-        List<Map<String, Object>>stu_ans = Mutationy(Path, "user_m", true);
-        List<Map<String, Object>>ans = Mutationy(Ans_Path, "user_m", true);
 
-        System.out.println("生徒側の回答：" + stu_ans);
-        System.out.println("-------------------------");
-        System.out.println("模範解答：" + ans);
+    System.out.println("DB_Insert開始");
 
-        boolean ok = stu_ans != null && stu_ans.equals(ans);
+    List<Map<String, Object>> stu_ans =
+        Mutationy(Path, "user_m", true);
 
-        System.out.println(ok ? "正解！" : "不正解！");
+    System.out.println("生徒側Mutationy終了：" + stu_ans);
 
-        try{
-            String sql = java.nio.file.Files.readString(java.nio.file.Path.of(Path));
-            akino(sql,stu_ans.toString(),ok);
-        }catch (IOException e){
-            e.printStackTrace();
-        }
+    List<Map<String, Object>> ans =
+        Mutationy(Ans_Path, "user_m", true);
+
+    System.out.println("模範側Mutationy終了：" + ans);
+
+    System.out.println("生徒側の回答：" + stu_ans);
+    System.out.println("-------------------------");
+    System.out.println("模範解答：" + ans);
+
+    boolean ok = stu_ans != null && stu_ans.equals(ans);
+
+    System.out.println(ok ? "正解！" : "不正解！");
+
+    try{
+        String sql = java.nio.file.Files.readString(
+            java.nio.file.Path.of(Path)
+        );
+        akino(sql,stu_ans.toString(),ok);
+    }catch (IOException e){
+        e.printStackTrace();
     }
+}
 
     public void DB_Delete(String Path,String Ans_Path) throws IOException {
         List<Map<String, Object>>stu_ans = Mutationy(Path, "user_d", false);
@@ -392,11 +408,13 @@ System.out.println("出力終了");
 
 
     public List<Map<String, Object>> Mutationy(
+        
         String Path,
         String tableName,
         boolean insert) {
 
     List<Map<String, Object>> result = new ArrayList<>();
+    System.out.println("Mutationy開始：" + Path);
 
     // テーブル名の簡易チェック
     if (!tableName.matches(
@@ -414,21 +432,25 @@ System.out.println("出力終了");
                 DriverManager.getConnection(url, user, password)) {
 
             conn.setAutoCommit(false);
+            
 
             try {
                 // 実行前のデータ
                 List<Map<String, Object>> before;
+                
 
                 try (Statement stmt = conn.createStatement();
                     ResultSet rs = stmt.executeQuery(
                          "SELECT * FROM " + tableName)) {
 
                     before = ResultTable(rs);
+                    System.out.println("実行前：" + before.size() + "件");
                 }
 
                 // INSERT・DELETE実行
                 try (Statement stmt = conn.createStatement()) {
-                    stmt.executeUpdate(sql);
+                    int count = stmt.executeUpdate(sql);
+                    System.out.println("INSERT実行件数：" + count);
                 }
 
                 // 実行後のデータ
@@ -437,12 +459,14 @@ System.out.println("出力終了");
                 try (Statement stmt = conn.createStatement();
                     ResultSet rs = stmt.executeQuery(
                          "SELECT * FROM " + tableName)) {
-
                     after = ResultTable(rs);
+                    System.out.println("実行後：" + after.size() + "件");
                 }
 
                 // 差分を取得
+
                 result = CompareTable(before, after, insert);
+                System.out.println("差分：" + result);
 
             } finally {
                 // DBを実行前の状態に戻す
