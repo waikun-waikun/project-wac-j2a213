@@ -1,7 +1,6 @@
 
 /*保存したデータを取り出す*/
 const data = sessionStorage.getItem('studentData');
-document.getElementById('result').textContent = `受け取ったデータ：${data}`;
 
 const active3 = sessionStorage.getItem('active3Data');
 const studentNumber = sessionStorage.getItem('studentNumberData');
@@ -37,12 +36,31 @@ fetch('http://localhost:8080/api/search-orders', {
 .then(resData => {
   console.log('DB検索結果:', resData);
   const sourcecode = document.getElementById('source_T');
+  const codeArea = document.getElementById('teisyutu-code');
+  const resultArea = document.getElementById('teisyutu-result');
 
   if (resData.length > 0) {
     const row = resData[0];
-    sourcecode.textContent = `年度: ${row.nendo} / 生徒番号: ${row.user_id} / 科目: ${row.kamoku} / 課題番号: ${row.kadai_no}`;
+
+    if (sourcecode) {
+      sourcecode.textContent = `年度: ${row.nendo} / 生徒番号: ${row.user_id} / 科目: ${row.kamoku} / 課題番号: ${row.kadai_no}`;
+    }
+    if (codeArea) {
+      codeArea.textContent = row.text ? row.text : '（ソースコードなし／未提出）';
+    }
+    if (resultArea) {
+      resultArea.textContent = row.kekka ? row.kekka : '（実行結果なし）';
+    }
   } else {
-    sourcecode.textContent = '該当するデータがDBに見つかりませんでした';
+    if (sourcecode) {
+      sourcecode.textContent = '該当するデータがDBに見つかりませんでした';
+    }
+    if (codeArea) {
+      codeArea.textContent = 'データなし';
+    }
+    if (resultArea) {
+      resultArea.textContent = 'データなし';
+    }
   }
 })
 .catch(error => {
