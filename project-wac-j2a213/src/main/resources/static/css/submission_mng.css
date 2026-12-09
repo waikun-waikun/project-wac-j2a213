@@ -93,6 +93,11 @@ dialog::backdrop {
     background-color: rgba(0, 0, 0, 0.5);
 }
 
+.modal-actions {
+    display: flex;
+    justify-content: center;
+}
+
 .modal-btn {
     margin-top: 16px;
     padding: 8px 16px;
@@ -100,4 +105,8 @@ dialog::backdrop {
     width: 100px;
     margin-left: 10px;
     margin-right: 10px;
+}
+
+#active {
+    background: rgba(160, 216, 239, 0.3);
 }

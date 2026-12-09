@@ -3,6 +3,10 @@ const subListItems = document.querySelectorAll('.subject-list li');
 subListItems.forEach((li, index) => {
     li.onclick = () => {
         listSet(index);
+        subListItems.forEach((item) => {
+            item.removeAttribute('id');
+        });
+        li.id = 'active';
     };
 });
 
@@ -21,7 +25,7 @@ const tasksValue = Object.values(grouped);
 
 document.addEventListener('DOMContentLoaded', () => {
     listSet(0);
-    console.log(tasksValue);
+    subListItems[0].id = 'active';
 });
 
 function listSet(index) {
@@ -32,6 +36,9 @@ function listSet(index) {
     items.forEach(item => {
         const li = document.createElement('li');
         li.textContent = item.kadai_name;
+        li.dataset.kamoku = item.kamoku;
+        li.dataset.time = item.submitted_at;
+        li.dataset.result = item.result;
         taskList.appendChild(li);
     });
 
@@ -41,13 +48,21 @@ function listSet(index) {
     const modalTitle = document.getElementById('modalTitle');
     const submitTime = document.getElementById('submitTime');
     const judge = document.getElementById('judge');
+    let judgeMark = "";
     const closeModalBtn = document.getElementById('closeModalBtn');
 
-    taskListItems.forEach((li, index) => {
+    taskListItems.forEach((li) => {
         li.onclick = () => {
-            modalTitle.textContent = li.textContent;
-            submitTime.textContent = li.textContent;
-            judge.textContent = li.textContent;
+            modalTitle.textContent = li.dataset.kamoku + " " + li.textContent;
+            submitTime.textContent = li.dataset.time;
+            if(li.dataset.result === "null") {
+                judgeMark = "△"
+            } else if(li.dataset.result === "true") {
+                judgeMark = "○";
+            } else {
+                judgeMark = "×";
+            }
+            judge.textContent = judgeMark;
             modal.showModal();
         };
     });
@@ -58,7 +73,7 @@ function listSet(index) {
 
     modal.addEventListener('click', (event) => {
         if (event.target === modal) {
-        modal.close();
+            modal.close();
         }
     });
 
