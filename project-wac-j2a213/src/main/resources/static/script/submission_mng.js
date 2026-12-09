@@ -39,6 +39,12 @@ function listSet(index) {
         li.dataset.kamoku = item.kamoku;
         li.dataset.time = item.submitted_at;
         li.dataset.result = item.result;
+
+        li.dataset.nendo = item.nendo;
+        li.dataset.classId = item.class_id;
+        li.dataset.syusseki = item.syusseki;
+        li.dataset.kadaiNo = item.kadai_no;
+
         taskList.appendChild(li);
     });
 
@@ -49,6 +55,7 @@ function listSet(index) {
     const submitTime = document.getElementById('submitTime');
     const judge = document.getElementById('judge');
     let judgeMark = "";
+    const detailBtn = document.getElementById('detailBtn'); 
     const closeModalBtn = document.getElementById('closeModalBtn');
 
     taskListItems.forEach((li) => {
@@ -56,16 +63,29 @@ function listSet(index) {
             modalTitle.textContent = li.dataset.kamoku + " " + li.textContent;
             submitTime.textContent = li.dataset.time;
             if(li.dataset.result === "null") {
-                judgeMark = "△"
+                judgeMark = "△";
             } else if(li.dataset.result === "true") {
                 judgeMark = "○";
             } else {
                 judgeMark = "×";
             }
             judge.textContent = judgeMark;
+
+            sessionStorage.setItem('active4Data', li.dataset.nendo);
+            sessionStorage.setItem('active3Data', li.dataset.classId);
+            sessionStorage.setItem('studentNumberData', li.dataset.syusseki);
+            sessionStorage.setItem('active2Data', `${li.dataset.kamoku}_task${li.dataset.kadaiNo}`);
+
             modal.showModal();
         };
     });
+
+
+    if (detailBtn) {
+        detailBtn.onclick = () => {
+            location.href = '/studentResult';
+        };
+    }
 
     closeModalBtn.addEventListener('click', () => {
         modal.close();
@@ -78,45 +98,4 @@ function listSet(index) {
     });
 
     taskList.scrollTop = 0;
-
 }
-
-
-/*------------------------以下テストデータ------------------------*/
-
-const taskData = {
-1: ['Java_task1', 
-    'Java_task2', 
-    'Java_task3', 
-    'Java_task4', 
-    'Java_task5', 
-    'Java_task6', 
-    'Java_task7', 
-    'Java_task8', 
-    'Java_task9', 
-    'Java_task10',],
-
-2: ['Python_task1', 
-    'Python_task2', 
-    'Python_task3', 
-    'Python_task4', 
-    'Python_task5', 
-    'Python_task6', 
-    'Python_task7', 
-    'Python_task8', 
-    'Python_task9', 
-    'Python_task10'],
-
-3: ['DataBase_task1', 
-    'DataBase_task2', 
-    'DataBase_task3', 
-    'DataBase_task4', 
-    'DataBase_task5', 
-    'DataBase_task6', 
-    'DataBase_task7', 
-    'DataBase_task8', 
-    'DataBase_task9', 
-    'DataBase_task10'],
-
-4: ['未設定']
-};

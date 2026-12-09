@@ -103,7 +103,7 @@ studentCellItems.forEach((cell) => {
         sessionStorage.setItem('active2Data', active2Text);
         sessionStorage.setItem('active4Data', active3Text);
 
-        location.href = 'teacherResult.html';
+        location.href = '/teacherResult'; 
     };
 });
 

@@ -46,14 +46,13 @@
             </div>
         </div>
         <div class="modoru-actions">
-            <button type="button" class="back" onclick="location.href='submission_mng_class.html?mode=return'">戻る</button>
+            <button type="button" class="back" th:onclick="|location.href='@{/submission_class(mode='return')}'|" onclick="location.href='submission_mng_class.html?mode=return'">戻る</button>
         </div>
+
+
         <div id="result"></div>
         
     </body>
-    
-    <script
-        src="../static/script/getInfo.js">
-    </script>
+    <script th:src="@{/script/getInfo.js}" src="../static/script/getInfo.js"></script>
 
 </html>

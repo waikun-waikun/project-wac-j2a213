@@ -22,7 +22,7 @@ if (taskNo && taskNo.includes('_task')) {
   [kamoku, kadaiNo] = taskNo.split('_task');
 }
 
-fetch('http://localhost:8080/api/search-orders', {
+fetch('/api/search-orders', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ yearNo, classNo, studentNo, taskNo })
