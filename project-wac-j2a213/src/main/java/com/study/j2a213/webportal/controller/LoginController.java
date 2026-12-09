@@ -18,7 +18,7 @@ public class LoginController {
 
   @GetMapping("/login")
   public String getLogin() {
-    return "redirect:/index";
+    return "/index";
   }
 
   /**
@@ -58,7 +58,7 @@ public class LoginController {
     // ログアウト処理
     loginService.logout();
 
-    return "redirect:/index";
+    return "/index";
   }
 
 }

@@ -84,6 +84,14 @@ VALUES (
         'STUDENT',
         TRUE
     ),
+    (
+        's20252051',
+        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
+        '富樫 健太',
+        '20252051-togashikenta@hcs.ac.jp',
+        'STUDENT',
+        TRUE
+    ),
     -- 卒業生（匿名化済み）：氏名・メール・パスワードを消し、ログイン不可にした状態
     (
         's00000007',
@@ -362,4 +370,3 @@ VALUES (
   つ',
         'ちょーすけ！'
     );
-

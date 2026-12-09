@@ -45,24 +45,37 @@ public class Judge {
 
     return result;
 }
-    public int getDisplayWidth(String text) {
+public int getDisplayWidth(String text) {
 
     int width = 0;
 
-    for (int i = 0; i < text.length(); i++) {
+    for (int i = 0; i < text.length();) {
 
-        char c = text.charAt(i);
+        int c = text.codePointAt(i);
+        i += Character.charCount(c);
 
-        if (c >= 0x0000 && c <= 0x00FF) {
+        // 結合文字などは幅0
+        int type = Character.getType(c);
+
+        if (type == Character.NON_SPACING_MARK ||
+            type == Character.ENCLOSING_MARK ||
+            type == Character.FORMAT) {
+            continue;
+        }
+
+        // 半角文字
+        if (c <= 0x00FF ||
+            (c >= 0xFF61 && c <= 0xFF9F)) {
             width += 1;
-        } else {
+        }
+        // 全角文字
+        else {
             width += 2;
         }
     }
 
     return width;
 }
-
 public String padLeft(String text, int width) {
 
     int space = width - getDisplayWidth(text);
@@ -108,9 +121,11 @@ public String padRight(String text, int width) {
             Object value = row.get(columns.get(i));
 
             String text = value == null
-                ? "NULL"
-                : value.toString();
-
+            ? "NULL"
+            : value.toString()
+            .replace("\r", "\\r")
+            .replace("\n", "\\n")
+            .replace("\t", "\\t");
             widths[i] = Math.max(
                 widths[i],
                 getDisplayWidth(text)
@@ -157,9 +172,11 @@ for (int r = 0; r < data.size(); r++) {
         Object value = row.get(columns.get(i));
 
         String text = value == null
-            ? "NULL"
-            : value.toString();
-
+        ? "NULL"
+        : value.toString()
+        .replace("\r", "\\r")
+        .replace("\n", "\\n")
+        .replace("\t", "\\t");
         if (numeric[i]) {
             sb.append(padLeft(text, widths[i]));
         } else {
@@ -176,8 +193,11 @@ for (int r = 0; r < data.size(); r++) {
     if (r < data.size() - 1) {
         sb.append(border).append("\n");
     }
+    
 }
-
+System.out.println("TableToStringの出力");
+System.out.print(sb.toString());
+System.out.println("出力終了");
     return sb.toString();
 }
 
@@ -278,8 +298,8 @@ for (int r = 0; r < data.size(); r++) {
 
 
     public void DB_Insert(String Path,String Ans_Path){
-        String stu_ans = Inserty(Path);
-        String ans = Inserty(Ans_Path);
+        List<Map<String, Object>>stu_ans = Mutationy(Path, "user_m", true);
+        List<Map<String, Object>>ans = Mutationy(Ans_Path, "user_m", true);
 
         System.out.println("生徒側の回答：" + stu_ans);
         System.out.println("-------------------------");
@@ -291,15 +311,16 @@ for (int r = 0; r < data.size(); r++) {
 
         try{
             String sql = java.nio.file.Files.readString(java.nio.file.Path.of(Path));
-            akino(sql,stu_ans,ok);
+            akino(sql,stu_ans.toString(),ok);
         }catch (IOException e){
             e.printStackTrace();
         }
     }
 
     public void DB_Delete(String Path,String Ans_Path) throws IOException {
-        String stu_ans = Delety(Path);
-        String ans = Delety(Ans_Path);
+        List<Map<String, Object>>stu_ans = Mutationy(Path, "user_d", false);
+        List<Map<String, Object>>ans = Mutationy(Ans_Path, "user_d", false);
+
 
         System.out.println("生徒側の回答：" + stu_ans);
         System.out.println("-------------------------");
@@ -311,7 +332,7 @@ for (int r = 0; r < data.size(); r++) {
 
         try{
             String sql = java.nio.file.Files.readString(java.nio.file.Path.of(Path));
-            akino(sql,stu_ans,ok);
+            akino(sql,stu_ans.toString(),ok);
         }catch (IOException e){
             e.printStackTrace();
         }
@@ -351,209 +372,90 @@ for (int r = 0; r < data.size(); r++) {
 
 
 
-    public String Inserty(String Path) {
-        Connection con = null;
-        Statement stmt = null;
-        ResultSet rs = null;
-        String s = "";
-        String stu_ans = "";
-        String st_ans = "";
-        String col = "";
+    public List<Map<String, Object>> CompareTable(
+        List<Map<String, Object>> before,
+        List<Map<String, Object>> after,
+        boolean insert) {
 
-        // SQL文のインポート
-        try {
-            File file = new File(Path);
-            if (file.exists()) {
+    List<Map<String, Object>> difference =
+            new ArrayList<>(insert ? after : before);
 
-                FileReader filereader = new FileReader(file);
+    List<Map<String, Object>> comparison =
+            insert ? before : after;
 
-                int data;
-                while ((data = filereader.read()) != -1) {
-                    System.out.print((char) data);
-                    s += (char) data;
-                }
-
-                System.out.println();
-                filereader.close();
-                System.out.println();
-
-            } else {
-                System.out.println("ファイルは存在しません");
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-
-        Connection conn = null;
-
-        String url = "jdbc:postgresql://127.0.0.1:5432/postgres";
-        String user = "postgres";
-        String password = "postgres";
-
-        try {
-
-            conn = DriverManager.getConnection(url, user, password);
-            stmt = conn.createStatement();
-            rs = stmt.executeQuery("select * from user_d");
-            
-
-            PreparedStatement preStatement = conn.prepareStatement(s);
-            while (rs.next()) {
-                try {
-                    for (int y = 1;; y++) {
-                        col = rs.getString(y);
-                        stu_ans += col;
-                    }
-                } catch (Exception A) {
-
-                }
-
-            }
-            conn.setAutoCommit(false);
-            PreparedStatement ps = conn.prepareStatement(s);
-            ps.executeUpdate();
-            rs = stmt.executeQuery("select * from user_m");
-            
-            while (rs.next()) {
-                try {
-                    for (int y = 1;; y++) {
-                        col = rs.getString(y);
-                        st_ans += col;
-                    }
-                } catch (Exception A) {
-                    System.out.println("はにゃはにゃチャンネル");
-                }
-
-            }
-            conn.rollback();
-            rs.close();
-            stmt.close();
-            System.out.println();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        } finally {
-            try {
-                if (conn != null) {
-                    conn.close();
-                }
-            } catch (SQLException e) {
-                System.out.println(e);
-            }
-            return (st_ans.replace(stu_ans,""));
-
-        }
+    for (Map<String, Object> row : comparison) {
+        difference.remove(row);
     }
 
-    public String Delety(String Path){
-        Connection con = null;
-        Statement stmt = null;
-        ResultSet rs = null;
-        String s = "";
-        String col = "";
-        ArrayList<String> A = new ArrayList<>();
-        ArrayList<String> B = new ArrayList<>();
+    return difference;
+    }
 
-        // SQL文のインポート
-        try {
-            File file = new File(Path);
-            if (file.exists()) {
 
-                FileReader filereader = new FileReader(file);
+    public List<Map<String, Object>> Mutationy(
+        String Path,
+        String tableName,
+        boolean insert) {
 
-                int data;
-                while ((data = filereader.read()) != -1) {
-                    System.out.print((char) data);
-                    s += (char) data;
-                }
+    List<Map<String, Object>> result = new ArrayList<>();
 
-                System.out.println();
-                filereader.close();
-                System.out.println();
+    // テーブル名の簡易チェック
+    if (!tableName.matches(
+        "[a-zA-Z_][a-zA-Z0-9_]*(\\.[a-zA-Z_][a-zA-Z0-9_]*)?")) {
+        throw new IllegalArgumentException("不正なテーブル名です");
+    }
 
-            } else {
-                System.out.println("ファイルは存在しません");
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+    try {
+        String sql = java.nio.file.Files.readString(
+            java.nio.file.Path.of(Path),
+            StandardCharsets.UTF_8
+        );
 
-        Connection conn = null;
-
-        String url = "jdbc:postgresql://127.0.0.1:5432/postgres";
-        String user = "postgres";
-        String password = "postgres";
-
-        try {
-
-            conn = DriverManager.getConnection(url, user, password);
-            stmt = conn.createStatement();
-            rs = stmt.executeQuery("select * from user_d");
-            
-
-            
-            while (rs.next()) {
-                String stu_ans = "";
-                try {
-                    
-                    for (int y = 1;; y++) {
-                        col = rs.getString(y);
-                        stu_ans += col;
-                    }
-                    
-                } catch (Exception C) {
-                    A.add(stu_ans);
-                }
-
-            }
+        try (Connection conn =
+                DriverManager.getConnection(url, user, password)) {
 
             conn.setAutoCommit(false);
-            PreparedStatement ps = conn.prepareStatement(s);
-            ps.executeUpdate();
-            rs = stmt.executeQuery("select * from user_d");
 
-            while (rs.next()) {
-                String st_ans = "";
-                try {
-                    
-                    for (int y = 1;; y++) {
-                        col = rs.getString(y);
-                        st_ans += col;
-                    }
-                    
-                } catch (Exception Z) {
-                    B.add(st_ans);
-                }
-
-            }
-            A.removeAll(B);
-            conn.rollback();
-
-            rs.close();
-            stmt.close();
-            System.out.println();
-            String k = String.join("",A);
-            return (k);
-        } catch (SQLException e) {
-            e.printStackTrace();String k = String.join("",A);
-            System.out.println(k);
-            return (k);
-        } finally {
             try {
-                if (conn != null) {
-                    conn.close();
-                    
-                }
-            } catch (SQLException e) {
-                System.out.println(e);
-                e.printStackTrace();
-                String k = String.join("",A);
-            System.out.println(k);
-            return (k);
-            }
-            
+                // 実行前のデータ
+                List<Map<String, Object>> before;
 
+                try (Statement stmt = conn.createStatement();
+                    ResultSet rs = stmt.executeQuery(
+                         "SELECT * FROM " + tableName)) {
+
+                    before = ResultTable(rs);
+                }
+
+                // INSERT・DELETE実行
+                try (Statement stmt = conn.createStatement()) {
+                    stmt.executeUpdate(sql);
+                }
+
+                // 実行後のデータ
+                List<Map<String, Object>> after;
+
+                try (Statement stmt = conn.createStatement();
+                    ResultSet rs = stmt.executeQuery(
+                         "SELECT * FROM " + tableName)) {
+
+                    after = ResultTable(rs);
+                }
+
+                // 差分を取得
+                result = CompareTable(before, after, insert);
+
+            } finally {
+                // DBを実行前の状態に戻す
+                conn.rollback();
+            }
         }
+
+    } catch (Exception e) {
+        e.printStackTrace();
     }
+
+    return result;
+}
     
         public void Python(String Path,String Ans_Dir){
             String ans = HAHAHA(Path);

@@ -1,5 +1,4 @@
 <!doctype html>
-
 <html xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
@@ -14,7 +13,7 @@
 
   <body>
     <header>
-      <a href="#" th:href="@{/}"
+      <a href="#" th:href="@{/index}"
         ><img
           class="header-logo"
           th:src="@{/img/common/webportal.png}"
@@ -27,22 +26,37 @@
         <div class="card-content">
           <h1>パスワード設定</h1>
           <div>
-            <p class="errormessage" th:if="${errormessage}" th:text="${errormessage}"></p>
-            <h4>新しいパスワードを入力してください</h4>
-            <form method="post" th:action="@{/reset}">
-              <!-- エラー再表示時に遷移元を維持するコード -->
-              <input type="hidden" name="from" th:value="${from}" />
+            <div th:if="${completed}">
+              <p>パスワードを更新しました。新しいパスワードでログインしてください。</p>
+              <p><a th:href="@{/index}">ログイン画面へ進む</a></p>
+            </div>
 
-              <div th:if="${from == 'management'}">
-                <label for="now">現在のパスワード</label>
-                <input id="now" type="password" name="now" />
+            <div th:unless="${completed}">
+              <p class="errormessage" th:if="${errormessage}" th:text="${errormessage}"></p>
+
+              <div th:if="${tokenValid}">
+                <h4>新しいパスワードを入力してください</h4>
+                <form method="post" th:action="@{/reset}">
+                  <!-- トークンと遷移元を維持 -->
+                  <input type="hidden" name="token" th:value="${token}" />
+                  <input type="hidden" name="from" th:value="${from}" />
+
+                  <div th:if="${from == 'management'}">
+                    <label for="now">現在のパスワード</label>
+                    <input id="now" type="password" name="now" />
+                  </div>
+                  <label for="new">新しいパスワード</label>
+                  <input id="new" type="password" name="new" minlength="4" required />
+                  <label for="check">パスワード確認用</label>
+                  <input id="check" type="password" name="check" minlength="4" required />
+                  <button type="submit">確定</button>
+                </form>
               </div>
-              <label for="new">新しいパスワード</label>
-              <input id="new" type="password" name="new" />
-              <label for="check">パスワード確認用</label>
-              <input id="check" type="password" name="check" />
-              <button type="submit">確定</button>
-            </form>
+
+              <div th:if="${!tokenValid}">
+                <p><a th:href="@{/pass}">再設定リンクを再発行する</a></p>
+              </div>
+            </div>
           </div>
         </div>
       </div>

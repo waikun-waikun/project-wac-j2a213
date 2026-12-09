@@ -13,7 +13,7 @@
 
   <body>
     <header>
-      <a href="#" th:href="@{/}"
+      <a href="#" th:href="@{/index}"
         ><img
           class="header-logo"
           th:src="@{/img/common/webportal.png}"
@@ -27,6 +27,7 @@
           <h1>パスワードを忘れた場合</h1>
           <div>
             <p class="errormessage" th:if="${errormessage}" th:text="${errormessage}"></p>
+            <p th:if="${message}" th:text="${message}"></p>
             <h4>
               再設定するユーザーのユーザーIDを入力してください<br />
               登録されているメールアドレスに再設定用URLを送信します
@@ -35,9 +36,12 @@
               <input type="hidden" name="from" th:value="${from}" />
 
               <label for="user_id">ユーザーID(学籍番号)</label>
-              <input id="user_id" type="text" name="user_id" />
+              <input id="user_id" type="text" name="user_id" required />
               <button type="submit">確定</button>
             </form>
+            <p class="mt-3">
+              <a th:href="@{/index}">ログイン画面へ戻る</a>
+            </p>
           </div>
         </div>
       </div>
