@@ -200,7 +200,7 @@ function createFileItem(item, isUploading) {
     var status;
     if(item.status === 'done') {
         status = document.createElement('a');
-        status.href = '/studentResult';
+        status.href = 'studentResult.html';
     } else {
         status = document.createElement('span');
     }
