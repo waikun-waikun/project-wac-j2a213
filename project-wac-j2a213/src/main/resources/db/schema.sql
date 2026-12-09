@@ -1,7 +1,11 @@
 /* テーブル・ビュー削除：CREATE文と逆順で記載する */
 DROP VIEW IF EXISTS task_k_latest;
 
+DROP TABLE IF EXISTS password_reset_token;
+
 DROP TABLE IF EXISTS token;
+
+DROP VIEW IF EXISTS task_k_latest;
 
 DROP TABLE IF EXISTS task_k;
 
@@ -77,9 +81,21 @@ SELECT DISTINCT
 FROM task_k
 ORDER BY user_id, task_id, submitted_at DESC;
 
-create TABLE token (
-    user_id VARCHAR(9) NOT NULL REFERENCES user_m (user_id),
-    login_at TIMESTAMP NOT NULL,
-    token VARCHAR(100) NOT NULL,
-    PRIMARY KEY (user_id)
-)
+-- create TABLE token (
+--     user_id VARCHAR(9) NOT NULL REFERENCES user_m (user_id),
+--     expires_at TIMESTAMP NOT NULL,
+--     token VARCHAR(100) NOT NULL,
+--     PRIMARY KEY (user_id)
+-- );
+
+/* パスワード再設定用トークン（SHA-256ハッシュを保存） */
+CREATE TABLE password_reset_token (
+    user_id VARCHAR(9) PRIMARY KEY REFERENCES user_m (user_id) ON DELETE CASCADE,
+    token_hash VARCHAR(64) NOT NULL,
+    -- トークンの有効期限（この日時を過ぎるとトークンは無効になる）
+    expires_at TIMESTAMP NOT NULL,
+    -- トークンが使用されたかどうか(使用→true, 未使用→false)
+    used BOOLEAN NOT NULL DEFAULT FALSE, 
+    -- トークンが作成された日時（デフォルトで現在時刻を設定）
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
