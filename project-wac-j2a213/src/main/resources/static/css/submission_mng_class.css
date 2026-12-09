@@ -1,168 +1,210 @@
-.list-container {
-    display: flex;
-    justify-content: space-between;
-    margin: auto;
-    margin-top: 65px;
-    width: 80%;
-    height: 500px;
-    border: 1px solid black;
-    border-radius: 15px;
-    background-color: #f2f2f2;
-}
+    .site-header {
+        border-bottom:2px solid #676363;
+        padding-bottom:3px;
+        width:100%;
+        height:75px;
+    }
+    
+    .v-middle {
+        vertical-align: middle; 
+        display: inline-block; 
+        width: 120px; 
+        height:35px;
+        position: relative; 
+        bottom: 60px;
+    }
 
-.subject-list {
-    text-align: center;
-    border-right: 1px solid black;
-    height: 84%;
-    width: 30%;
-    list-style: none;
-    padding-left: 0;
-    margin-top: 40px;
-    padding-left: 60px;
-    padding-right: 60px;
-    overflow-y: auto;
-}
+    .example {
+        width:100%;
+        max-width:999px;
+        margin:0 auto;
+        box-sizing:border-box;
+    }
 
-.subject-list li{
-    margin-bottom: 40px;
-    font-size: 20px;
-    border-bottom: 1px solid black;
-}
+    .haba {
+        width:100%;
+        border-collapse: collapse;
+        margin:0;
+        padding:0 12px 24px;
+        box-sizing:border-box;
+    }
 
-.subject-list li:hover {
-    cursor: pointer;
-    background-color: #e0e0e0;
-}
+    .list-container {
+        display: flex;
+        justify-content: space-between;
+        margin: auto;
+        margin-top: 45px;
+        width: 80%;
+        height: 500px;
+        border: 1px solid black;
+        border-radius: 15px;
+        background-color: #f2f2f2;
+    }
 
-.task-list {
-    border-right: 1px solid black;
-    height: 85%;
-    width: 40%;
-    list-style: none;
-    padding-left: 70px;
-    padding-right: 80px;
-    margin-top: 40px;
-    overflow-y: auto;
-}
+    .subject-list {
+        text-align: center;
+        border-right: 1px solid black;
+        height: 84%;
+        width: 30%;
+        list-style: none;
+        padding-left: 0;
+        margin-top: 40px;
+        padding-left: 60px;
+        padding-right: 60px;
+        overflow-y: auto;
+    }
 
-.task-list li{
-    margin-bottom: 15px;
-    border-bottom: 1px solid black;
-}
+    .subject-list li{
+        margin-bottom: 40px;
+        font-size: 20px;
+        border-bottom: 1px solid black;
+    }
 
-.task-list li:hover {
-    cursor: pointer;
-    background-color: #e0e0e0;
-}
+    .subject-list li:hover {
+        cursor: pointer;
+        background-color: #e0e0e0;
+    }
 
-.class-list {
-    height: 85%;
-    width: 30%;
-    list-style: none;
-    padding-left: 70px;
-    padding-right: 60px;
-    margin-top: 40px;
-    overflow-y: auto;
-}
+    .task-list {
+        border-right: 1px solid black;
+        height: 85%;
+        width: 40%;
+        list-style: none;
+        padding-left: 70px;
+        padding-right: 80px;
+        margin-top: 40px;
+        overflow-y: auto;
+    }
 
-.class-list li{
-    margin-bottom: 15px;
-    border-bottom: 1px solid black;
-}
+    .task-list li{
+        margin-bottom: 15px;
+        border-bottom: 1px solid black;
+    }
 
-.class-list li:hover {
-    cursor: pointer;
-    background-color: #e0e0e0;
-}
+    .task-list li:hover {
+        cursor: pointer;
+        background-color: #e0e0e0;
+    }
 
-.pageback-button {
-    text-align: center;
-    margin-top: 30px;
-    margin-top: 16px;
-    padding: 8px 16px;
-}
+    .class-list {
+        height: 85%;
+        width: 30%;
+        list-style: none;
+        padding-left: 70px;
+        padding-right: 60px;
+        margin-top: 40px;
+        overflow-y: auto;
+    }
 
-#active1 {
-    background-color: #e0e0e0;
-    border: 1px solid black;
-}
+    .class-list li{
+        margin-bottom: 15px;
+        border-bottom: 1px solid black;
+    }
 
-#active2 {
-    background-color: #e0e0e0;
-    border: 1px solid black;
-}
+    .class-list li:hover {
+        cursor: pointer;
+        background-color: #e0e0e0;
+    }
 
-.hidden {
-    color: rgba(0, 0, 0, 0.3);
-    height: 85%;
-    width: 30%;
-    list-style: none;
-    padding-left: 70px;
-    padding-right: 60px;
-    margin-top: 40px;
-    overflow-y: auto;
-}
+    /* .pageback-button {
+        text-align: center;
+        margin-top: 30px;
+        margin-top: 16px;
+        padding: 8px 16px;
+    } */
 
-.hidden li{
-    margin-bottom: 15px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.3);
-}
+    #active1 {
+        background-color: #e0e0e0;
+        border: 1px solid black;
+    }
 
-dialog {
-    text-align: center;
-    border: none;
-    border-radius: 8px;
-    padding: 24px;
-    width: 60%;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-}
+    #active2 {
+        background-color: #e0e0e0;
+        border: 1px solid black;
+    }
 
-dialog::backdrop {
-    background-color: rgba(0, 0, 0, 0.5);
-}
+    .hidden {
+        color: rgba(0, 0, 0, 0.3);
+        height: 85%;
+        width: 30%;
+        list-style: none;
+        padding-left: 70px;
+        padding-right: 60px;
+        margin-top: 40px;
+        overflow-y: auto;
+    }
 
-.close-btn {
-    margin-top: 16px;
-    margin-top: 16px;
-    padding: 8px 16px;
-    cursor: pointer;
-}
+    .hidden li{
+        margin-bottom: 15px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.3);
+    }
 
-.class-title {
-    font-size: 1.4rem;
-    margin-bottom: 12px;
-    color: #333;
-}
+    dialog {
+        text-align: center;
+        border: none;
+        border-radius: 8px;
+        padding: 24px;
+        width: 60%;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
 
-.student-grid {
-    display: grid;
-    grid-template-columns: repeat(10, 1fr);
-    border-top: 1px solid #ccc;
-    border-left: 1px solid #ccc;
-    background-color: #fff;
-    min-width: 900px;
-}
+    dialog::backdrop {
+        background-color: rgba(0, 0, 0, 0.5);
+    }
 
-.student-cell {
-    position: relative;
-    border-right: 1px solid #ccc;
-    border-bottom: 1px solid #ccc;
-    height: 85px;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
+    .close-btn {
+        margin-top: 16px;
+        margin-top: 16px;
+        padding: 8px 16px;
+        cursor: pointer;
+    }
 
-.student-number {
-    position: absolute;
-    top: 4px;
-    left: 6px;
-    font-size: 0.75rem;
-    color: #777;
-    line-height: 1;
-}
+    .class-title {
+        font-size: 1.4rem;
+        margin-bottom: 12px;
+        color: #333;
+    }
 
-.empty-cell {
-    background-color: #fafafa;
-}
+    .student-grid {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        border-top: 1px solid #ccc;
+        border-left: 1px solid #ccc;
+        background-color: #fff;
+        min-width: 900px;
+    }
+
+    .student-cell {
+        position: relative;
+        border-right: 1px solid #ccc;
+        border-bottom: 1px solid #ccc;
+        height: 85px;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .student-number {
+        position: absolute;
+        top: 4px;
+        left: 6px;
+        font-size: 0.75rem;
+        color: #777;
+        line-height: 1;
+    }
+
+    .empty-cell {
+        background-color: #fafafa;
+    }
+
+    .upload-actions {
+        margin-top:12px;
+        text-align:right;
+    }
+
+    .upload-actions button { 
+        width: 200px; 
+        height: 48px; 
+        font-size: 20px; 
+    }
