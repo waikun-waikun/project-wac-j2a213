@@ -79,7 +79,7 @@ private static final String ANS_DIR = "P:/2026_J2/ゼミYY/解答/";
                     FileReader filereader = new FileReader(fi);
                     
 
-                    judge.Judge(UPLOAD_DIR + file.getOriginalFilename(),Ans_Dir);
+                    judge.Judge(UPLOAD_DIR + file.getOriginalFilename(),Ans_Dir,back);
                 }
 
 

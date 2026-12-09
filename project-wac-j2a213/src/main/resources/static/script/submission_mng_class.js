@@ -92,14 +92,16 @@ studentCellItems.forEach((cell) => {
         const studentData = document.getElementById('active3').textContent + cell.querySelector('.student-number').textContent + ' / ' + document.getElementById('active2').textContent;
         alert('課題結果画面[ ' + studentData + ' ]に遷移');
     
-        const active3Text = document.getElementById('active3').textContent;
+        const active3Text = "2026" //document.getElementById('active4').textContent;
         const studentNumber = cell.querySelector('.student-number').textContent;
         const active2Text = document.getElementById('active2').textContent;
+        const active4Text = document.getElementById('active3').textContent;
 
         sessionStorage .setItem('studentData', studentData);
-        sessionStorage.setItem('active3Data', active3Text);
+        sessionStorage.setItem('active3Data', active4Text);
         sessionStorage.setItem('studentNumberData', studentNumber);
         sessionStorage.setItem('active2Data', active2Text);
+        sessionStorage.setItem('active4Data', active3Text);
 
         location.href = 'teacherResult.html';
     };

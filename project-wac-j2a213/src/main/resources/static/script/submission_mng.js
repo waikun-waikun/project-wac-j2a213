@@ -2,29 +2,36 @@ const subListItems = document.querySelectorAll('.subject-list li');
 
 subListItems.forEach((li, index) => {
     li.onclick = () => {
-        listSet(index + 1);
+        listSet(index);
     };
 });
 
 const taskList = document.getElementById('task-list');
 
+const grouped = tasks.reduce((acc, item) => {
+    const key = item.kamoku;
+    if (!acc[key]) {
+        acc[key] = [];
+    }
+    acc[key].push(item);
+    return acc;
+}, {});
+
+const tasksValue = Object.values(grouped);
+
 document.addEventListener('DOMContentLoaded', () => {
-    // listSet(1);
+    listSet(0);
+    console.log(tasksValue);
 });
 
 function listSet(index) {
-
-    if(index > Object.keys(taskData).length) {
-        index = 4;
-    }
-
     taskList.innerHTML = '';
 
-    const items = taskData[index];
+    const items = tasksValue[index];
 
-    items.forEach(text => {
+    items.forEach(item => {
         const li = document.createElement('li');
-        li.textContent = text;
+        li.textContent = item.kadai_name;
         taskList.appendChild(li);
     });
 
@@ -32,16 +39,16 @@ function listSet(index) {
 
     const modal = document.getElementById('Modal');
     const modalTitle = document.getElementById('modalTitle');
+    const submitTime = document.getElementById('submitTime');
+    const judge = document.getElementById('judge');
     const closeModalBtn = document.getElementById('closeModalBtn');
 
-    taskListItems.forEach((li) => {
+    taskListItems.forEach((li, index) => {
         li.onclick = () => {
-            if(li.textContent === '未設定'){
-                alert("設定されてないよ");
-            } else {
-                modalTitle.textContent = li.textContent;
-                modal.showModal();
-            }
+            modalTitle.textContent = li.textContent;
+            submitTime.textContent = li.textContent;
+            judge.textContent = li.textContent;
+            modal.showModal();
         };
     });
 

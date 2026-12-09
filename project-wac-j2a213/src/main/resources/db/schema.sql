@@ -15,6 +15,7 @@ DROP TABLE IF EXISTS user_d;
 
 DROP TABLE IF EXISTS user_m;
 
+
 /* ユーザーマスタ */
 CREATE TABLE user_m (
     user_id VARCHAR(9) PRIMARY KEY,

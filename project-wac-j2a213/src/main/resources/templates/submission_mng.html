@@ -2,7 +2,7 @@
 
 <html xmlns:th="http://thymeleaf.org">
 
-<head>
+<header class="site-header">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link 
@@ -11,7 +11,16 @@
         href="../static/css/submission_mng.css"
     />
     <title>課題管理画面</title>
-</head>
+    <h1 class="head-text">課題管理画面</h1>
+    <div align="right">
+        <form method="post" th:action="@{/sub_teisyutu}" class="v-middle">
+            <button type="submit" class="head-btn">課題提出</button>
+        </form>
+        <form method="get" th:action="@{/sub_logout}" class="v-middle">
+            <button type="submit" class="head-btn">ログアウト</button>
+        </form>
+    </div>
+</header>
 <body>
     <div class="list-container">
         <ul id="subject-list" class="subject-list">
@@ -34,7 +43,9 @@
 
         <ul id="task-list" class="task-list">
             <li th:each="task : ${tasks}">
-                <span th:text="${task.kadai_name}"></span>
+                <span th:text="${task.kadai_name}" id="name"></span>
+                <span th:text="${task.submitted_at}" id="time"></span>
+                <span th:text="${task.result}" id="result"></span>
             </li>
             <!--
             <li>subject_task1</li>
@@ -67,13 +78,13 @@
         <p id="submitTime">YYYY/MM/DD　HH:MM</p>
         <h4>提出結果</h4>
         <p id="judge">ー</p>
-        <button id="closeModalBtn" class="close-btn">閉じる</button>
+        <button class="modal-btn">詳細</button>
+        <button id="closeModalBtn" class="modal-btn">閉じる</button>
     </dialog>
 
-    <form class="pageback-button" action="" method="get">
-        <button type="submit">戻るぜ</button>
-    </form>
-
+    <script th:inline="javascript">
+        const tasks = /*[[${tasks}]]*/ [];
+    </script>
     <script 
         th:src="@{/script/submission_mng.js}" 
         src="../static/script/submission_mng.js">
