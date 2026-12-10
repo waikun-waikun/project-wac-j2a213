@@ -26,6 +26,10 @@
 <body>
     <div class="list-container">
         <ul id="class-list" class="class-list">
+            <li th:each="class : ${classes}">
+                <span th:text="${class.class_id}"></span>
+            </li>
+            <!--
             <li>J1A1</li>
             <li>J1A2</li>
             <li>J2A1</li>
@@ -44,6 +48,7 @@
             <li>R3A2</li>
             <li>R4A1</li>
             <li>R4A2</li>
+            -->
         </ul>
 
         <ul id="subject-list" class="subject-list">
