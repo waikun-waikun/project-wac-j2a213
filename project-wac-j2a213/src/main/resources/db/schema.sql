@@ -100,3 +100,20 @@ CREATE TABLE password_reset_token (
     -- トークンが作成された日時（デフォルトで現在時刻を設定）
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
+
+DROP TABLE IF EXISTS code_tab;
+
+CREATE TABLE code_tab (
+    id BIGSERIAL PRIMARY KEY,
+    target_id VARCHAR(64) NOT NULL,
+    version INT NOT NULL,
+    code_content TEXT NOT NULL,
+    execution_result TEXT,
+    submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    -- 同一ID・同一バージョンの重複防止
+    CONSTRAINT uq_target_version UNIQUE (target_id, version)
+);
+
+CREATE INDEX idx_code_tab_target_id ON code_tab (target_id);
+

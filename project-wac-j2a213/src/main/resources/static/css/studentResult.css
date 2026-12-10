@@ -1,63 +1,139 @@
-    .site-header {
-        border-bottom:2px solid #676363;
-        padding-bottom:3px;
-        width:100%;
-        height:75px;
-    }
-    
-    .v-middle {
-        vertical-align: middle; 
-        display: inline-block; 
-        width: 120px; 
-        height:35px;
-        position: relative; 
-        bottom: 60px;
-    }
+/* 画面全体を100vhに収める */
+body.haba {
+    width: 100%;
+    height: 100vh;
+    margin: 0;
+    padding: 0 24px 16px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
 
-    .example {
-        width:100%;
-        max-width:999px;
-        margin:0 auto;
-        box-sizing:border-box;
-    }
+.site-header {
+    border-bottom: 2px solid #676363;
+    padding-bottom: 3px;
+    width: 100%;
+    height: 65px;
+    flex-shrink: 0;
+}
 
-    .box {
-        width: 600px;               
-        height: 510px;               
-        border: 1px solid #000;      
-        overflow-y: scroll;          
-    }
+.v-middle {
+    vertical-align: middle; 
+    display: inline-block; 
+    width: 120px; 
+    height: 35px; 
+    position: relative; 
+    bottom: 55px;
+}
 
-    .result-box{
-        width: 600px;               
-        height: 220px;               
-        border: 1px solid #000;      
-        overflow-y: scroll; 
-    }
+.main {
+    width: 100%;
+    max-width: 1300px;
+    margin: 0 auto;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
 
-    .container {
-        display: flex;   
-        gap: 70px;       
-        width: 100%;
-        max-width: 1300px; 
-        margin: 0 auto
-    }
+.container {
+    display: flex;
+    gap: 60px;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    margin-top: 16px;
+}
 
-    .haba {
-        width:100%;
-        border-collapse: collapse;
-        margin:0;
-        padding:0 12px 24px;
-        box-sizing:border-box;
-    }
+/* 左側カラム（提出ソースコード） */
+.left-column {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
 
-    .modoru-actions {
-        margin-top:20px;
-        text-align:right;
-    }
+/* 右側カラム（模範出力結果＋生徒出力結果） */
+.right-column {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
 
-    .modoru-actions button { 
-        width: 200px; 
-        height: 48px; 
-        font-size: 20px; 
-    }
+/* 右上の模範出力結果：左側のタブ高さ分だけ下げて上辺を水平に揃える */
+.model-box {
+    margin-top: 30px;
+}
+
+/* タブと枠を縦にまとめるラッパー */
+.code-section {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+/* 各ボックス共通 */
+.box,
+.result-box {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    border: 1px solid #000;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 6px 12px;
+}
+
+.box h2,
+.result-box h2 {
+    margin: 4px 0 8px;
+    font-size: 16px;
+}
+
+/* 戻るボタン（右下固定） */
+.modoru-actions {
+    width: 100%;
+    max-width: 1300px;
+    margin: 12px auto 0;
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.modoru-actions button { 
+    width: 180px; 
+    height: 40px; 
+    font-size: 18px; 
+    cursor: pointer;
+}
+
+/* ボックスの上にぴったりくっつくミニタブ */
+.version-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: -1px;
+    z-index: 1;
+    flex-shrink: 0;
+}
+
+.version-tab-btn {
+    height: 31px;
+    padding: 2px 14px;
+    border: 1px solid #000;
+    border-bottom: none;
+    background-color: #e9ecef;
+    color: #333;
+    cursor: pointer;
+    border-radius: 6px 6px 0 0;
+    font-size: 13px;
+} 
+
+.version-tab-btn.active {
+    background-color: #ffffff;
+    color: #007bff;
+    font-weight: bold;
+    border-bottom: 1px solid #ffffff;
+}
