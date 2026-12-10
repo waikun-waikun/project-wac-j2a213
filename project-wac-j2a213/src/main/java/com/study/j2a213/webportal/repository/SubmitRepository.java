@@ -121,4 +121,41 @@ public class SubmitRepository {
         return resultList;
     }
 
+    public List<Map<String, Object>> getSubjectList2(String user_id, int nendo) {
+        final String SQL = 
+        "SELECT DISTINCT kamoku, class_id " +
+        "FROM task_m " +
+        "WHERE class_id IN " +
+        "(SELECT class_id " +
+        "FROM user_d " +
+        "WHERE user_id = :user_id " +
+        "AND nendo = :nendo)";
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("user_id", user_id);
+        params.put("nendo", nendo);
+
+        List<Map<String, Object>> resultList = jdbc.queryForList(SQL, params);
+
+        return resultList;
+    }
+
+    public List<Map<String, Object>> getTaskList2(String user_id, int nendo) {
+        final String SQL = 
+        "SELECT DISTINCT kamoku, class_id, kadai_name " +
+        "FROM task_m " +
+        "WHERE class_id IN " +
+        "(SELECT class_id " +
+        "FROM user_d " +
+        "WHERE user_id = :user_id " +
+        "AND nendo = :nendo)";
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("user_id", user_id);
+        params.put("nendo", nendo);
+
+        List<Map<String, Object>> resultList = jdbc.queryForList(SQL, params);
+
+        return resultList;
+    }
 }
