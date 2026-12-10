@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +23,9 @@ import com.study.j2a213.webportal.Judge.Judge;
 public class Teisyutu {
     @Autowired
     private Judge judge;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate; 
 
 
 
