@@ -1,0 +1,231 @@
+
+package com.study.j2a213.webportal.controller;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.study.j2a213.webportal.service.SettingService;
+
+@RestController
+@CrossOrigin(origins = {
+    "http://127.0.0.1:5501",
+    "http://localhost:5501"
+})
+public class SettingFolderController {
+
+    private final SettingService settingService;
+
+    public SettingFolderController(SettingService settingService) {
+        this.settingService = settingService;
+    }
+
+    // 一時保存先
+    private static final Path TEMP_ROOT =
+            Path.of(System.getProperty("java.io.tmpdir"), "webportal-setting");
+
+    @PostMapping(
+        value = "/Setting/folder-upload",
+        consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public ResponseEntity<Map<String, Object>> uploadFolder(
+            @RequestParam("files") List<MultipartFile> files,
+            @RequestParam("relativePaths") List<String> relativePaths) {
+
+        Path tempDirectory = null;
+
+        try {
+
+            if (files == null || files.isEmpty()
+                    || relativePaths == null
+                    || files.size() != relativePaths.size()) {
+
+                return ResponseEntity.badRequest()
+                        .body(error("送信されたファイル情報が正しくありません。"));
+            }
+
+            String tempId = UUID.randomUUID().toString();
+
+            Files.createDirectories(TEMP_ROOT);
+
+            tempDirectory = TEMP_ROOT.resolve(tempId);
+            Files.createDirectories(tempDirectory);
+
+            for (int i = 0; i < files.size(); i++) {
+
+                MultipartFile file = files.get(i);
+                String relativePath = relativePaths.get(i);
+
+                // 相対パスの検査
+                Path relative = validateRelativePath(relativePath);
+
+                // サーバー側でも課題ファイルか検査
+                if (!isTargetFile(relative)) {
+                    throw new IllegalArgumentException(
+                            "課題ファイルではないファイルが送信されました。");
+                }
+
+                Path destination =
+                        tempDirectory.resolve(relative).normalize();
+
+                if (!destination.startsWith(tempDirectory)) {
+                    throw new IllegalArgumentException(
+                            "不正なファイルパスです。");
+                }
+
+                if (Files.exists(destination)) {
+                    throw new IllegalArgumentException(
+                            "同じパスのファイルが複数あります。");
+                }
+
+                Files.createDirectories(destination.getParent());
+
+                try (var input = file.getInputStream()) {
+                    Files.copy(input, destination);
+                }
+            }
+
+            // 既存のSettingServiceで再検査
+            List<Path> extractedFiles =
+                    settingService.Setting(tempDirectory.toString());
+
+            List<Map<String, String>> targets = new ArrayList<>();
+
+            for (Path path : extractedFiles) {
+
+                Map<String, String> item = new HashMap<>();
+
+                item.put(
+                    "fileName",
+                    path.getFileName().toString()
+                );
+
+                item.put(
+                    "relativePath",
+                    tempDirectory.relativize(path)
+                            .toString()
+                            .replace("\\", "/")
+                );
+
+                targets.add(item);
+            }
+
+            Map<String, Object> response = new HashMap<>();
+
+            response.put("success", true);
+            response.put("tempId", tempId);
+            response.put("receivedCount", files.size());
+            response.put("targetCount", targets.size());
+            response.put("targets", targets);
+
+            return ResponseEntity.ok(response);
+
+        } catch (IllegalArgumentException e) {
+
+            deleteTemporaryDirectory(tempDirectory);
+
+            return ResponseEntity.badRequest()
+                    .body(error(e.getMessage()));
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            deleteTemporaryDirectory(tempDirectory);
+
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(error("フォルダーの検査中にエラーが発生しました。"));
+        }
+    }
+
+
+    // 相対パスの安全性を確認
+    private Path validateRelativePath(String path) {
+
+        if (path == null || path.isBlank()) {
+            throw new IllegalArgumentException(
+                    "ファイルの相対パスがありません。");
+        }
+
+        String normalizedText = path.replace("\\", "/");
+
+        if (normalizedText.startsWith("/")
+                || normalizedText.matches("^[a-zA-Z]:.*")) {
+
+            throw new IllegalArgumentException(
+                    "不正なファイルパスです。");
+        }
+
+        Path relative = Path.of(normalizedText).normalize();
+
+        if (relative.isAbsolute()
+                || relative.startsWith("..")
+                || relative.toString().isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "不正なファイルパスです。");
+        }
+
+        return relative;
+    }
+
+
+    // 課題ファイルかどうか確認
+    private boolean isTargetFile(Path path) {
+
+        String fileName = path.getFileName().toString();
+
+        return fileName.matches("(?i)^.+_ans\\.(java|py|sql)$");
+    }
+
+
+    // エラー応答
+    private Map<String, Object> error(String message) {
+
+        Map<String, Object> response = new HashMap<>();
+
+        response.put("success", false);
+        response.put("message", message);
+
+        return response;
+    }
+
+
+    // 一時フォルダーを削除
+    private void deleteTemporaryDirectory(Path directory) {
+
+        if (directory == null || !Files.exists(directory)) {
+            return;
+        }
+
+        try (var paths = Files.walk(directory)) {
+
+            paths.sorted((a, b) -> b.compareTo(a))
+                .forEach(path -> {
+
+                    try {
+                        Files.deleteIfExists(path);
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                });
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+}
