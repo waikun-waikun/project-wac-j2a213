@@ -104,9 +104,10 @@ VALUES (
    ========================================= */
 
 INSERT INTO task_answer_file
-(task_id, file_name, file_path, source_code)
+(answer_file_id, task_id, file_name, file_path, source_code)
 VALUES
 (
+    1,
     1,
     'Practice1_ans.java',
     'answers/2026/J2A1/Java/Practice1_ans.java',
@@ -122,6 +123,7 @@ public class Practice1_ans {
 }'
 ),
 (
+    2,
     2,
     'Practice2_ans.java',
     'answers/2026/J2A1/Java/Practice2_ans.java',
@@ -139,6 +141,7 @@ public class Practice2_ans {
 ),
 (
     3,
+    3,
     'Practice1_ans.py',
     'answers/2026/J2A1/Python/Practice1_ans.py',
     'a = int(input())
@@ -149,10 +152,10 @@ print(a * b)
 ),
 (
     4,
+    4,
     'Practice1_ans.java',
     'answers/2026/J2A2/Java/Practice1_ans.java',
     'import java.util.Scanner;
-
 public class Practice1_ans {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
@@ -168,6 +171,7 @@ public class Practice1_ans {
 ),
 (
     5,
+    5,
     'Practice1_ans.sql',
     'answers/2026/J2A2/SQL/Practice1_ans.sql',
     'SELECT employee_id, employee_name
@@ -177,6 +181,7 @@ ORDER BY employee_id;
 '
 ),
 (
+    6,
     6,
     'Practice1_ans.java',
     'answers/2025/J2A1/Java/Practice1_ans.java',
@@ -194,30 +199,41 @@ public class Practice1_ans {
 
 
 /* =========================================
+   模範解答ファイルIDのシーケンス調整
+   ========================================= */
+
+SELECT setval(
+    pg_get_serial_sequence('task_answer_file', 'answer_file_id'),
+    (SELECT MAX(answer_file_id) FROM task_answer_file),
+    TRUE
+);
+
+
+/* =========================================
    模範解答のテストケース
    ========================================= */
 
-/* task_id = 1：足し算 */
+/* answer_file_id = 1：足し算 */
 INSERT INTO task_testcase
-(task_id, args, stdin, expected_output, is_public, sort_order)
+(answer_file_id, args, stdin, expected_output, is_public, sort_order)
 VALUES
 (1, '[]', '3 5', '8', TRUE, 1),
 (1, '[]', '10 20', '30', TRUE, 2),
 (1, '[]', '-5 3', '-2', FALSE, 3);
 
 
-/* task_id = 2：3つの整数の最大値 */
+/* answer_file_id = 2：3つの整数の最大値 */
 INSERT INTO task_testcase
-(task_id, args, stdin, expected_output, is_public, sort_order)
+(answer_file_id, args, stdin, expected_output, is_public, sort_order)
 VALUES
 (2, '[]', '3 8 5', '8', TRUE, 1),
 (2, '[]', '10 2 7', '10', TRUE, 2),
 (2, '[]', '-3 -1 -5', '-1', FALSE, 3);
 
 
-/* task_id = 3：Python・掛け算 */
+/* answer_file_id = 3：Python・掛け算 */
 INSERT INTO task_testcase
-(task_id, args, stdin, expected_output, is_public, sort_order)
+(answer_file_id, args, stdin, expected_output, is_public, sort_order)
 VALUES
 (3, '[]', '3
 4', '12', TRUE, 1),
@@ -227,18 +243,18 @@ VALUES
 6', '-12', FALSE, 3);
 
 
-/* task_id = 4：偶数・奇数判定 */
+/* answer_file_id = 4：偶数・奇数判定 */
 INSERT INTO task_testcase
-(task_id, args, stdin, expected_output, is_public, sort_order)
+(answer_file_id, args, stdin, expected_output, is_public, sort_order)
 VALUES
 (4, '[]', '4', '偶数', TRUE, 1),
 (4, '[]', '7', '奇数', TRUE, 2),
 (4, '[]', '0', '偶数', FALSE, 3);
 
 
-/* task_id = 5：SQL・社員情報の抽出 */
+/* answer_file_id = 5：SQL・社員情報の抽出 */
 INSERT INTO task_testcase
-(task_id, args, stdin, expected_output, is_public, sort_order)
+(answer_file_id, args, stdin, expected_output, is_public, sort_order)
 VALUES
 (5, '[]', '', '1|山田 太郎
 3|佐藤 花子', TRUE, 1),
@@ -248,9 +264,9 @@ VALUES
 3|佐藤 花子', FALSE, 3);
 
 
-/* task_id = 6：2025年度・引き算 */
+/* answer_file_id = 6：2025年度・引き算 */
 INSERT INTO task_testcase
-(task_id, args, stdin, expected_output, is_public, sort_order)
+(answer_file_id, args, stdin, expected_output, is_public, sort_order)
 VALUES
 (6, '[]', '10 3', '7', TRUE, 1),
 (6, '[]', '5 10', '-5', TRUE, 2),
