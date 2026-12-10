@@ -66,7 +66,15 @@ public class SubmitController {
     //------------------------------------------------------------------------
 
     @GetMapping("/submission_class")
-    public String submit_class() {
-        return "submission_mng_class";
+    public String submit_class(Model model) {
+        // テストデータなのですっ
+        String user_id = "t00000001";
+        int nendo = 2026;
+
+        List<Map<String, Object>> classList = submitRepository.getClassList(user_id, nendo);
+
+        model.addAttribute("classes", classList);
+
+        return "submission_teacher";
     }
 }

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<header class="site-header">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link 
+        rel="stylesheet" 
+        th:href="@{/css/submission_mng_class2.css}" 
+        href="../static/css/submission_mng_class2.css"
+    />
+    <title>クラス課題管理画面</title>
+
+    <h1 class="head-text">クラス課題管理画面</h1>
+    <div align="right">
+        <form method="post" th:action="@{/sub_teisyutu}" class="v-middle">
+            <button type="submit" class="head-btn">課題提出</button>
+        </form>
+        <form method="get" th:action="" class="v-middle">
+            <button type="submit" class="head-btn">戻る</button>
+        </form>
+        <form method="get" th:action="@{/sub_logout}" class="v-middle">
+            <button type="submit" class="head-btn">ログアウト</button>
+        </form>
+    </div>
+</header>
+<body>
+    <div class="list-container">
+        <ul id="class-list" class="class-list">
+            <li th:each="class : ${classes}">
+                <span th:text="${class.class_id}"></span>
+            </li>
+            <!--
+            <li>J1A1</li>
+            <li>J1A2</li>
+            <li>J2A1</li>
+            <li>J2A2</li>
+            <li>S1A1</li>
+            <li>S1A2</li>
+            <li>S2A1</li>
+            <li>S2A2</li>
+            <li>S3A1</li>
+            <li>S3A2</li>
+            <li>R1A1</li>
+            <li>R1A2</li>
+            <li>R2A1</li>
+            <li>R2A2</li>
+            <li>R3A1</li>
+            <li>R3A2</li>
+            <li>R4A1</li>
+            <li>R4A2</li>
+            -->
+        </ul>
+
+        <ul id="subject-list" class="subject-list">
+            <li>Java</li>
+            <li>Python</li>
+            <li>DataBase</li>
+            <li>科目４</li>
+            <li>科目５</li>
+            <li>科目６</li>
+            <li>科目７</li>
+            <li>科目８</li>
+            <li>科目９</li>
+            <li>科目１０</li>
+        </ul>
+
+        <ul id="task-list" class="task-list">
+            <li></li>
+        </ul>
+    </div>
+
+    <dialog id="Modal">
+        <h2 id="modalTitle">[クラス名が入ります]</h2>
+
+        <!-- 以下テストデータ -->
+        <div class="student-grid">
+            <div class="student-cell"><span class="student-number">01</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">02</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">03</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">04</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">05</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">06</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">07</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">08</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">09</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">10</span><div class="cell-content">ー</div></div>
+
+            <div class="student-cell"><span class="student-number">11</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">12</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">13</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">14</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">15</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">16</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">17</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">18</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">19</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">20</span><div class="cell-content">ー</div></div>
+
+            <div class="student-cell"><span class="student-number">21</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">22</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">23</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">24</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">25</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">26</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">27</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">28</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">29</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">30</span><div class="cell-content">ー</div></div>
+
+            <div class="student-cell empty-cell"></div>
+            <div class="student-cell empty-cell"></div>
+            <div class="student-cell empty-cell"></div>
+            <div class="student-cell empty-cell"></div>
+            <div class="student-cell empty-cell"></div>
+            <div class="student-cell empty-cell"></div>
+            <div class="student-cell empty-cell"></div>
+            <div class="student-cell empty-cell"></div>
+            <div class="student-cell empty-cell"></div>
+            <div class="student-cell empty-cell"></div>
+        </div>
+        <!-- テストデータ終わり -->
+
+        <button id="closeModalBtn" class="close-btn">閉じる</button>
+    </dialog>
+
+    <script
+        th:src="@{/script/submission_mng_class2.js}"
+        src="../static/script/submission_mng_class2.js">
+    </script>
+    <!--
+    <script
+        th:src="@{/script/getInfo.js}"
+        src="../static/script/getInfo.js">
+    </script>
+    -->
+</body>
+</html>
