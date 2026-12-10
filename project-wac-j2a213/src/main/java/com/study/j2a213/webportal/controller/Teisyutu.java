@@ -101,6 +101,12 @@ private static final String ANS_DIR = "P:/2026_J2/ゼミYY/解答/";
                     String newFileName = String.format("%02d_%d_%s",syusseki,submitCount,fileName);
                     String savePath = UPLOAD_DIR + nendo + "年" + "/" + class_id + "/" + kamoku + "/" + front + "/" + newFileName;
                     //サーバーに保存
+                    while (Files.exists(Path.of(savePath))) {
+                        submitCount++;
+                        newFileName = String.format("%02d_%d_%s", syusseki, submitCount, fileName);
+                        savePath = UPLOAD_DIR + nendo + "年" + "/" + class_id + "/" + kamoku + "/" + front + "/" + newFileName;
+                    }
+                    
                     File dest = new File(savePath);
                     file.transferTo(dest);
 
