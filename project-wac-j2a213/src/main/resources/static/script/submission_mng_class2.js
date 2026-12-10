@@ -24,11 +24,6 @@ classListItems.forEach((li, index) => {
 });
 
 function subListSet(index) {
-    // これいらない
-    if(index > Object.keys(subjectData).length) {
-        index = 4;
-    }
-
     subjectList.innerHTML = '';
     taskList.innerHTML = '';
 
@@ -88,11 +83,6 @@ function subListSet(index) {
 }
 
 function taskListSet(index) {
-    // これいらない2
-    if(index > Object.keys(taskData).length) {
-        index = 4;
-    }
-
     taskList.innerHTML = '';
 
     const taskitems = taskData[index];
