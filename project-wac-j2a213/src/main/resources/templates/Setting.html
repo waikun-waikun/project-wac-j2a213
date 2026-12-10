@@ -1,0 +1,54 @@
+<!doctype html> <!--Documents\a\src\main\resources\staticにある-->
+<html lang="ja">
+<meta charset="UTF-8" />
+
+<header class="site-header">
+    <link 
+        rel="stylesheet" 
+        th:href="@{/css/teisyutu.css}" 
+        href="../static/css/teisyutu.css"
+    />
+    <title>課題設定画面</title>
+    <h1>課題設定画面</h1>
+    <div align="right">
+        <button type="button" class="v-middle">課題管理</button>
+        <button type="button" class="v-middle">ログアウト</button>
+    </div>
+</header>
+<body class="haba">
+    
+    <form action="Setting/upload" method="post" enctype="multipart/form-data" class="example" id="uploadForm">
+<div class="uploader" id="dropZone">
+
+    <p>科目フォルダーをここにドラッグ＆ドロップ</p>
+    <p>または</p>
+
+    <label for="folderInput" class="folder-select">
+        科目フォルダーを選択
+    </label>
+
+    <input
+        type="file"
+        id="folderInput"
+        webkitdirectory
+        directory
+        multiple
+        hidden
+    />
+</div>
+
+<div id="uploadSummary"></div>
+
+<h2>抽出された課題ファイル</h2>
+<ul id="targetList"></ul>
+
+<div id="resultMessage" role="status"></div>
+</form>
+
+    
+<script 
+    th:src="@{/script/teisyutu.js}"
+    src="../static/script/Setting.js" defer>
+</script>
+</body>
+</html>

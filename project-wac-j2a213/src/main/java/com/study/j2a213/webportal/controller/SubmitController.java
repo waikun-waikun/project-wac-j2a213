@@ -12,8 +12,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import com.study.j2a213.webportal.repository.SubmitRepository;
 import com.study.j2a213.webportal.service.LoginService;
 
-
-
 @Controller 
 
 public class SubmitController {
@@ -25,7 +23,7 @@ public class SubmitController {
     private LoginService loginService;
     
     @GetMapping("/submission")
-    public String submit(Model model) {
+    public String submission(Model model) {
         // テストデータなのですっ
         String user_id = "s00000001";
         int nendo = 2026;
@@ -66,7 +64,15 @@ public class SubmitController {
     //------------------------------------------------------------------------
 
     @GetMapping("/submission_class")
-    public String submit_class() {
-        return "submission_mng_class";
+    public String submission_class(Model model) {
+        // テストデータなのですっ
+        String user_id = "t00000001";
+        int nendo = 2026;
+
+        List<Map<String, Object>> classList = submitRepository.getClassList(user_id, nendo);
+
+        model.addAttribute("classes", classList);
+
+        return "submission_teacher";
     }
 }
