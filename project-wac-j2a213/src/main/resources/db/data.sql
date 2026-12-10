@@ -220,42 +220,42 @@ INSERT INTO
     )
 VALUES (
         2026,
-        'j2A1',
+        'J2A1',
         'Java',
         1,
         'Practice1'
     ), -- task_id = 1
     (
         2026,
-        'j2A1',
+        'J2A1',
         'Java',
         2,
         'Practice2'
     ), -- task_id = 2
     (
         2026,
-        'j2A1',
+        'J2A1',
         'Python',
         1,
         'Practice1'
     ), -- task_id = 3
     (
         2026,
-        'j2A2',
+        'J2A2',
         'Java',
         1,
         'Practice1'
     ), -- task_id = 4
     (
         2026,
-        'j2A2',
+        'J2A2',
         'SQL',
         1,
         'Practice1'
     ), -- task_id = 5
     (
         2025,
-        'j2A1',
+        'J2A1',
         'Java',
         1,
         'Practice1'
