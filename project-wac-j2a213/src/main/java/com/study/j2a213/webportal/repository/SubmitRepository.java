@@ -158,4 +158,27 @@ public class SubmitRepository {
 
         return resultList;
     }
+
+    public List<Map<String, Object>> getMemberList(String user_id, int nendo) {
+        final String SQL = 
+        "SELECT class_id, user_name " +
+        "FROM user_d D " +
+        "JOIN user_m M " +
+        "ON D.user_id = M.user_id " +
+        "WHERE class_id IN " +
+        "(SELECT class_id " +
+        "FROM user_d " +
+        "WHERE user_id = :user_id " +
+        "AND nendo = :nendo)" +
+        "AND nendo = :nendo " +
+        "AND role = 'STUDENT'";
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("user_id", user_id);
+        params.put("nendo", nendo);
+
+        List<Map<String, Object>> resultList = jdbc.queryForList(SQL, params);
+
+        return resultList;
+    }
 }

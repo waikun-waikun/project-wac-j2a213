@@ -9,8 +9,9 @@ const modalTitle = document.getElementById('modalTitle');
 const closeModalBtn = document.getElementById('closeModalBtn');
 
 let tasksValueValue;
-// let subsub;
 let subitems;
+
+console.log(Members);
 
 document.addEventListener('DOMContentLoaded', () => {
     subListSet(0);
@@ -28,7 +29,6 @@ const subGrouped = subs.reduce((acc, item) => {
 }, {});
 
 const subsValue = Object.values(subGrouped);
-// console.log(subsValue);
 
 const taskGrouped = tasks.reduce((acc, item) => {
     const key1 = item.class_id;
@@ -44,7 +44,6 @@ const taskGrouped = tasks.reduce((acc, item) => {
 }, {});
 
 const tasksValue = Object.values(taskGrouped);
-// console.log(tasksValue);
 
 classListItems.forEach((li, index) => {
     li.onclick = () => {
@@ -68,8 +67,6 @@ function subListSet(index) {
 
     subitems = subsValue[index];
 
-    // console.log(subitems);
-
     subitems.forEach(item => {
         const li = document.createElement('li');
         li.textContent = item.kamoku;
@@ -85,10 +82,6 @@ function subListSet(index) {
             } else {
                 taskListSet(index);
 
-                // subsub = subitems[index].kamoku
-
-                // console.log(subsub);
-
                 subListItems.forEach((item) => {
                     item.removeAttribute('id');
                 });
@@ -96,36 +89,6 @@ function subListSet(index) {
             }
         };
     });
-
-    /*
-    const taskListItems = document.querySelectorAll('#task-list li');
-
-    taskListItems.forEach((li) => {
-        li.onclick = () => {
-            if(document.querySelector('.task-list')) {
-                li.id = 'active3';
-                const TitleText = document.getElementById('active1').textContent + " " + document.getElementById('active2').textContent + " " + document.getElementById('active3').textContent;
-                modalTitle.textContent = TitleText;
-                modal.showModal();
-            }
-        };
-    });
-
-    closeModalBtn.addEventListener('click', () => {
-        document.getElementById('active3').removeAttribute('id');
-        modal.close();
-    });
-
-    modal.addEventListener('click', (event) => {
-        if (event.target === modal) {
-            document.getElementById('active3').removeAttribute('id');
-            modal.close();
-        }
-    });
-
-    
-    taskList.scrollTop = 0;
-    */
 }
 
 function taskListSet(index) {
