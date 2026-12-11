@@ -1,6 +1,5 @@
 package com.study.j2a213.webportal.controller;
 import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -101,13 +100,19 @@ private static final String ANS_DIR = "P:/2026_J2/ゼミYY/解答/";
                     String newFileName = String.format("%02d_%d_%s",syusseki,submitCount,fileName);
                     String savePath = UPLOAD_DIR + nendo + "年" + "/" + class_id + "/" + kamoku + "/" + front + "/" + newFileName;
                     //サーバーに保存
+                    while (Files.exists(Path.of(savePath))) {
+                        submitCount++;
+                        newFileName = String.format("%02d_%d_%s", syusseki, submitCount, fileName);
+                        savePath = UPLOAD_DIR + nendo + "年" + "/" + class_id + "/" + kamoku + "/" + front + "/" + newFileName;
+                    }
+                    
                     File dest = new File(savePath);
                     file.transferTo(dest);
 
                     System.out.println("保存成功: " + savePath);
                     File fi = new File(savePath);
                 
-                    FileReader filereader = new FileReader(fi);
+                    // FileReader filereader = new FileReader(fi);
                     
 
                     judge.Judge(savePath,Ans_Dir,back);

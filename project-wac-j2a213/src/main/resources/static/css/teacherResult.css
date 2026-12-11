@@ -1,63 +1,139 @@
-    .site-header {
-        border-bottom:2px solid #676363;
-        padding-bottom:3px;
-        width:100%;
-        height:75px;
-    }
-    
-    .v-middle {
-        vertical-align: middle; 
-        display: inline-block; 
-        width: 120px;
-        height:35px; 
-        position: relative; 
-        bottom: 60px;
-    }
+/* ★追加：画面全体の高さを100vh（表示領域いっぱい）に固定し、縦並びにする */
+body.haba {
+    width: 100%;
+    height: 100vh;
+    margin: 0;
+    padding: 0 24px 16px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* ページ全体のスクロールを禁止（中のボックスだけスクロールする） */
+}
 
-    .example {
-        width:100%;
-        max-width:999px;
-        margin:0 auto;
-        box-sizing:border-box;
-    }
+.site-header {
+    border-bottom: 2px solid #676363;
+    padding-bottom: 3px;
+    width: 100%;
+    height: 65px;
+    flex-shrink: 0; /* ヘッダーの高さを固定 */
+}
 
-    .box {
-        width: 1000px;               
-        height: 330px;               
-        border: 1px solid #000;      
-        overflow-y: scroll;          
-    }
+.v-middle {
+    vertical-align: middle; 
+    display: inline-block; 
+    width: 120px; 
+    height: 35px; 
+    position: relative; 
+    bottom: 55px;
+}
 
-    .result-box{
-        width: 1000px;               
-        height: 150px;               
-        border: 1px solid #000;      
-        overflow-y: scroll; 
-    }
+/* ★調整：残りの高さをすべて main が使う */
+.main {
+    width: 100%;
+    max-width: 1300px;
+    margin: 0 auto;
+    flex: 1;
+    min-height: 0; /* Flexbox内で中身がはみ出すのを防ぐ重要プロパティ */
+    display: flex;
+    flex-direction: column;
+    gap: 12px; /* 上段と下段の隙間を少し詰める */
+}
 
-    .container {
-        display: flex;   
-        gap: 70px;       
-        width: 100%;
-        max-width: 1300px; 
-        margin: 0 auto
-    }
+/* ★調整：上段（ソースコード）の比率を大きめ（flex: 2）にする */
+.container:first-child {
+    flex: 2;
+    min-height: 0;
+}
 
-    .haba {
-        width:100%;
-        border-collapse: collapse;
-        margin:0;
-        padding:0 12px 24px;
-        box-sizing:border-box;
-    }
+/* ★調整：下段（出力結果）の比率を小さめ（flex: 1）にする */
+.container:last-child {
+    flex: 1;
+    min-height: 0;
+}
 
-    .modoru-actions {
-        margin-top:20px;
-        text-align:right;
-    }
+.container {
+    display: flex;
+    gap: 50px;
+    width: 100%;
+    margin-top: 12px;
+}
 
-     .modoru-actions button { 
-        width: 200px; 
-        height: 48px; 
-        font-size: 20px; 
-    }
+/* 左側の「タブ＋枠」 */
+.code-section {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 右側の枠（タブの高さ分だけ下げて水平を揃える） */
+.container > .box,
+.container > .result-box {
+    flex: 1;
+    min-width: 0;
+    margin-top: 30px;
+}
+
+/* ★調整：固定の height(330px/150px) を外し、親の高さに合わせて自動伸縮させる */
+.box,
+.result-box {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    border: 1px solid #000;
+    overflow-y: auto; /* 中身が多いときだけ枠内がスクロールする */
+    box-sizing: border-box;
+    padding: 4px 12px;
+}
+
+/* 見出しの余白を少し詰めてスペースを有効活用 */
+.box h2,
+.result-box h2 {
+    margin: 6px 0;
+    font-size: 16px;
+}
+
+/* 戻るボタン（一番下に固定表示） */
+.modoru-actions {
+    width: 100%;
+    max-width: 1300px;
+    margin: 12px auto 0;
+    text-align: right;
+    flex-shrink: 0; /* ボタンが潰れないように固定 */
+}
+
+.modoru-actions button { 
+    width: 180px; 
+    height: 40px; 
+    font-size: 18px; 
+    cursor: pointer;
+}
+
+/* ボックスの上にくっつくミニタブ */
+.version-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: -1px;
+    z-index: 1;
+    flex-shrink: 0;
+}
+
+.version-tab-btn {
+    height: 31px;
+    padding: 2px 14px;
+    border: 1px solid #000;
+    border-bottom: none;
+    background-color: #e9ecef;
+    color: #333;
+    cursor: pointer;
+    border-radius: 6px 6px 0 0;
+    font-size: 13px;
+} 
+
+.version-tab-btn.active {
+    background-color: #ffffff;
+    color: #007bff;
+    font-weight: bold;
+    border-bottom: 1px solid #ffffff;
+}

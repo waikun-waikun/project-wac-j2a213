@@ -8,14 +8,48 @@ const modal = document.getElementById('Modal');
 const modalTitle = document.getElementById('modalTitle');
 const closeModalBtn = document.getElementById('closeModalBtn');
 
+let tasksValueValue;
+
 document.addEventListener('DOMContentLoaded', () => {
-    subListSet(1);
+    subListSet(0);
     classListItems[0].id = 'active1';
 });
 
+const subGrouped = subs.reduce((acc, item) => {
+    const key = item.class_id;
+    if (!acc[key]) {
+        acc[key] = [];
+    }
+    acc[key].push(item);
+    return acc;
+}, {});
+
+const subsValue = Object.values(subGrouped);
+// console.log(subsValue);
+
+const taskGrouped = tasks.reduce((acc, item) => {
+    const key1 = item.class_id;
+    const key2 = item.kamoku;
+    if (!acc[key1]) {
+        acc[key1] = {};
+    }
+    if (!acc[key1][key2]) {
+        acc[key1][key2] = [];
+    }
+    acc[key1][key2].push(item);
+    return acc;
+}, {});
+
+const tasksValue = Object.values(taskGrouped);
+console.log(tasksValue);
+
 classListItems.forEach((li, index) => {
     li.onclick = () => {
-        subListSet(index + 1);
+        subListSet(index);
+
+        tasksValueValue = tasksValue[index];
+        console.log(tasksValueValue);
+
         classListItems.forEach((item) => {
             item.removeAttribute('id');
         });
@@ -27,11 +61,11 @@ function subListSet(index) {
     subjectList.innerHTML = '';
     taskList.innerHTML = '';
 
-    const subitems = subjectData[index];
+    const subitems = subsValue[index];
 
-    subitems.forEach(text => {
+    subitems.forEach(item => {
         const li = document.createElement('li');
-        li.textContent = text;
+        li.textContent = item.kamoku;
         subjectList.appendChild(li);
     });
 
@@ -42,7 +76,7 @@ function subListSet(index) {
             if(li.textContent === '未設定'){
                 alert("設定されてないよ");
             } else {
-                taskListSet(index + 1);
+                taskListSet(index);
                 subListItems.forEach((item) => {
                     item.removeAttribute('id');
                 });
@@ -85,11 +119,14 @@ function subListSet(index) {
 function taskListSet(index) {
     taskList.innerHTML = '';
 
-    const taskitems = taskData[index];
+    console.log(tasksValueValue);
 
-    taskitems.forEach(text => {
+    /*
+    const taskitems = tasksValue[classIdx][index];
+
+    taskitems.forEach(item => {
         const li = document.createElement('li');
-        li.textContent = text;
+        li.textContent = item.kadai_name;
         taskList.appendChild(li);
     });
 
@@ -122,27 +159,33 @@ function taskListSet(index) {
 
     
     taskList.scrollTop = 0;
+    */
 }
 
 const studentCellItems = document.querySelectorAll('.student-cell');
 
 studentCellItems.forEach((cell) => {
     cell.onclick = () => {
-        const studentData = document.getElementById('active1').textContent + cell.querySelector('.student-number').textContent + ' / ' + document.getElementById('active2').textContent + ' ' + document.getElementById('active3').textContent;
+        const className = document.getElementById('active1').textContent;   // 例: J1A1
+        const subjectName = document.getElementById('active2').textContent; // 例: Python
+        const taskName = document.getElementById('active3').textContent;    // 例: Practice1
+        const studentNumber = cell.querySelector('.student-number').textContent; // 例: 01
+        const yearText = "2026";
+
+        const studentData = className + studentNumber + ' / ' + subjectName + ' ' + taskName;
         alert('課題結果画面[ ' + studentData + ' ]に遷移');
-    
-        const active3Text = "2026" //document.getElementById('active4').textContent;
-        const studentNumber = cell.querySelector('.student-number').textContent;
-        const active2Text = document.getElementById('active2').textContent;
-        const active4Text = document.getElementById('active3').textContent;
 
-        sessionStorage .setItem('studentData', studentData);
-        sessionStorage.setItem('active3Data', active4Text);
-        sessionStorage.setItem('studentNumberData', studentNumber);
-        sessionStorage.setItem('active2Data', active2Text);
-        sessionStorage.setItem('active4Data', active3Text);
+        // "Practice1" から数字の "1" だけを取り出し、"Python_task1" の形式に組み立てる
+        const taskNum = taskName.replace(/[^0-9]/g, ''); 
+        const formattedTaskNo = subjectName + '_task' + taskNum;
 
-        location.href = 'teacherResult.html';
+        sessionStorage.setItem('studentData', studentData);
+        sessionStorage.setItem('active3Data', className);       // classNo に入る（J1A1）
+        sessionStorage.setItem('studentNumberData', studentNumber); // studentNo に入る（01）
+        sessionStorage.setItem('active2Data', formattedTaskNo); // taskNo に入る（Python_task1）
+        sessionStorage.setItem('active4Data', yearText);        // yearNo に入る（2026）
+
+        location.href = '/teacherResult';
     };
 });
 
