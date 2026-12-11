@@ -11,6 +11,8 @@ import javax.sql.DataSource;
 
 import org.springframework.stereotype.Service;
 
+import com.study.j2a213.webportal.service.LoginService;
+
 @Service 
 public class Judge {
     //DBの出力結果を表形式に丸めるか、Map形式で出すか考えたまま終わったよ
@@ -209,7 +211,9 @@ System.out.println("出力終了");
 
         try (Connection c = dataSource.getConnection();
             PreparedStatement ps = c.prepareStatement(SQL)){
-            ps.setString(1, "s00000001");
+            LoginService log = new LoginService();
+
+            ps.setString(1,log.getLoginUserId());
             ps.setInt(2, 5);
             ps.setBoolean(3, ok);
             ps.setString(4,text);
