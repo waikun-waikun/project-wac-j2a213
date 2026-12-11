@@ -22,21 +22,8 @@
       "cwd": "${workspaceFolder}",
       "mainClass": "com.study.j2a213.webportal.WebportalApplication",
       "projectName": "project-wac-j2a213",
-      "args": "",
-      "envFile": "${workspaceFolder}/.env"
-    },
-    {
-      "name": "Spring Boot App",
-      "type": "java",
-      "request": "launch",
-      "cwd": "${workspaceFolder}",
-      "mainClass": "com.study.j2a213.webportal.WebportalApplication",
-      "projectName": "project-wac-j2a213",
       "envFile": "${workspaceFolder}/.env",
-      "vmArgs": [
-        "-Djavax.net.ssl.trustStore=C:/Program Files/Java/jdk-21.0.13.1/lib/security/cacerts",
-        "-Djavax.net.ssl.trustStorePassword=changeit"
-      ]
+      "args": ""
     }
   ]
 }
