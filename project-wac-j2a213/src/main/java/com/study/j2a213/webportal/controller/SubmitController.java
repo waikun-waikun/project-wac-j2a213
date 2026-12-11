@@ -81,11 +81,15 @@ public class SubmitController {
 
         model.addAttribute("tasks", taskList);
 
-        List<Map<String, Object>> MemberList = submitRepository.getMemberList(user_id, nendo);
+        List<Map<String, Object>> memberList = submitRepository.getMemberList(user_id, nendo);
 
-        model.addAttribute("members", MemberList);
+        model.addAttribute("members", memberList);
 
-        // System.out.println(MemberList);
+        List<Map<String, Object>> resultList = submitRepository.getResultList(user_id, nendo);
+
+        model.addAttribute("results", resultList);
+
+        System.out.println(resultList);
 
         return "submission_teacher";
     }

@@ -9,13 +9,14 @@ const modalTitle = document.getElementById('modalTitle');
 const closeModalBtn = document.getElementById('closeModalBtn');
 
 let tasksValueValue;
+let membersValueValue;
 let subitems;
-
-console.log(Members);
 
 document.addEventListener('DOMContentLoaded', () => {
     subListSet(0);
     tasksValueValue = tasksValue[0];
+    membersValueValue = membersValue[0];
+    renderStudentGrid(membersValueValue.length, 10);
     classListItems[0].id = 'active1';
 });
 
@@ -45,13 +46,28 @@ const taskGrouped = tasks.reduce((acc, item) => {
 
 const tasksValue = Object.values(taskGrouped);
 
+const memberGrouped = members.reduce((acc, item) => {
+    const key = item.class_id;
+    if (!acc[key]) {
+        acc[key] = [];
+    }
+    acc[key].push(item);
+    return acc;
+}, {});
+
+const membersValue = Object.values(memberGrouped);
+
+console.log(membersValue);
+
 classListItems.forEach((li, index) => {
     li.onclick = () => {
         subListSet(index);
 
         tasksValueValue = tasksValue[index];
 
-        renderStudentGrid(30, 10);
+        membersValueValue = membersValue[index];
+
+        renderStudentGrid(membersValueValue.length, 10);
 
         classListItems.forEach((item) => {
             item.removeAttribute('id');
@@ -93,12 +109,6 @@ function subListSet(index) {
 
 function taskListSet(index) {
     taskList.innerHTML = '';
-
-    // console.log(subsub);
-
-    // console.log(subitems[index].kamoku);
-
-    // subsub = subitems[index].kamoku;
 
     const taskitems = (tasksValueValue[subitems[index].kamoku]);
 
@@ -165,8 +175,13 @@ function renderStudentGrid(studentCount, columnsPerRow = 10) {
         if (i <= studentCount) {
             // 生徒がいるマス
             cell.className = 'student-cell';
-            const numFormatted = String(i).padStart(2, '0'); // 01, 02... の2桁ゼロ埋め
-            cell.innerHTML = `<span class="student-number">${numFormatted}</span><div class="cell-content">ー</div>`;
+            const numFormatted = String(i).padStart(2, '0');
+            const nameAndNum = String(numFormatted) + "_" + membersValueValue[i - 1].user_name;
+            const content = i;
+            cell.innerHTML = `
+                <span class="student-number">${nameAndNum}</span>
+                <div class="cell-content">${content}</div>
+            `;
         } else {
         // 余白の空マス
             cell.className = 'student-cell empty-cell';

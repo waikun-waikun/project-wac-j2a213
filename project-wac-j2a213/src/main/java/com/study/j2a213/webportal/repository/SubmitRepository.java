@@ -161,7 +161,7 @@ public class SubmitRepository {
 
     public List<Map<String, Object>> getMemberList(String user_id, int nendo) {
         final String SQL = 
-        "SELECT class_id, user_name " +
+        "SELECT class_id, syusseki, user_name " +
         "FROM user_d D " +
         "JOIN user_m M " +
         "ON D.user_id = M.user_id " +
@@ -171,7 +171,32 @@ public class SubmitRepository {
         "WHERE user_id = :user_id " +
         "AND nendo = :nendo)" +
         "AND nendo = :nendo " +
-        "AND role = 'STUDENT'";
+        "AND role = 'STUDENT'" +
+        "ORDER BY syusseki";
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("user_id", user_id);
+        params.put("nendo", nendo);
+
+        List<Map<String, Object>> resultList = jdbc.queryForList(SQL, params);
+
+        return resultList;
+    }
+
+    public List<Map<String, Object>> getResultList(String user_id, int nendo) {
+        final String SQL = 
+        "SELECT D.class_id, kamoku, kadai_name, D.user_id, result " +
+        "FROM task_k K " +
+        "JOIN user_d D " +
+        "ON K.user_id = D.user_id " +
+        "JOIN task_m M " +
+        "ON D.class_id = M.class_id " +
+        "WHERE D.class_id IN " +
+        "(SELECT class_id " +
+        "FROM user_d " +
+        "WHERE user_id = :user_id " +
+        "AND nendo = :nendo) " +
+        "AND M.nendo = :nendo";
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);
