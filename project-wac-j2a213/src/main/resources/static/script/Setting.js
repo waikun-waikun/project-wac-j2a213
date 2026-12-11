@@ -1,17 +1,26 @@
 
 const UPLOAD_URL = "http://localhost:8080/Setting/folder-upload";
+const TEACHER_CLASSES_URL = "http://localhost:8080/Setting/teacher-classes";
+const REGISTER_TASK_URL = "http://localhost:8080/Setting/register-task";
 
 const dropZone = document.getElementById("dropZone");
 const folderInput = document.getElementById("folderInput");
 const uploadSummary = document.getElementById("uploadSummary");
 const targetList = document.getElementById("targetList");
 const resultMessage = document.getElementById("resultMessage");
+const teacherClassSelect = document.getElementById("taskClass");
+const teacherClassMessage = document.getElementById("teacherClassMessage");
+const taskKamoku = document.getElementById("taskKamoku");
+const taskNumber = document.getElementById("taskNumber");
+const taskName = document.getElementById("taskName");
+const uploadForm = document.getElementById("uploadForm");
 
 // 次画面への移動ボタン
 const nextStepArea = document.getElementById("nextStepArea");
 const nextStepButton = document.getElementById("nextStepButton");
 
 let currentTempId = null;
+let teacherClasses = [];
 
 // 課題ファイルの判定条件
 const TARGET_PATTERN = /^.+_ans\.(java|py|sql)$/i;
@@ -33,6 +42,49 @@ function getRelativePath(file) {
         file.webkitRelativePath ||
         file.name
     ).replace(/\\/g, "/");
+}
+
+async function loadTeacherClasses() {
+    try {
+        const response = await fetch(TEACHER_CLASSES_URL, {
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                response.status === 401
+                    ? "担当クラスを取得するにはログインが必要です。"
+                    : "担当クラスを取得できませんでした。"
+            );
+        }
+
+        teacherClasses = await response.json();
+        teacherClassSelect.textContent = "";
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "担当クラスを選択してください";
+        teacherClassSelect.appendChild(placeholder);
+
+        teacherClasses.forEach(function (assignedClass, index) {
+            const option = document.createElement("option");
+            option.value = String(index);
+            option.textContent =
+                assignedClass.nendo + "年度 / " + assignedClass.classId;
+            teacherClassSelect.appendChild(option);
+        });
+
+        teacherClassSelect.disabled = teacherClasses.length === 0;
+        teacherClassMessage.textContent = teacherClasses.length > 0
+            ? "ログイン中の教師が担当しているクラスを選択してください。"
+            : "登録可能な担当クラスがありません。";
+
+    } catch (error) {
+        console.error(error);
+        teacherClassSelect.disabled = true;
+        teacherClassMessage.textContent =
+            error.message || "担当クラスを取得できませんでした。";
+    }
 }
 
 
@@ -288,14 +340,59 @@ nextStepButton.addEventListener("click", function () {
         return;
     }
 
-    // Setting.htmlと同じフォルダーにあるtestcase.htmlへ移動
-    const url = new URL(
-        "testcase.html",
-        window.location.href
-    );
+    if (!uploadForm.reportValidity()) {
+        return;
+    }
 
-    // tempIdをURLに付けて次画面へ渡す
-    url.searchParams.set("tempId", currentTempId);
+    const assignedClass =
+        teacherClasses[Number(teacherClassSelect.value)];
 
-    window.location.href = url.toString();
+    if (!assignedClass) {
+        resultMessage.textContent = "担当クラスを選択してください。";
+        return;
+    }
+
+    nextStepButton.disabled = true;
+    resultMessage.textContent = "課題情報と模範解答を登録しています...";
+
+    fetch(REGISTER_TASK_URL, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            nendo: assignedClass.nendo,
+            classId: assignedClass.classId,
+            kamoku: taskKamoku.value.trim(),
+            kadaiNo: Number(taskNumber.value),
+            kadaiName: taskName.value.trim(),
+            tempId: currentTempId
+        })
+    })
+        .then(async function (response) {
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "課題を登録できませんでした。"
+                );
+            }
+
+            return result;
+        })
+        .then(function (result) {
+            const url = new URL("testcase.html", window.location.href);
+            url.searchParams.set("tempId", currentTempId);
+            url.searchParams.set("taskId", result.taskId);
+            window.location.href = url.toString();
+        })
+        .catch(function (error) {
+            console.error(error);
+            resultMessage.textContent =
+                error.message || "課題登録中にエラーが発生しました。";
+            nextStepButton.disabled = false;
+        });
 });
+
+loadTeacherClasses();

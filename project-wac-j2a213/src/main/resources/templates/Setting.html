@@ -52,6 +52,43 @@
 
     <div id="uploadSummary"></div>
 
+    <section aria-labelledby="taskInfoHeading">
+        <h2 id="taskInfoHeading">課題情報</h2>
+        <p id="teacherClassMessage" role="status">
+            担当クラスを取得しています...
+        </p>
+
+        <label for="taskClass">年度・クラス</label>
+        <select id="taskClass" required disabled>
+            <option value="">担当クラスを選択してください</option>
+        </select>
+
+        <label for="taskKamoku">科目</label>
+        <input
+            type="text"
+            id="taskKamoku"
+            maxlength="50"
+            required
+        />
+
+        <label for="taskNumber">課題番号</label>
+        <input
+            type="number"
+            id="taskNumber"
+            min="1"
+            step="1"
+            required
+        />
+
+        <label for="taskName">課題名</label>
+        <input
+            type="text"
+            id="taskName"
+            maxlength="100"
+            required
+        />
+    </section>
+
     <!-- テストケース設定画面への移動ボタン -->
     <div id="nextStepArea" hidden>
         <button
@@ -59,7 +96,7 @@
             id="nextStepButton"
             class="v-middle"
         >
-            テストケース設定へ
+            課題を登録してテストケース設定へ
         </button>
     </div>
 

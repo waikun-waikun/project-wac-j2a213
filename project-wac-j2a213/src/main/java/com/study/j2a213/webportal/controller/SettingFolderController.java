@@ -12,34 +12,105 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.study.j2a213.webportal.service.LoginService;
+import com.study.j2a213.webportal.service.ArgumentAnalysisService;
+import com.study.j2a213.webportal.service.SettingRegistrationService;
 import com.study.j2a213.webportal.service.SettingService;
 
 @RestController
 @CrossOrigin(origins = {
     "http://127.0.0.1:5501",
     "http://localhost:5501"
-})
+}, allowCredentials = "true")
 public class SettingFolderController {
 
     private final SettingService settingService;
+    private final SettingRegistrationService registrationService;
+    private final LoginService loginService;
+    private final ArgumentAnalysisService argumentAnalysisService;
 
-    public SettingFolderController(SettingService settingService) {
+    public SettingFolderController(
+            SettingService settingService,
+            SettingRegistrationService registrationService,
+            LoginService loginService,
+            ArgumentAnalysisService argumentAnalysisService) {
         this.settingService = settingService;
+        this.registrationService = registrationService;
+        this.loginService = loginService;
+        this.argumentAnalysisService = argumentAnalysisService;
     }
 
     // 一時保存先
     private static final Path TEMP_ROOT =
             Path.of(System.getProperty("java.io.tmpdir"), "webportal-setting");
+
+    @PostMapping(
+        value = "/Setting/register-task",
+        consumes = MediaType.APPLICATION_JSON_VALUE
+    )
+    public ResponseEntity<Map<String, Object>> registerTask(
+            @Valid @RequestBody TaskRegistrationRequest request) {
+
+        if (!loginService.isLogin()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(error("ログインしてください。"));
+        }
+
+        try {
+            SettingRegistrationService.RegistrationResult result =
+                    registrationService.registerTask(
+                            loginService.getLoginUserId(),
+                            request.nendo(),
+                            request.classId(),
+                            request.kamoku(),
+                            request.kadaiNo(),
+                            request.kadaiName(),
+                            request.tempId());
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("taskId", result.taskId());
+            response.put("answerFileCount", result.answerFileCount());
+            return ResponseEntity.ok(response);
+
+        } catch (SecurityException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(error(e.getMessage()));
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(error(e.getMessage()));
+
+        } catch (DataIntegrityViolationException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(error(
+                            "同じ課題番号が登録済みか、登録内容がデータベース制約に違反しています。"));
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(error("模範解答ファイルの読み込みに失敗しました。"));
+        }
+    }
+
 
     @GetMapping("/Setting/files")
     public ResponseEntity<Map<String, Object>> getUploadedFiles(
@@ -70,7 +141,7 @@ public class SettingFolderController {
             List<Path> extractedFiles =
                     settingService.Setting(tempDirectory.toString());
 
-            List<Map<String, String>> files = new ArrayList<>();
+            List<Map<String, Object>> files = new ArrayList<>();
 
             for (Path path : extractedFiles) {
                 Path normalizedPath = path.toAbsolutePath().normalize();
@@ -86,16 +157,24 @@ public class SettingFolderController {
                         .replace("\\", "/");
                 String extension = fileName.substring(fileName.lastIndexOf('.') + 1)
                         .toLowerCase(Locale.ROOT);
+                String sourceCode = argumentAnalysisService.supportsSourceSize(
+                        Files.size(normalizedPath))
+                                ? Files.readString(normalizedPath)
+                                : null;
 
-                Map<String, String> item = new HashMap<>();
+                Map<String, Object> item = new HashMap<>();
                 item.put("fileName", fileName);
                 item.put("relativePath", relativePath);
                 item.put("extension", extension);
+                item.put(
+                        "argumentAnalysis",
+                        argumentAnalysisService.analyze(sourceCode, extension));
                 files.add(item);
             }
 
             files.sort((left, right) ->
-                    left.get("relativePath").compareTo(right.get("relativePath")));
+                    String.valueOf(left.get("relativePath"))
+                            .compareTo(String.valueOf(right.get("relativePath"))));
 
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
@@ -320,5 +399,14 @@ public class SettingFolderController {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    public record TaskRegistrationRequest(
+            @Min(2000) @Max(9999) int nendo,
+            @NotBlank @Size(max = 4) String classId,
+            @NotBlank @Size(max = 50) String kamoku,
+            @Min(1) int kadaiNo,
+            @NotBlank @Size(max = 100) String kadaiName,
+            @NotBlank String tempId) {
     }
 }

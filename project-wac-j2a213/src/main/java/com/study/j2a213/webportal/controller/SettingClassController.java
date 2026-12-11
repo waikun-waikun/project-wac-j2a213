@@ -17,7 +17,7 @@ import com.study.j2a213.webportal.service.LoginService;
 @CrossOrigin(origins = {
     "http://127.0.0.1:5501",
     "http://localhost:5501"
-})
+}, allowCredentials = "true")
 public class SettingClassController {
 
     private final LoginService loginService;
