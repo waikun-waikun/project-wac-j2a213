@@ -1,0 +1,210 @@
+
+<!doctype html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+
+    <link
+        rel="stylesheet"
+        th:href="@{/css/teisyutu.css}"
+        href="../static/css/teisyutu.css"
+    >
+
+    <title>テストケース設定画面</title>
+    <style>
+        .answer-file-table-wrap {
+            overflow-x: auto;
+        }
+
+        .answer-file-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+        }
+
+        .answer-file-table th,
+        .answer-file-table td {
+            border: 1px solid #676363;
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .answer-file-table th {
+            background: #f3f3f3;
+        }
+
+        .answer-file-row.is-selected {
+            background: #e8f1ff;
+        }
+
+        .answer-file-button {
+            width: 100%;
+            padding: 6px;
+            text-align: left;
+        }
+
+        #answerFileTable:focus {
+            outline: 2px solid #2764a5;
+            outline-offset: 2px;
+        }
+
+        .testcase-editor {
+            margin: 12px 0;
+            padding: 12px;
+            border: 1px solid #676363;
+            background: #ffffff;
+        }
+
+        .testcase-fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+        }
+
+        .testcase-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .testcase-field input,
+        .testcase-field textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 8px;
+        }
+
+        .testcase-field textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .testcase-visibility {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .testcase-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+
+        .testcase-list-actions {
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body class="haba">
+
+<header class="site-header">
+    <h1>テストケース設定画面</h1>
+
+    <div align="right">
+        <button type="button" class="v-middle"
+                onclick="location.href='/Setting.html'">
+            課題設定に戻る
+        </button>
+
+        <button type="button" class="v-middle">
+            ログアウト
+        </button>
+    </div>
+</header>
+
+<main class="example">
+
+    <!-- アップロード情報 -->
+    <section>
+        <h2>アップロード情報</h2>
+
+        <p id="uploadInfo">
+            アップロード情報を確認しています...
+        </p>
+    </section>
+
+    <hr>
+
+    <!-- 模範解答ファイル一覧 -->
+    <section>
+        <h2>模範解答ファイル一覧</h2>
+
+        <p>
+            テストケースを設定する模範解答ファイルを選択してください。
+            行を選択し、上下の矢印キーでも切り替えられます。
+        </p>
+
+        <div class="answer-file-table-wrap">
+            <table
+                id="answerFileTable"
+                class="answer-file-table"
+                tabindex="0"
+                aria-label="模範解答ファイル一覧。上下の矢印キーで選択できます"
+            >
+                <thead>
+                    <tr>
+                        <th scope="col">模範解答ファイル</th>
+                        <th scope="col">言語</th>
+                    </tr>
+                </thead>
+                <tbody id="answerFileTableBody">
+                    <!-- JavaScriptで一覧を表示 -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <hr>
+
+    <!-- 選択した模範解答ファイル -->
+    <section>
+        <h2>選択中の模範解答ファイル</h2>
+
+        <p id="selectedFile">
+            まだファイルが選択されていません。
+        </p>
+    </section>
+
+    <hr>
+
+    <!-- テストケース設定 -->
+    <section>
+        <h2>テストケース設定</h2>
+
+        <p>
+            選択した模範解答ファイルに対して、
+            テストケースを最大5件設定できます。Java・Pythonはコマンドライン引数と標準入力、
+            SQLはテスト用データを設定します。入力内容はファイルごとに画面内で保持されます。
+            実行・保存機能はまだありません。
+        </p>
+
+        <div id="testcaseList">
+            <!-- JavaScriptでテストケース入力欄を表示 -->
+        </div>
+    </section>
+
+    <!-- 実行結果 -->
+    <section>
+        <h2>実行結果</h2>
+
+        <div id="executionResult">
+            まだ実行されていません。
+        </div>
+    </section>
+
+    <!-- メッセージ -->
+    <div id="resultMessage" role="status"></div>
+
+</main>
+
+<script
+    th:src="@{/script/testcase.js}"
+    src="../static/script/testcase.js"
+    defer>
+</script>
+
+</body>
+</html>

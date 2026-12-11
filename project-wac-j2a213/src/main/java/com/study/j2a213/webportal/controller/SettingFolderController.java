@@ -3,10 +3,12 @@ package com.study.j2a213.webportal.controller;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -14,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -37,6 +40,79 @@ public class SettingFolderController {
     // 一時保存先
     private static final Path TEMP_ROOT =
             Path.of(System.getProperty("java.io.tmpdir"), "webportal-setting");
+
+    @GetMapping("/Setting/files")
+    public ResponseEntity<Map<String, Object>> getUploadedFiles(
+            @RequestParam("tempId") String tempId) {
+
+        String normalizedTempId = normalizeTempId(tempId);
+
+        if (normalizedTempId == null) {
+            return ResponseEntity.badRequest()
+                    .body(error("一時保存IDの形式が正しくありません。"));
+        }
+
+        Path tempRoot = TEMP_ROOT.toAbsolutePath().normalize();
+        Path tempDirectory = tempRoot.resolve(normalizedTempId).normalize();
+
+        if (!tempDirectory.startsWith(tempRoot)) {
+            return ResponseEntity.badRequest()
+                    .body(error("不正な一時保存IDです。"));
+        }
+
+        if (!Files.isDirectory(tempRoot, LinkOption.NOFOLLOW_LINKS)
+                || !Files.isDirectory(tempDirectory, LinkOption.NOFOLLOW_LINKS)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(error("アップロード情報が見つからないか、有効期限が切れています。"));
+        }
+
+        try {
+            List<Path> extractedFiles =
+                    settingService.Setting(tempDirectory.toString());
+
+            List<Map<String, String>> files = new ArrayList<>();
+
+            for (Path path : extractedFiles) {
+                Path normalizedPath = path.toAbsolutePath().normalize();
+
+                if (!normalizedPath.startsWith(tempDirectory)
+                        || !Files.isRegularFile(normalizedPath, LinkOption.NOFOLLOW_LINKS)) {
+                    continue;
+                }
+
+                String fileName = normalizedPath.getFileName().toString();
+                String relativePath = tempDirectory.relativize(normalizedPath)
+                        .toString()
+                        .replace("\\", "/");
+                String extension = fileName.substring(fileName.lastIndexOf('.') + 1)
+                        .toLowerCase(Locale.ROOT);
+
+                Map<String, String> item = new HashMap<>();
+                item.put("fileName", fileName);
+                item.put("relativePath", relativePath);
+                item.put("extension", extension);
+                files.add(item);
+            }
+
+            files.sort((left, right) ->
+                    left.get("relativePath").compareTo(right.get("relativePath")));
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("tempId", normalizedTempId);
+            response.put("targetCount", files.size());
+            response.put("files", files);
+
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(error("アップロードファイル一覧の取得中にエラーが発生しました。"));
+        }
+    }
+
 
     @PostMapping(
         value = "/Setting/folder-upload",
@@ -190,6 +266,23 @@ public class SettingFolderController {
         String fileName = path.getFileName().toString();
 
         return fileName.matches("(?i)^.+_ans\\.(java|py|sql)$");
+    }
+
+    // UUID形式の一時保存IDだけを受け付ける
+    private String normalizeTempId(String tempId) {
+
+        if (tempId == null) {
+            return null;
+        }
+
+        try {
+            String normalizedTempId = UUID.fromString(tempId).toString();
+            return normalizedTempId.equalsIgnoreCase(tempId)
+                    ? normalizedTempId
+                    : null;
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
 

@@ -7,10 +7,23 @@ const uploadSummary = document.getElementById("uploadSummary");
 const targetList = document.getElementById("targetList");
 const resultMessage = document.getElementById("resultMessage");
 
+// 次画面への移動ボタン
+const nextStepArea = document.getElementById("nextStepArea");
+const nextStepButton = document.getElementById("nextStepButton");
+
 let currentTempId = null;
 
 // 課題ファイルの判定条件
 const TARGET_PATTERN = /^.+_ans\.(java|py|sql)$/i;
+
+
+// 課題ファイルかどうか判定
+function isTargetFile(file) {
+    const relativePath = getRelativePath(file);
+    const fileName = relativePath.split("/").pop();
+
+    return TARGET_PATTERN.test(fileName);
+}
 
 
 // ファイルの相対パスを取得
@@ -20,15 +33,6 @@ function getRelativePath(file) {
         file.webkitRelativePath ||
         file.name
     ).replace(/\\/g, "/");
-}
-
-
-// 課題ファイルかどうか判定
-function isTargetFile(file) {
-    const relativePath = getRelativePath(file);
-    const fileName = relativePath.split("/").pop();
-
-    return TARGET_PATTERN.test(fileName);
 }
 
 
@@ -173,6 +177,9 @@ async function uploadFolder(files) {
 
     currentTempId = null;
 
+    // 前回のボタンを非表示にする
+    nextStepArea.hidden = true;
+
     // ブラウザー側で課題ファイルだけ抽出
     const targetFiles = files.filter(isTargetFile);
 
@@ -255,6 +262,9 @@ async function uploadFolder(files) {
 
             resultMessage.textContent =
                 "抽出が完了しました。内容を確認してください。";
+
+            // 次画面へのボタンを表示
+            nextStepArea.hidden = false;
         }
 
     } catch (error) {
@@ -263,5 +273,29 @@ async function uploadFolder(files) {
 
         resultMessage.textContent =
             error.message || "通信中にエラーが発生しました。";
+
+        nextStepArea.hidden = true;
     }
 }
+
+
+// 次画面へ移動
+nextStepButton.addEventListener("click", function () {
+
+    if (!currentTempId) {
+        resultMessage.textContent =
+            "一時保存IDが取得できていません。";
+        return;
+    }
+
+    // Setting.htmlと同じフォルダーにあるtestcase.htmlへ移動
+    const url = new URL(
+        "testcase.html",
+        window.location.href
+    );
+
+    // tempIdをURLに付けて次画面へ渡す
+    url.searchParams.set("tempId", currentTempId);
+
+    window.location.href = url.toString();
+});

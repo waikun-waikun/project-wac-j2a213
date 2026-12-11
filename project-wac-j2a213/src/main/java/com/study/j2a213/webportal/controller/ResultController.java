@@ -20,7 +20,7 @@ public class ResultController {
     @Autowired 
     private ResultRepository resultRepository;
 
-   @PostMapping("/search-orders")
+    @PostMapping("/search-orders")
     public List<Map<String, Object>> searchOrders(@RequestBody Result request) {
         
         int nendo = request.getYearNo();
