@@ -9,9 +9,12 @@ const modalTitle = document.getElementById('modalTitle');
 const closeModalBtn = document.getElementById('closeModalBtn');
 
 let tasksValueValue;
+// let subsub;
+let subitems;
 
 document.addEventListener('DOMContentLoaded', () => {
     subListSet(0);
+    tasksValueValue = tasksValue[0];
     classListItems[0].id = 'active1';
 });
 
@@ -41,14 +44,15 @@ const taskGrouped = tasks.reduce((acc, item) => {
 }, {});
 
 const tasksValue = Object.values(taskGrouped);
-console.log(tasksValue);
+// console.log(tasksValue);
 
 classListItems.forEach((li, index) => {
     li.onclick = () => {
         subListSet(index);
 
         tasksValueValue = tasksValue[index];
-        console.log(tasksValueValue);
+
+        renderStudentGrid(30, 10);
 
         classListItems.forEach((item) => {
             item.removeAttribute('id');
@@ -58,10 +62,13 @@ classListItems.forEach((li, index) => {
 });
 
 function subListSet(index) {
+
     subjectList.innerHTML = '';
     taskList.innerHTML = '';
 
-    const subitems = subsValue[index];
+    subitems = subsValue[index];
+
+    // console.log(subitems);
 
     subitems.forEach(item => {
         const li = document.createElement('li');
@@ -77,6 +84,11 @@ function subListSet(index) {
                 alert("設定されてないよ");
             } else {
                 taskListSet(index);
+
+                // subsub = subitems[index].kamoku
+
+                // console.log(subsub);
+
                 subListItems.forEach((item) => {
                     item.removeAttribute('id');
                 });
@@ -119,10 +131,13 @@ function subListSet(index) {
 function taskListSet(index) {
     taskList.innerHTML = '';
 
-    console.log(tasksValueValue);
+    // console.log(subsub);
 
-    /*
-    const taskitems = tasksValue[classIdx][index];
+    // console.log(subitems[index].kamoku);
+
+    // subsub = subitems[index].kamoku;
+
+    const taskitems = (tasksValueValue[subitems[index].kamoku]);
 
     taskitems.forEach(item => {
         const li = document.createElement('li');
@@ -138,8 +153,14 @@ function taskListSet(index) {
                 alert("設定されてないよ");
             } else {
                 li.id = 'active3';
-                const TitleText = document.getElementById('active1').textContent + " " + document.getElementById('active2').textContent + " " + document.getElementById('active3').textContent;
+
+                const TitleText = 
+                document.getElementById('active1').textContent + " " + 
+                document.getElementById('active2').textContent + " " + 
+                document.getElementById('active3').textContent;
+
                 modalTitle.textContent = TitleText;
+
                 modal.showModal();
             }
         };
@@ -157,11 +178,46 @@ function taskListSet(index) {
         }
     });
 
-    
     taskList.scrollTop = 0;
-    */
 }
 
+/**
+ * 生徒管理表のグリッドを生成する関数
+ * @param {number} studentCount - 生徒の人数
+ * @param {number} columnsPerRow - 1行あたりの列数（例：10列なら10の倍数で空セルを埋める）
+ */
+function renderStudentGrid(studentCount, columnsPerRow = 10) {
+    const gridContainer = document.getElementById('student-grid');
+    gridContainer.innerHTML = ''; // 既存の中身をリセット
+
+    // 行を綺麗に揃えるための総マス数を計算（例：30人・10列なら40マスにする場合は + columnsPerRow を調整）
+    // ちょうど次の倍数まで埋める場合は Math.ceil(studentCount / columnsPerRow) * columnsPerRow
+    const totalCells = Math.ceil((studentCount + 1) / columnsPerRow) * columnsPerRow;
+
+    const fragment = document.createDocumentFragment();
+
+    for (let i = 1; i <= totalCells; i++) {
+        const cell = document.createElement('div');
+
+        if (i <= studentCount) {
+            // 生徒がいるマス
+            cell.className = 'student-cell';
+            const numFormatted = String(i).padStart(2, '0'); // 01, 02... の2桁ゼロ埋め
+            cell.innerHTML = `<span class="student-number">${numFormatted}</span><div class="cell-content">ー</div>`;
+        } else {
+        // 余白の空マス
+            cell.className = 'student-cell empty-cell';
+        }
+
+        fragment.appendChild(cell);
+    }
+
+    gridContainer.appendChild(fragment);
+}
+
+// 実行例：生徒30人、1行10列で生成（結果：生徒30マス + 空10マス = 40マス
+
+/*
 const studentCellItems = document.querySelectorAll('.student-cell');
 
 studentCellItems.forEach((cell) => {
@@ -188,54 +244,4 @@ studentCellItems.forEach((cell) => {
         location.href = '/teacherResult';
     };
 });
-
-
-
-
-
-
-/*------------------------以下テストデータ------------------------*/
-
-const subjectData = {
-1: ['Java', 
-    'Python', 
-    'SQL'],
-
-2: ['Python', 
-    'SQL'],
-
-3: ['Java', 
-    'SQL'],
-
-4: ['未設定']
-};
-
-const taskData = {
-1: ['Practice1',
-    'Practice2',
-    'Practice3',
-    'Practice4',
-    'Practice5',
-    'Practice6',
-    'Practice7',
-    'Practice8',
-    'Practice9',
-    'Practice10'],
-
-2: ['Practice1',
-    'Practice2',
-    'Practice3',
-    'Practice4',
-    'Practice5',
-    'Practice6',
-    'Practice7',
-    'Practice8'],
-
-3: ['Practice1',
-    'Practice2',
-    'Practice3',
-    'Practice4',
-    'Practice5'],
-
-4: ['未設定']
-};
+*/
