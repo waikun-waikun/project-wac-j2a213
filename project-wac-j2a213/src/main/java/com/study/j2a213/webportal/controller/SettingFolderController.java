@@ -16,6 +16,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -75,20 +76,24 @@ public class SettingFolderController {
         }
 
         try {
+            List<SettingRegistrationService.ClassSelection> classes =
+                    request.classes().stream()
+                            .map(selectedClass ->
+                                    new SettingRegistrationService.ClassSelection(
+                                            selectedClass.nendo(),
+                                            selectedClass.classId()))
+                            .toList();
+
             SettingRegistrationService.RegistrationResult result =
-                    registrationService.registerTask(
+                    registrationService.registerTasks(
                             loginService.getLoginUserId(),
-                            request.nendo(),
-                            request.classId(),
-                            request.kamoku(),
-                            request.kadaiNo(),
-                            request.kadaiName(),
+                            classes,
                             request.tempId());
 
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
-            response.put("taskId", result.taskId());
-            response.put("answerFileCount", result.answerFileCount());
+            response.put("taskCount", result.tasks().size());
+            response.put("tasks", result.tasks());
             return ResponseEntity.ok(response);
 
         } catch (SecurityException e) {
@@ -402,11 +407,12 @@ public class SettingFolderController {
     }
 
     public record TaskRegistrationRequest(
-            @Min(2000) @Max(9999) int nendo,
-            @NotBlank @Size(max = 4) String classId,
-            @NotBlank @Size(max = 50) String kamoku,
-            @Min(1) int kadaiNo,
-            @NotBlank @Size(max = 100) String kadaiName,
+            @NotEmpty List<@Valid ClassSelectionRequest> classes,
             @NotBlank String tempId) {
+    }
+
+    public record ClassSelectionRequest(
+            @Min(2000) @Max(9999) int nendo,
+            @NotBlank @Size(max = 4) String classId) {
     }
 }

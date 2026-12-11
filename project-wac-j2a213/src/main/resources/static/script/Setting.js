@@ -10,9 +10,6 @@ const targetList = document.getElementById("targetList");
 const resultMessage = document.getElementById("resultMessage");
 const teacherClassSelect = document.getElementById("taskClass");
 const teacherClassMessage = document.getElementById("teacherClassMessage");
-const taskKamoku = document.getElementById("taskKamoku");
-const taskNumber = document.getElementById("taskNumber");
-const taskName = document.getElementById("taskName");
 const uploadForm = document.getElementById("uploadForm");
 
 // 次画面への移動ボタン
@@ -59,11 +56,17 @@ async function loadTeacherClasses() {
         }
 
         teacherClasses = await response.json();
+        teacherClasses.sort(function (left, right) {
+            return left.classId.localeCompare(right.classId, "ja") ||
+                right.nendo - left.nendo;
+        });
         teacherClassSelect.textContent = "";
 
         const placeholder = document.createElement("option");
         placeholder.value = "";
         placeholder.textContent = "担当クラスを選択してください";
+        placeholder.disabled = true;
+        placeholder.hidden = true;
         teacherClassSelect.appendChild(placeholder);
 
         teacherClasses.forEach(function (assignedClass, index) {
@@ -75,8 +78,14 @@ async function loadTeacherClasses() {
         });
 
         teacherClassSelect.disabled = teacherClasses.length === 0;
+        if (teacherClasses.length > 0) {
+            placeholder.selected = false;
+            teacherClassSelect.options[1].selected = true;
+        } else {
+            placeholder.selected = true;
+        }
         teacherClassMessage.textContent = teacherClasses.length > 0
-            ? "ログイン中の教師が担当しているクラスを選択してください。"
+            ? "ログイン中の教師が担当しているクラスから選択してください。"
             : "登録可能な担当クラスがありません。";
 
     } catch (error) {
@@ -344,10 +353,16 @@ nextStepButton.addEventListener("click", function () {
         return;
     }
 
-    const assignedClass =
-        teacherClasses[Number(teacherClassSelect.value)];
+    const selectedClasses = Array.from(teacherClassSelect.selectedOptions)
+        .filter(function (option) {
+            return option.value !== "";
+        })
+        .map(function (option) {
+            return teacherClasses[Number(option.value)];
+        })
+        .filter(Boolean);
 
-    if (!assignedClass) {
+    if (selectedClasses.length === 0) {
         resultMessage.textContent = "担当クラスを選択してください。";
         return;
     }
@@ -362,11 +377,12 @@ nextStepButton.addEventListener("click", function () {
             "Content-Type": "application/json"
         },
         body: JSON.stringify({
-            nendo: assignedClass.nendo,
-            classId: assignedClass.classId,
-            kamoku: taskKamoku.value.trim(),
-            kadaiNo: Number(taskNumber.value),
-            kadaiName: taskName.value.trim(),
+            classes: selectedClasses.map(function (assignedClass) {
+                return {
+                    nendo: assignedClass.nendo,
+                    classId: assignedClass.classId
+                };
+            }),
             tempId: currentTempId
         })
     })
@@ -384,7 +400,6 @@ nextStepButton.addEventListener("click", function () {
         .then(function (result) {
             const url = new URL("testcase.html", window.location.href);
             url.searchParams.set("tempId", currentTempId);
-            url.searchParams.set("taskId", result.taskId);
             window.location.href = url.toString();
         })
         .catch(function (error) {

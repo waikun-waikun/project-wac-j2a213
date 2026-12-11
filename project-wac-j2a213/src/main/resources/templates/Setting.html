@@ -58,35 +58,12 @@
             担当クラスを取得しています...
         </p>
 
-        <label for="taskClass">年度・クラス</label>
-        <select id="taskClass" required disabled>
+        <label for="taskClass">年度・クラス（複数選択可）</label>
+        <select id="taskClass" multiple size="5" required disabled>
             <option value="">担当クラスを選択してください</option>
         </select>
-
-        <label for="taskKamoku">科目</label>
-        <input
-            type="text"
-            id="taskKamoku"
-            maxlength="50"
-            required
-        />
-
-        <label for="taskNumber">課題番号</label>
-        <input
-            type="number"
-            id="taskNumber"
-            min="1"
-            step="1"
-            required
-        />
-
-        <label for="taskName">課題名</label>
-        <input
-            type="text"
-            id="taskName"
-            maxlength="100"
-            required
-        />
+        <p>科目名はアップロードしたフォルダー名、課題名はファイル名から「_ans」と拡張子を除いて自動設定します。</p>
+        <p>複数のクラスを選ぶ場合は Ctrl キー（Mac は Command キー）を押しながら選択してください。</p>
     </section>
 
     <!-- テストケース設定画面への移動ボタン -->
