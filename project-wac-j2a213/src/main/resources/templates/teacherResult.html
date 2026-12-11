@@ -1,58 +1,75 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://thymeleaf.org" lang="ja">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-
-    <header class="site-header">
+    <title>課題結果画面</title>
     <link 
         rel="stylesheet" 
         th:href="@{/css/teacherResult.css}" 
         href="../static/css/teacherResult.css"
     />
-    <title>課題結果画面</title>
-    <h1>課題結果画面</h1>
-    <div align="right">
-        <button type="button" class="v-middle">課題設定</button>
-        <button type="button" class="v-middle">ログアウト</button>
-    </div>
-</header>
+</head>
 
+<body class="haba">
+    <header class="site-header">
+        <h1>課題結果画面</h1>
+        <div class="header-actions" style="text-align: right;">
+            <button type="button" class="v-middle">課題設定</button>
+            <button type="button" class="v-middle" th:onclick="|location.href='@{/sub_logout}'|">ログアウト</button>
+        </div>
+    </header>
 
-    <body class="haba">
-        <div class ="container">
-            <div class="main">
-                <br/>
-                <div class="container">
-                    <div class="box">
-                        <h4>提出ソースコード</h4>
-                        <pre><code id="teisyutu-code">読み込み中...</code></pre>
-                    </div>
-                    <div class="box">
-                        <p>模範ソースコード</p>
-                    </div>
+    <main class="main">
+        <!-- 上段：ソースコード比較 -->
+        <div class="container">
+            <div class="code-section">
+                <div id="version-tabs" class="version-tabs" role="tablist">
+                    <button type="button" class="version-tab-btn active">1回目</button>
                 </div>
-                <br/>
-
-                <div class="container">
-                    <div class="result-box">
-                        <h4>実行結果</h4>
-                        <pre><code id="teisyutu-result">読み込み中...</code></pre>
-                    </div>
-                    <div class="result-box">
-                        <p>模範出力結果</p>
-                    </div>
+                <div class="box">
+                    <h2>提出ソースコード</h2>
+                    <pre><code id="teisyutu-code">読み込み中...</code></pre>
                 </div>
             </div>
+
+            <div class="box">
+                <h2>模範ソースコード</h2>
+                <pre><code id="model-code">（模範ソースコード）</code></pre>
+            </div>
         </div>
-        <div class="modoru-actions">
-            <button type="button" class="back" th:onclick="|location.href='@{/submission_class(mode='return')}'|" onclick="location.href='submission_mng_class.html?mode=return'">戻る</button>
+
+        <!-- 下段：出力結果比較 -->
+        <div class="container">
+            <div class="code-section">
+                <div id="result-version-tabs" class="version-tabs" role="tablist">
+                    <button type="button" class="version-tab-btn active">1回目</button>
+                </div>
+                <div class="result-box">
+                    <h2>生徒出力結果</h2>
+                    <pre><code id="teisyutu-result">読み込み中...</code></pre>
+                </div>
+            </div>
+
+            <div class="result-box">
+                <h2>模範出力結果</h2>
+                <pre><code id="model-result">（模範出力結果）</code></pre>
+            </div>
         </div>
+    </main>
 
+    <!-- 戻るボタンは main の外（右下）に配置 -->
+    <div class="modoru-actions">
+        <button type="button" class="back" 
+                th:onclick="|location.href='@{/submission_teacher(mode='return')}'|"
+                onclick="location.href='submission_mng_class.html?mode=return'">
+            戻る
+        </button>
+    </div>
 
-        <div id="result"></div>
-        
-    </body>
-    <script th:src="@{/script/getInfo.js}" src="../static/script/getInfo.js"></script>
-
+    <script 
+        th:src="@{/script/getInfo.js}" 
+        src="../static/script/getInfo.js">
+    </script>
+</body>
 </html>

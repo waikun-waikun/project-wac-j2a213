@@ -7,18 +7,19 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import javax.sql.DataSource;
 
 import org.springframework.stereotype.Service;
 
 @Service 
 public class Judge {
     //DBの出力結果を表形式に丸めるか、Map形式で出すか考えたまま終わったよ
-    Connection conn = null;
-    
+    private final DataSource dataSource;
 
-    final String url = "jdbc:postgresql://127.0.0.1:5432/postgres";        
-    final String user = "postgres";
-    final String password = "postgres";
+    public Judge(DataSource dataSource) {
+        this.dataSource = dataSource;
+    }
+
     public List<Map<String, Object>> ResultTable(ResultSet rs)
         throws SQLException {
 
@@ -206,7 +207,7 @@ System.out.println("出力終了");
     public void akino(String text,String Result,boolean ok){
         String SQL = ("INSERT INTO task_k (user_id,task_id,submitted_at,result,text,kekka)" + "VALUES (?,?,now(),?,?,?)");
 
-        try (Connection c = DriverManager.getConnection(url,user,password);
+        try (Connection c = dataSource.getConnection();
             PreparedStatement ps = c.prepareStatement(SQL)){
             ps.setString(1, "s00000001");
             ps.setInt(2, 5);
@@ -372,7 +373,7 @@ System.out.println("ex：" + ex);
 
         String stu_ans = "";
 
-        try(Connection conn = DriverManager.getConnection(url,user,password);
+        try(Connection conn = dataSource.getConnection();
     
             Statement stmt = conn.createStatement();
         
@@ -428,8 +429,7 @@ System.out.println("ex：" + ex);
             StandardCharsets.UTF_8
         );
 
-        try (Connection conn =
-                DriverManager.getConnection(url, user, password)) {
+        try (Connection conn = dataSource.getConnection()) {
 
             conn.setAutoCommit(false);
             

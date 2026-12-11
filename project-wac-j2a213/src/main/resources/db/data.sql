@@ -1,366 +1,93 @@
-/* データ削除：INSERT文と逆順で記載する */
-DELETE FROM task_k;
 
-DELETE FROM task_m;
+/* =========================================
+   ユーザーダミーデータ
+   ========================================= */
 
-DELETE FROM user_d;
-
-DELETE FROM user_m;
-
-/* task_idの採番を1に戻す（DELETEだけでは採番が戻らないため） */
-ALTER TABLE task_m ALTER COLUMN task_id RESTART WITH 1;
-
-/* ユーザーマスタ（パスワードはSwackのテストデータと同じBCryptハッシュ） */
-INSERT INTO
-    user_m (
-        user_id,
-        password,
-        user_name,
-        email,
-        role,
-        enabled
-    )
-VALUES (
-        't00000001',
-        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
-        '佐藤 明美',
-        'akemi.sato@example.com',
-        'TEACHER',
-        TRUE
-    ),
-    (
-        't00000002',
-        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
-        '伊藤 裕太',
-        'yuta.ito@example.com',
-        'TEACHER',
-        TRUE
-    ),
-    (
-        's00000001',
-        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
-        '高橋 真由子',
-        'mayuko.takahashi@example.com',
-        'STUDENT',
-        TRUE
-    ),
-    (
-        's00000002',
-        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
-        '田中 一郎',
-        'ichiro.tanaka@example.com',
-        'STUDENT',
-        TRUE
-    ),
-    (
-        's00000003',
-        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
-        '渡辺 美咲',
-        'misaki.watanabe@example.com',
-        'STUDENT',
-        TRUE
-    ),
-    (
-        's00000004',
-        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
-        '小林 拓也',
-        'takuya.kobayashi@example.com',
-        'STUDENT',
-        TRUE
-    ),
-    (
-        's00000005',
-        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
-        '山本 良平',
-        'ryohei.yamamoto@example.com',
-        'STUDENT',
-        TRUE
-    ),
-    (
-        's00000006',
-        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
-        '鈴木 花子',
-        'hanako.suzuki@example.com',
-        'STUDENT',
-        TRUE
-    ),
-    (
-        's20252051',
-        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
-        '富樫 健太',
-        '20252051-togashikenta@hcs.ac.jp',
-        'STUDENT',
-        TRUE
-    ),
-    -- 卒業生（匿名化済み）：氏名・メール・パスワードを消し、ログイン不可にした状態
-    (
-        's00000007',
-        '!',
-        '（削除済み）',
-        'deleted-s00000007@invalid',
-        'STUDENT',
-        FALSE
-    );
-
-/* 年度別ユーザー情報 */
-INSERT INTO
-    user_d (
-        nendo,
-        user_id,
-        class_id,
-        syusseki,
-        is_current
-    )
+INSERT INTO user_m (
+    user_id, password, user_name, email, role, enabled
+)
 VALUES
-    -- 2026年度：生徒
-    (
-        2026,
-        's00000001',
-        'j2A1',
-        1,
-        TRUE
-    ),
-    (
-        2026,
-        's00000002',
-        'j2A1',
-        2,
-        TRUE
-    ),
-    (
-        2026,
-        's00000003',
-        'j2A2',
-        1,
-        TRUE
-    ),
-    (
-        2026,
-        's00000004',
-        'j2A2',
-        2,
-        TRUE
-    ),
-    -- 進級した生徒：2025年度はj1A1、2026年度はj2A1
-    (
-        2025,
-        's00000005',
-        'j1A1',
-        1,
-        FALSE
-    ),
-    (
-        2026,
-        's00000005',
-        'j2A1',
-        3,
-        TRUE
-    ),
-    -- 留年した生徒：2年続けてj2A1
-    (
-        2025,
-        's00000006',
-        'j2A1',
-        4,
-        FALSE
-    ),
-    (
-        2026,
-        's00000006',
-        'j2A1',
-        4,
-        TRUE
-    ),
-    -- 卒業生：現在のデータはなし
-    (
-        2025,
-        's00000007',
-        'j2A1',
-        5,
-        FALSE
-    ),
-    -- 教師（出席番号なし）：t00000001は2クラスを同時に担当
-    (
-        2026,
-        't00000001',
-        'j2A1',
-        NULL,
-        TRUE
-    ),
-    (
-        2026,
-        't00000001',
-        'j2A2',
-        NULL,
-        TRUE
-    ),
-    (
-        2026,
-        't00000002',
-        'j1A1',
-        NULL,
-        TRUE
-    ),
-    (
-        2025,
-        't00000002',
-        'j2A1',
-        NULL,
-        FALSE
-    );
+('t00000001', '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO', '佐藤 明美', 'akemi.sato@example.com', 'TEACHER', TRUE),
+('t00000002', '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO', '伊藤 裕太', 'yuta.ito@example.com', 'TEACHER', TRUE),
+('s00000001', '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO', '高橋 真由子', 'mayuko.takahashi@example.com', 'STUDENT', TRUE),
+('s00000002', '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO', '田中 一郎', 'ichiro.tanaka@example.com', 'STUDENT', TRUE),
+('s00000003', '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO', '渡辺 美咲', 'misaki.watanabe@example.com', 'STUDENT', TRUE),
+('s00000004', '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO', '小林 拓也', 'takuya.kobayashi@example.com', 'STUDENT', TRUE),
+('s00000005', '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO', '山本 良平', 'ryohei.yamamoto@example.com', 'STUDENT', TRUE),
+('s00000006', '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO', '鈴木 花子', 'hanako.suzuki@example.com', 'STUDENT', TRUE),
+('s20252051', '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO', '富樫 健太', '20252051-togashikenta@hcs.ac.jp', 'STUDENT', TRUE),
+('s00000007', '!', '（削除済み）', 'deleted-s00000007@invalid', 'STUDENT', FALSE);
 
-/* 課題マスタ（task_idは自動採番。DROP後の実行なら1から順に振られる） */
-INSERT INTO
-    task_m (
-        nendo,
-        class_id,
-        kamoku,
-        kadai_no,
-        kadai_name
-    )
-VALUES (
-        2026,
-        'j2A1',
-        'Java',
-        1,
-        'Practice1'
-    ), -- task_id = 1
-    (
-        2026,
-        'j2A1',
-        'Java',
-        2,
-        'Practice2'
-    ), -- task_id = 2
-    (
-        2026,
-        'j2A1',
-        'Python',
-        1,
-        'Practice1'
-    ), -- task_id = 3
-    (
-        2026,
-        'j2A2',
-        'Java',
-        1,
-        'Practice1'
-    ), -- task_id = 4
-    (
-        2026,
-        'j2A2',
-        'SQL',
-        1,
-        'Practice1'
-    ), -- task_id = 5
-    (
-        2025,
-        'j2A1',
-        'Java',
-        1,
-        'Practice1'
-    );
--- task_id = 6（昨年度の課題）
 
-/* 課題提出結果（result: TRUE=〇, FALSE=×, NULL=判定待ち） */
-INSERT INTO
-    task_k (
-        user_id,
-        task_id,
-        submitted_at,
-        result
-    )
-VALUES (
-        's00000001',
-        1,
-        '2026-04-20 10:15:00',
-        TRUE
-    ),
-    (
-        's00000001',
-        2,
-        '2026-05-11 16:40:00',
-        NULL
-    ), -- 判定待ち
-    -- 再提出：1回目は×、再提出で〇
-    (
-        's00000002',
-        1,
-        '2026-04-20 11:02:00',
-        FALSE
-    ),
-    (
-        's00000002',
-        1,
-        '2026-04-27 09:30:00',
-        TRUE
-    ),
-    (
-        's00000002',
-        3,
-        '2026-05-12 13:20:00',
-        TRUE
-    ),
-    (
-        's00000003',
-        4,
-        '2026-04-21 15:00:00',
-        TRUE
-    ),
-    (
-        's00000004',
-        4,
-        '2026-04-22 08:45:00',
-        FALSE
-    ),
-    (
-        's00000004',
-        5,
-        '2026-05-13 17:10:00',
-        NULL
-    ), -- 判定待ち
-    (
-        's00000005',
-        1,
-        '2026-04-20 12:00:00',
-        TRUE
-    ),
-    -- 留年した生徒：昨年度の提出と今年度の提出
-    (
-        's00000006',
-        6,
-        '2025-04-18 10:00:00',
-        FALSE
-    ),
-    (
-        's00000006',
-        1,
-        '2026-04-21 10:30:00',
-        TRUE
-    ),
-    -- 卒業生の履歴
-    (
-        's00000007',
-        6,
-        '2025-04-18 11:00:00',
-        TRUE
-    );
+/* =========================================
+   年度別ユーザーダミーデータ
+   ========================================= */
 
-INSERT INTO
-    task_k (
-        user_id,
-        task_id,
-        submitted_at,
-        result,
-        text,
-        kekka
-    )
+INSERT INTO user_d (
+    nendo, user_id, class_id, syusseki, is_current
+)
+VALUES
+(2026, 's00000001', 'J2A1', 1, TRUE),
+(2026, 's00000002', 'J2A1', 2, TRUE),
+(2026, 's00000003', 'J2A2', 1, TRUE),
+(2026, 's00000004', 'J2A2', 2, TRUE),
+(2025, 's00000005', 'J1A1', 1, FALSE),
+(2026, 's00000005', 'J2A1', 3, TRUE),
+(2025, 's00000006', 'J2A1', 4, FALSE),
+(2026, 's00000006', 'J2A1', 4, TRUE),
+(2025, 's00000007', 'J2A1', 5, FALSE),
+(2026, 't00000001', 'J2A1', NULL, TRUE),
+(2026, 't00000001', 'J2A2', NULL, TRUE),
+(2026, 't00000002', 'J1A1', NULL, TRUE),
+(2025, 't00000002', 'J2A1', NULL, FALSE);
+
+
+/* =========================================
+   課題ダミーデータ
+   ========================================= */
+
+INSERT INTO task_m (
+    nendo, class_id, kamoku, kadai_no, kadai_name
+)
+VALUES
+(2026, 'J2A1', 'Java',   1, 'Practice1'),
+(2026, 'J2A1', 'Java',   2, 'Practice2'),
+(2026, 'J2A1', 'Python', 1, 'Practice1'),
+(2026, 'J2A2', 'Java',   1, 'Practice1'),
+(2026, 'J2A2', 'SQL',    1, 'Practice1'),
+(2025, 'J2A1', 'Java',   1, 'Practice1');
+
+
+/* =========================================
+   提出履歴ダミーデータ
+   ========================================= */
+
+INSERT INTO task_k (
+    user_id, task_id, submitted_at, result
+)
+VALUES
+('s00000001', 1, '2026-04-20 10:15:00', TRUE),
+('s00000001', 2, '2026-05-11 16:40:00', NULL),
+('s00000002', 1, '2026-04-20 11:02:00', FALSE),
+('s00000002', 1, '2026-04-27 09:30:00', TRUE),
+('s00000002', 3, '2026-05-12 13:20:00', TRUE),
+('s00000003', 4, '2026-04-21 15:00:00', TRUE),
+('s00000004', 4, '2026-04-22 08:45:00', FALSE),
+('s00000004', 5, '2026-05-13 17:10:00', NULL),
+('s00000005', 1, '2026-04-20 12:00:00', TRUE),
+('s00000006', 6, '2025-04-18 10:00:00', FALSE),
+('s00000006', 1, '2026-04-21 10:30:00', TRUE),
+('s00000007', 6, '2025-04-18 11:00:00', TRUE);
+
+INSERT INTO task_k (
+    user_id, task_id, submitted_at, result, text, kekka
+)
 VALUES (
-        's00000001',
-        3,
-        '2026-04-20 12:00:00',
-        TRUE,
-        'じゅげむじゅげむごこうのすりきれかいじゃりすいぎょうの
+    's00000001',
+    3,
+    '2026-04-20 12:00:00',
+    TRUE,
+    'じゅげむじゅげむごこうのすりきれかいじゃりすいぎょうの
   す
   い
   ぎ
@@ -368,5 +95,179 @@ VALUES (
   う
   ま
   つ',
-        'ちょーすけ！'
-    );
+    'ちょーすけ！'
+);
+
+
+/* =========================================
+   模範解答ファイル
+   ========================================= */
+
+INSERT INTO task_answer_file
+(answer_file_id, task_id, file_name, file_path, source_code)
+VALUES
+(
+    1,
+    1,
+    'Practice1_ans.java',
+    'answers/2026/J2A1/Java/Practice1_ans.java',
+    'import java.util.Scanner;
+
+public class Practice1_ans {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int a = sc.nextInt();
+        int b = sc.nextInt();
+        System.out.println(a + b);
+    }
+}'
+),
+(
+    2,
+    2,
+    'Practice2_ans.java',
+    'answers/2026/J2A1/Java/Practice2_ans.java',
+    'import java.util.Scanner;
+
+public class Practice2_ans {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int a = sc.nextInt();
+        int b = sc.nextInt();
+        int c = sc.nextInt();
+        System.out.println(Math.max(a, Math.max(b, c)));
+    }
+}'
+),
+(
+    3,
+    3,
+    'Practice1_ans.py',
+    'answers/2026/J2A1/Python/Practice1_ans.py',
+    'a = int(input())
+b = int(input())
+
+print(a * b)
+'
+),
+(
+    4,
+    4,
+    'Practice1_ans.java',
+    'answers/2026/J2A2/Java/Practice1_ans.java',
+    'import java.util.Scanner;
+public class Practice1_ans {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+
+        if (n % 2 == 0) {
+            System.out.println("偶数");
+        } else {
+            System.out.println("奇数");
+        }
+    }
+}'
+),
+(
+    5,
+    5,
+    'Practice1_ans.sql',
+    'answers/2026/J2A2/SQL/Practice1_ans.sql',
+    'SELECT employee_id, employee_name
+FROM employee
+WHERE department_id = 10
+ORDER BY employee_id;
+'
+),
+(
+    6,
+    6,
+    'Practice1_ans.java',
+    'answers/2025/J2A1/Java/Practice1_ans.java',
+    'import java.util.Scanner;
+
+public class Practice1_ans {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int a = sc.nextInt();
+        int b = sc.nextInt();
+        System.out.println(a - b);
+    }
+}'
+);
+
+
+/* =========================================
+   模範解答ファイルIDのシーケンス調整
+   ========================================= */
+
+SELECT setval(
+    pg_get_serial_sequence('task_answer_file', 'answer_file_id'),
+    (SELECT MAX(answer_file_id) FROM task_answer_file),
+    TRUE
+);
+
+
+/* =========================================
+   模範解答のテストケース
+   ========================================= */
+
+/* answer_file_id = 1：足し算 */
+INSERT INTO task_testcase
+(answer_file_id, args, stdin, expected_output, is_public, sort_order)
+VALUES
+(1, '[]', '3 5', '8', TRUE, 1),
+(1, '[]', '10 20', '30', TRUE, 2),
+(1, '[]', '-5 3', '-2', FALSE, 3);
+
+
+/* answer_file_id = 2：3つの整数の最大値 */
+INSERT INTO task_testcase
+(answer_file_id, args, stdin, expected_output, is_public, sort_order)
+VALUES
+(2, '[]', '3 8 5', '8', TRUE, 1),
+(2, '[]', '10 2 7', '10', TRUE, 2),
+(2, '[]', '-3 -1 -5', '-1', FALSE, 3);
+
+
+/* answer_file_id = 3：Python・掛け算 */
+INSERT INTO task_testcase
+(answer_file_id, args, stdin, expected_output, is_public, sort_order)
+VALUES
+(3, '[]', '3
+4', '12', TRUE, 1),
+(3, '[]', '5
+0', '0', TRUE, 2),
+(3, '[]', '-2
+6', '-12', FALSE, 3);
+
+
+/* answer_file_id = 4：偶数・奇数判定 */
+INSERT INTO task_testcase
+(answer_file_id, args, stdin, expected_output, is_public, sort_order)
+VALUES
+(4, '[]', '4', '偶数', TRUE, 1),
+(4, '[]', '7', '奇数', TRUE, 2),
+(4, '[]', '0', '偶数', FALSE, 3);
+
+
+/* answer_file_id = 5：SQL・社員情報の抽出 */
+INSERT INTO task_testcase
+(answer_file_id, args, stdin, expected_output, is_public, sort_order)
+VALUES
+(5, '[]', '', '1|山田 太郎
+3|佐藤 花子', TRUE, 1),
+(5, '[]', '', '2|鈴木 一郎
+4|田中 美咲', TRUE, 2),
+(5, '[]', '', '1|山田 太郎
+3|佐藤 花子', FALSE, 3);
+
+
+/* answer_file_id = 6：2025年度・引き算 */
+INSERT INTO task_testcase
+(answer_file_id, args, stdin, expected_output, is_public, sort_order)
+VALUES
+(6, '[]', '10 3', '7', TRUE, 1),
+(6, '[]', '5 10', '-5', TRUE, 2),
+(6, '[]', '0 0', '0', FALSE, 3);

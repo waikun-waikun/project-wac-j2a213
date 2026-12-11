@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link 
         rel="stylesheet" 
-        th:href="@{/css/submission_mng_class2.css}" 
-        href="../static/css/submission_mng_class2.css"
+        th:href="@{/css/submission_teacher.css}" 
+        href="../static/css/submission_teacher.css"
     />
     <title>クラス課題管理画面</title>
 
@@ -15,9 +15,11 @@
         <form method="post" th:action="@{/sub_teisyutu}" class="v-middle">
             <button type="submit" class="head-btn">課題提出</button>
         </form>
+        <!--
         <form method="get" th:action="" class="v-middle">
             <button type="submit" class="head-btn">戻る</button>
         </form>
+        -->
         <form method="get" th:action="@{/sub_logout}" class="v-middle">
             <button type="submit" class="head-btn">ログアウト</button>
         </form>
@@ -26,37 +28,13 @@
 <body>
     <div class="list-container">
         <ul id="class-list" class="class-list">
-            <li>J1A1</li>
-            <li>J1A2</li>
-            <li>J2A1</li>
-            <li>J2A2</li>
-            <li>S1A1</li>
-            <li>S1A2</li>
-            <li>S2A1</li>
-            <li>S2A2</li>
-            <li>S3A1</li>
-            <li>S3A2</li>
-            <li>R1A1</li>
-            <li>R1A2</li>
-            <li>R2A1</li>
-            <li>R2A2</li>
-            <li>R3A1</li>
-            <li>R3A2</li>
-            <li>R4A1</li>
-            <li>R4A2</li>
+            <li th:each="class : ${classes}">
+                <span th:text="${class.class_id}"></span>
+            </li>
         </ul>
 
         <ul id="subject-list" class="subject-list">
-            <li>Java</li>
-            <li>Python</li>
-            <li>DataBase</li>
-            <li>科目４</li>
-            <li>科目５</li>
-            <li>科目６</li>
-            <li>科目７</li>
-            <li>科目８</li>
-            <li>科目９</li>
-            <li>科目１０</li>
+            <li></li>
         </ul>
 
         <ul id="task-list" class="task-list">
@@ -68,17 +46,17 @@
         <h2 id="modalTitle">[クラス名が入ります]</h2>
 
         <!-- 以下テストデータ -->
-        <div class="student-grid">
-            <div class="student-cell"><span class="student-number">01</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">02</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">03</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">04</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">05</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">06</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">07</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">08</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">09</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">10</span><div class="cell-content">ー</div></div>
+        <div id="student-grid" class="student-grid">
+            <div class="student-cell"><span class="student-number">01_吉野</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">02_吉野</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">03_吉野</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">04_吉野</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">05_吉野</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">06_吉野</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">07_吉野</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">08_吉野</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">09_吉野</span><div class="cell-content">ー</div></div>
+            <div class="student-cell"><span class="student-number">10_吉野</span><div class="cell-content">ー</div></div>
 
             <div class="student-cell"><span class="student-number">11</span><div class="cell-content">ー</div></div>
             <div class="student-cell"><span class="student-number">12</span><div class="cell-content">ー</div></div>
@@ -118,9 +96,13 @@
         <button id="closeModalBtn" class="close-btn">閉じる</button>
     </dialog>
 
+    <script th:inline="javascript">
+        const subs = /*[[${subs}]]*/ [];
+        const tasks = /*[[${tasks}]]*/ [];
+    </script>
     <script
-        th:src="@{/script/submission_mng_class2.js}"
-        src="../static/script/submission_mng_class2.js">
+        th:src="@{/script/submission_teacher.js}"
+        src="../static/script/submission_teacher.js">
     </script>
     <!--
     <script

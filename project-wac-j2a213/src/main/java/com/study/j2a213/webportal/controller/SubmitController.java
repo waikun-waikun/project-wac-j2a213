@@ -12,8 +12,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import com.study.j2a213.webportal.repository.SubmitRepository;
 import com.study.j2a213.webportal.service.LoginService;
 
-
-
 @Controller 
 
 public class SubmitController {
@@ -24,8 +22,8 @@ public class SubmitController {
     @Autowired 
     private LoginService loginService;
     
-    @GetMapping("/submission")
-    public String submit(Model model) {
+    @GetMapping("/submission_student")
+    public String submission_student(Model model) {
         // テストデータなのですっ
         String user_id = "s00000001";
         int nendo = 2026;
@@ -65,8 +63,26 @@ public class SubmitController {
 
     //------------------------------------------------------------------------
 
-    @GetMapping("/submission_class")
-    public String submit_class() {
-        return "submission_mng_class";
+    @GetMapping("/submission_teacher")
+    public String submission_teacher(Model model) {
+        // テストデータなのですっ
+        String user_id = "t00000001";
+        int nendo = 2026;
+
+        List<Map<String, Object>> classList = submitRepository.getClassList(user_id, nendo);
+
+        model.addAttribute("classes", classList);
+
+        List<Map<String, Object>> subjectList = submitRepository.getSubjectList2(user_id, nendo);
+
+        model.addAttribute("subs", subjectList);
+
+        List<Map<String, Object>> taskList = submitRepository.getTaskList2(user_id, nendo);
+
+        model.addAttribute("tasks", taskList);
+
+        System.out.println(taskList);
+
+        return "submission_teacher";
     }
 }

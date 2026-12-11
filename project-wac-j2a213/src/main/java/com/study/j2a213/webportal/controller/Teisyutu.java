@@ -1,11 +1,12 @@
 package com.study.j2a213.webportal.controller;
 import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,12 +17,17 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.study.j2a213.webportal.Judge.Judge;
 
+import jakarta.servlet.http.HttpSession;
+
 
 @Controller
 @CrossOrigin(origins = "http://127.0.0.1:5501")
 public class Teisyutu {
     @Autowired
     private Judge judge;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate; 
 
 
 
@@ -37,7 +43,11 @@ private static final String ANS_DIR = "P:/2026_J2/ゼミYY/解答/";
 
     @PostMapping("/upload")
     @ResponseBody
-    public String handleFileUpload(@RequestParam("uploadFile") MultipartFile file) {
+    public String handleFileUpload(@RequestParam("uploadFile") MultipartFile file,
+                                   HttpSession session
+    ) {
+        String studentIdString = (String) session.getAttribute("userId");
+
         String front = "";
         String back = "";
         boolean frag = true;
@@ -67,17 +77,45 @@ private static final String ANS_DIR = "P:/2026_J2/ゼミYY/解答/";
                     System.out.println("解答ファイルが見つかりませんでした。");
                     return "解答ファイルが見つかりませんでした";
                 }else{
+                    //年度、クラス、出席番号を取得する
+                    Map<String,Object> student = jdbcTemplate.queryForMap(
+                        "SELECT nendo,class_id,syusseki FROM user_d WHERE user_id = ?", studentIdString);
+                    String nendo = student.get("nendo").toString();
+                    String class_id = student.get("class_id").toString();
+                    int syusseki = ((Number) student.get("syusseki")).intValue();
+                    
+                    //科目とtask_idを取得する
+                    String kamokuKey = back.equals(".java") ? "Java" : back.equals(".py") ? "Python" : "SQL";
+                    Map<String, Object> task = jdbcTemplate.queryForMap(
+                        "SELECT task_id, kamoku FROM task_m WHERE kadai_name = ? AND kamoku = ? LIMIT 1", front,kamokuKey);
+                    int taskId = ((Number) task.get("task_id")).intValue();
+                    String kamoku = task.get("kamoku").toString();
+
+                    //提出回数を取得する
+                    Integer count = jdbcTemplate.queryForObject(
+                        "SELECT COUNT(*) FROM task_k_latest WHERE user_id = ? AND task_id = ?",
+                        Integer.class, studentIdString, taskId);
+                    int submitCount = (count != null ? count : 0) + 1;
+
+                    String newFileName = String.format("%02d_%d_%s",syusseki,submitCount,fileName);
+                    String savePath = UPLOAD_DIR + nendo + "年" + "/" + class_id + "/" + kamoku + "/" + front + "/" + newFileName;
                     //サーバーに保存
-                    File dest = new File(UPLOAD_DIR + file.getOriginalFilename());
+                    while (Files.exists(Path.of(savePath))) {
+                        submitCount++;
+                        newFileName = String.format("%02d_%d_%s", syusseki, submitCount, fileName);
+                        savePath = UPLOAD_DIR + nendo + "年" + "/" + class_id + "/" + kamoku + "/" + front + "/" + newFileName;
+                    }
+                    
+                    File dest = new File(savePath);
                     file.transferTo(dest);
 
-                    System.out.println("保存成功: " + file.getOriginalFilename());
-                    File fi = new File(UPLOAD_DIR + file.getOriginalFilename());
+                    System.out.println("保存成功: " + savePath);
+                    File fi = new File(savePath);
                 
-                    FileReader filereader = new FileReader(fi);
+                    // FileReader filereader = new FileReader(fi);
                     
 
-                    judge.Judge(UPLOAD_DIR + file.getOriginalFilename(),Ans_Dir,back);
+                    judge.Judge(savePath,Ans_Dir,back);
                 }
 
 
