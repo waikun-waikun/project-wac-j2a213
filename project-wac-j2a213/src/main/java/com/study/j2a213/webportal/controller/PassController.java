@@ -47,6 +47,7 @@ public class PassController {
         return "newpass";
     }
 
+    // パスワード再設定のフォームから送信された新しいパスワードを受け取り、トークンが有効であればパスワードを更新する。
     @PostMapping("/reset")
     public String changePassword(
             @RequestParam(name = "token", required = false) String token,
