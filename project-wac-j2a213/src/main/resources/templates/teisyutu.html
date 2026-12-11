@@ -12,7 +12,9 @@
     <h1>課題提出画面</h1>
     <div align="right">
         <button type="button" class="v-middle">課題管理</button>
-        <button type="button" class="v-middle">ログアウト</button>
+        <form method="get" th:action="@{/sub_logout}" class="v-middle">
+            <button type="submit" class="head-btn">ログアウト</button>
+        </form>
     </div>
 </header>
 <body class="haba">

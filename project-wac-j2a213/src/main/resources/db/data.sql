@@ -271,3 +271,5 @@ VALUES
 (6, '[]', '10 3', '7', TRUE, 1),
 (6, '[]', '5 10', '-5', TRUE, 2),
 (6, '[]', '0 0', '0', FALSE, 3);
+
+insert into user_m values('s20252049','$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO','山角優輔','20252049-yamazumiyusuke@hcs.ac.jp','STUDENT',TRUE)

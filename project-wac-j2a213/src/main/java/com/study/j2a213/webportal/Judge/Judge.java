@@ -11,14 +11,19 @@ import javax.sql.DataSource;
 
 import org.springframework.stereotype.Service;
 
+import com.study.j2a213.webportal.service.LoginService;
+
 @Service 
 public class Judge {
     //DBの出力結果を表形式に丸めるか、Map形式で出すか考えたまま終わったよ
     private final DataSource dataSource;
 
-    public Judge(DataSource dataSource) {
-        this.dataSource = dataSource;
-    }
+private final LoginService loginService;
+
+public Judge(DataSource dataSource, LoginService loginService) {
+    this.dataSource = dataSource;
+    this.loginService = loginService;
+}
 
     public List<Map<String, Object>> ResultTable(ResultSet rs)
         throws SQLException {
@@ -209,13 +214,17 @@ System.out.println("出力終了");
 
         try (Connection c = dataSource.getConnection();
             PreparedStatement ps = c.prepareStatement(SQL)){
-            ps.setString(1, "s00000001");
+            System.out.println("秋野メソッド開始");
+            LoginService log = new LoginService();
+
+            ps.setString(1, loginService.getLoginUserId());
             ps.setInt(2, 5);
             ps.setBoolean(3, ok);
             ps.setString(4,text);
             ps.setString(5,Result);
             ps.executeUpdate();
         }catch (SQLException e){
+            System.out.println("うゆうゆチャンネル");
             e.printStackTrace();
         }
     }
@@ -239,6 +248,7 @@ System.out.println("ex：" + ex);
             System.out.println(ex);
             if(ex.equals(".java")){
                 System.out.println("Javaだにょーん");
+                akino(java.nio.file.Files.readString(java.nio.file.Path.of(Path)),"がち適当",true);
             }else if(ex.equals(".py")){
                 System.out.println("Pythonだにょーん");
                 Python(Path,Ans_Dir);
@@ -482,8 +492,8 @@ System.out.println("ex：" + ex);
 }
     
         public void Python(String Path,String Ans_Dir){
-            String ans = HAHAHA(Path);
-            String Stu_ans = HAHAHA(Ans_Dir);
+            String ans = HAHAHA(Ans_Dir);
+            String Stu_ans = HAHAHA(Path);
             try{
                 akino(java.nio.file.Files.readString(java.nio.file.Path.of(Path)),ans,Stu_ans.equals(ans));
             }catch(IOException e){
