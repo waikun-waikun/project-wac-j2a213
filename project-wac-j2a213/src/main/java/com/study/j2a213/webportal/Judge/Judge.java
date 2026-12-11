@@ -213,13 +213,14 @@ System.out.println("出力終了");
             PreparedStatement ps = c.prepareStatement(SQL)){
             LoginService log = new LoginService();
 
-            ps.setString(1,log.getLoginUserId());
+            ps.setString(1,log.getLoginUserId().toString());
             ps.setInt(2, 5);
             ps.setBoolean(3, ok);
             ps.setString(4,text);
             ps.setString(5,Result);
             ps.executeUpdate();
         }catch (SQLException e){
+            System.out.println("うゆうゆチャンネル");
             e.printStackTrace();
         }
     }
