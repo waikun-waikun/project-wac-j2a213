@@ -7,6 +7,9 @@ import java.util.Base64;
 import java.util.Map;
 import java.util.Properties;
 
+import com.study.j2a213.webportal.bean.UserData;
+import java.util.Optional;
+import com.study.j2a213.webportal.repository.UserRepository;
 import jakarta.mail.Message;
 import jakarta.mail.MessagingException;
 import jakarta.mail.Session;
@@ -24,24 +27,25 @@ import org.springframework.web.util.UriComponentsBuilder;
 @Component
 @Profile("gmail")
 public class GmailApiResetMailSender implements ResetMailSender {
-
-    private static final String SEND_ENDPOINT =
-            "https://gmail.googleapis.com/gmail/v1/users/me/messages/send";
+    private static final String SEND_ENDPOINT = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send";
 
     private final RestTemplate restTemplate;
     private final GmailOAuthService gmailOAuthService;
     private final String fromAddress;
     private final String resetBaseUrl;
+    private final UserRepository userRepository;
 
     public GmailApiResetMailSender(
             RestTemplate restTemplate,
             GmailOAuthService gmailOAuthService,
             @Value("${app.mail.gmail.from:}") String fromAddress,
-            @Value("${app.password-reset.base-url:http://localhost:8080/reset}") String resetBaseUrl) {
+            @Value("${app.password-reset.base-url:http://localhost:8080/reset}") String resetBaseUrl,
+            UserRepository userRepository) {
         this.restTemplate = restTemplate;
         this.gmailOAuthService = gmailOAuthService;
         this.fromAddress = fromAddress;
         this.resetBaseUrl = resetBaseUrl;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -57,12 +61,23 @@ public class GmailApiResetMailSender implements ResetMailSender {
                 .encode()
                 .toUriString();
 
-        String text = """
-                パスワード再設定のリクエストを受け付けました。
-                以下のリンクから %d 分以内に新しいパスワードを設定してください。
+        Optional<UserData> userData = userRepository.findEnabledUserByEmail(toEmail);
 
-                %s
-                """.formatted(expireMinutes, resetUrl);
+        String greeting = userData
+                .map(UserData::user_name)
+                .map(userName -> "こんにちは、" + userName + "さん。")
+                .orElse("こんにちは。");
+
+        String text = """
+                %1$s
+
+                パスワード再設定のリクエストを受け付けました。
+                以下のリンクから %2$d 分以内に新しいパスワードを設定してください。
+
+                ※本メールは送信専用のため、このメールにご返信いただいてもお答えできません。
+
+                %3$s
+                """.formatted(greeting, expireMinutes, resetUrl);
 
         String rawMessage = createRawMessage(toEmail, text);
 
@@ -71,8 +86,7 @@ public class GmailApiResetMailSender implements ResetMailSender {
         headers.setBearerAuth(gmailOAuthService.getAccessToken());
         headers.setContentType(MediaType.APPLICATION_JSON);
 
-        HttpEntity<Map<String, String>> request =
-                new HttpEntity<>(Map.of("raw", rawMessage), headers);
+        HttpEntity<Map<String, String>> request = new HttpEntity<>(Map.of("raw", rawMessage), headers);
         restTemplate.postForEntity(SEND_ENDPOINT, request, String.class);
     }
 
@@ -80,13 +94,13 @@ public class GmailApiResetMailSender implements ResetMailSender {
         try {
             // 空のメール枠を作る
             MimeMessage message = new MimeMessage(Session.getInstance(new Properties()));
-            
+
             // 送信元・宛先・件名・本文を入れる
             message.setFrom(new InternetAddress(fromAddress, true));
             message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(toEmail, false));
             message.setSubject("パスワード再設定のご案内", StandardCharsets.UTF_8.name());
             message.setText(text, StandardCharsets.UTF_8.name());
-            
+
             // メールの内容を確定させる
             message.saveChanges();
 

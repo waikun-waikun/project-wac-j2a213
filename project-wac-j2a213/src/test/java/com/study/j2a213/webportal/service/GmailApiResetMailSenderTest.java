@@ -12,9 +12,12 @@ import java.io.IOException;
 import java.io.ByteArrayOutputStream;
 import java.io.ByteArrayInputStream;
 import java.util.Base64;
+import java.util.Optional;
 import java.util.Properties;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.study.j2a213.webportal.bean.UserData;
+import com.study.j2a213.webportal.repository.UserRepository;
 import jakarta.mail.Message;
 import jakarta.mail.Session;
 import jakarta.mail.internet.InternetAddress;
@@ -32,7 +35,11 @@ class GmailApiResetMailSenderTest {
         RestTemplate restTemplate = new RestTemplate();
         MockRestServiceServer server = MockRestServiceServer.bindTo(restTemplate).build();
         GmailOAuthService oauthService = org.mockito.Mockito.mock(GmailOAuthService.class);
+        UserRepository userRepository = org.mockito.Mockito.mock(UserRepository.class);
         when(oauthService.getAccessToken()).thenReturn("access-token");
+        when(userRepository.findEnabledUserByEmail("recipient@example.com"))
+                .thenReturn(Optional.of(new UserData(
+                        "user-id", "****", "Example User", "recipient@example.com", "STUDENT", true)));
 
         server.expect(requestTo("https://gmail.googleapis.com/gmail/v1/users/me/messages/send"))
                 .andExpect(method(HttpMethod.POST))
@@ -49,8 +56,9 @@ class GmailApiResetMailSenderTest {
                         InternetAddress recipient = (InternetAddress) mimeMessage
                                 .getRecipients(Message.RecipientType.TO)[0];
                         assertEquals("recipient@example.com", recipient.getAddress());
-                        assertTrue(mimeMessage.getContent().toString()
-                                .contains("http://localhost:8080/reset?token=raw-token"));
+                        String content = mimeMessage.getContent().toString();
+                        assertTrue(content.contains("こんにちは、Example Userさん。"));
+                        assertTrue(content.contains("http://localhost:8080/reset?token=raw-token"));
                     } catch (IOException | jakarta.mail.MessagingException e) {
                         throw new AssertionError(e);
                     }
@@ -61,7 +69,8 @@ class GmailApiResetMailSenderTest {
                 restTemplate,
                 oauthService,
                 "sender@gmail.com",
-                "http://localhost:8080/reset");
+                "http://localhost:8080/reset",
+                userRepository);
 
         sender.sendResetLink("recipient@example.com", "raw-token", 30);
 
