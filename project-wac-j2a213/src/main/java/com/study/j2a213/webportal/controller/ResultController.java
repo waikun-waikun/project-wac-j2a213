@@ -42,7 +42,7 @@ public class ResultController {
         );
     }
 
-           @PostMapping("/history")
+    @PostMapping("/history")
     public List<CodeTab> getHistory(@RequestBody Result request) {
         String normalizedClass = request.getClassNo().toLowerCase();
         int syusseki = Integer.parseInt(request.getStudentNo());

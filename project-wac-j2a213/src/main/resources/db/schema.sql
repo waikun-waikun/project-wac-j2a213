@@ -125,3 +125,21 @@ SELECT DISTINCT ON (user_id, task_id)
     result
 FROM task_k
 ORDER BY user_id, task_id, submitted_at DESC;
+
+
+
+
+DROP TABLE IF EXISTS code_tab;
+
+CREATE TABLE code_tab (
+    id BIGSERIAL PRIMARY KEY,
+    target_id VARCHAR(64) NOT NULL,
+    version INT NOT NULL,
+    code_content TEXT NOT NULL,
+    execution_result TEXT,
+    submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT uq_target_version UNIQUE (target_id, version)
+);
+
+CREATE INDEX idx_code_tab_target_id ON code_tab (target_id);

@@ -128,21 +128,26 @@ const studentCellItems = document.querySelectorAll('.student-cell');
 
 studentCellItems.forEach((cell) => {
     cell.onclick = () => {
-        const studentData = document.getElementById('active1').textContent + cell.querySelector('.student-number').textContent + ' / ' + document.getElementById('active2').textContent + ' ' + document.getElementById('active3').textContent;
+        const className = document.getElementById('active1').textContent;   // 例: J1A1
+        const subjectName = document.getElementById('active2').textContent; // 例: Python
+        const taskName = document.getElementById('active3').textContent;    // 例: Practice1
+        const studentNumber = cell.querySelector('.student-number').textContent; // 例: 01
+        const yearText = "2026";
+
+        const studentData = className + studentNumber + ' / ' + subjectName + ' ' + taskName;
         alert('課題結果画面[ ' + studentData + ' ]に遷移');
-    
-        const active3Text = "2026" //document.getElementById('active4').textContent;
-        const studentNumber = cell.querySelector('.student-number').textContent;
-        const active2Text = document.getElementById('active2').textContent;
-        const active4Text = document.getElementById('active3').textContent;
 
-        sessionStorage .setItem('studentData', studentData);
-        sessionStorage.setItem('active3Data', active4Text);
-        sessionStorage.setItem('studentNumberData', studentNumber);
-        sessionStorage.setItem('active2Data', active2Text);
-        sessionStorage.setItem('active4Data', active3Text);
+        // "Practice1" から数字の "1" だけを取り出し、"Python_task1" の形式に組み立てる
+        const taskNum = taskName.replace(/[^0-9]/g, ''); 
+        const formattedTaskNo = subjectName + '_task' + taskNum;
 
-        location.href = 'teacherResult.html';
+        sessionStorage.setItem('studentData', studentData);
+        sessionStorage.setItem('active3Data', className);       // classNo に入る（J1A1）
+        sessionStorage.setItem('studentNumberData', studentNumber); // studentNo に入る（01）
+        sessionStorage.setItem('active2Data', formattedTaskNo); // taskNo に入る（Python_task1）
+        sessionStorage.setItem('active4Data', yearText);        // yearNo に入る（2026）
+
+        location.href = '/teacherResult';
     };
 });
 
