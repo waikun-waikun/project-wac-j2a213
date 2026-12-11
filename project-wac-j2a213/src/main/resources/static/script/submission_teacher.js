@@ -8,14 +8,48 @@ const modal = document.getElementById('Modal');
 const modalTitle = document.getElementById('modalTitle');
 const closeModalBtn = document.getElementById('closeModalBtn');
 
+let tasksValueValue;
+
 document.addEventListener('DOMContentLoaded', () => {
-    subListSet(1);
+    subListSet(0);
     classListItems[0].id = 'active1';
 });
 
+const subGrouped = subs.reduce((acc, item) => {
+    const key = item.class_id;
+    if (!acc[key]) {
+        acc[key] = [];
+    }
+    acc[key].push(item);
+    return acc;
+}, {});
+
+const subsValue = Object.values(subGrouped);
+// console.log(subsValue);
+
+const taskGrouped = tasks.reduce((acc, item) => {
+    const key1 = item.class_id;
+    const key2 = item.kamoku;
+    if (!acc[key1]) {
+        acc[key1] = {};
+    }
+    if (!acc[key1][key2]) {
+        acc[key1][key2] = [];
+    }
+    acc[key1][key2].push(item);
+    return acc;
+}, {});
+
+const tasksValue = Object.values(taskGrouped);
+console.log(tasksValue);
+
 classListItems.forEach((li, index) => {
     li.onclick = () => {
-        subListSet(index + 1);
+        subListSet(index);
+
+        tasksValueValue = tasksValue[index];
+        console.log(tasksValueValue);
+
         classListItems.forEach((item) => {
             item.removeAttribute('id');
         });
@@ -27,11 +61,11 @@ function subListSet(index) {
     subjectList.innerHTML = '';
     taskList.innerHTML = '';
 
-    const subitems = subjectData[index];
+    const subitems = subsValue[index];
 
-    subitems.forEach(text => {
+    subitems.forEach(item => {
         const li = document.createElement('li');
-        li.textContent = text;
+        li.textContent = item.kamoku;
         subjectList.appendChild(li);
     });
 
@@ -42,7 +76,7 @@ function subListSet(index) {
             if(li.textContent === '未設定'){
                 alert("設定されてないよ");
             } else {
-                taskListSet(index + 1);
+                taskListSet(index);
                 subListItems.forEach((item) => {
                     item.removeAttribute('id');
                 });
@@ -85,11 +119,14 @@ function subListSet(index) {
 function taskListSet(index) {
     taskList.innerHTML = '';
 
-    const taskitems = taskData[index];
+    console.log(tasksValueValue);
 
-    taskitems.forEach(text => {
+    /*
+    const taskitems = tasksValue[classIdx][index];
+
+    taskitems.forEach(item => {
         const li = document.createElement('li');
-        li.textContent = text;
+        li.textContent = item.kadai_name;
         taskList.appendChild(li);
     });
 
@@ -122,6 +159,7 @@ function taskListSet(index) {
 
     
     taskList.scrollTop = 0;
+    */
 }
 
 const studentCellItems = document.querySelectorAll('.student-cell');
