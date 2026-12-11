@@ -1,3 +1,4 @@
+
 package com.study.j2a213.webportal.controller;
 
 import java.util.List;
@@ -18,7 +19,7 @@ import com.study.j2a213.webportal.result.Result;
 @RequestMapping("/api")
 public class ResultController {
 
-    @Autowired 
+    @Autowired
     private ResultRepository resultRepository;
 
     @Autowired
@@ -27,7 +28,7 @@ public class ResultController {
     @PostMapping("/search-orders")
     public List<Map<String, Object>> searchOrders(@RequestBody Result request) {
         int nendo = request.getYearNo();
-        int syusseki = Integer.parseInt(request.getStudentNo()); 
+        int syusseki = Integer.parseInt(request.getStudentNo());
 
         String[] taskParts = request.getTaskNo().split("_task");
         String kamoku = taskParts[0];
@@ -36,7 +37,7 @@ public class ResultController {
         return resultRepository.getResultList(
             nendo,
             request.getClassNo(),
-            syusseki, 
+            syusseki,
             kamoku,
             kadaiNo
         );
@@ -47,14 +48,14 @@ public class ResultController {
         String normalizedClass = request.getClassNo().toLowerCase();
         int syusseki = Integer.parseInt(request.getStudentNo());
 
-        String targetId = request.getYearNo() + "_" 
-                        + normalizedClass + "_" 
-                        + syusseki + "_" 
+        String targetId = request.getYearNo() + "_"
+                        + normalizedClass + "_"
+                        + syusseki + "_"
                         + request.getTaskNo();
 
-        //コンソール確認用                
-        System.out.println("検索するtargetId: " + targetId); 
+        // コンソール確認用
+        System.out.println("検索するtargetId: " + targetId);
+
         return codeTabRepository.findByTargetId(targetId);
     }
-
 }

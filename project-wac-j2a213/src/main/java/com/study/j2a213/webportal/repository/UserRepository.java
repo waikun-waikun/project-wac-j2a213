@@ -115,6 +115,37 @@ public class UserRepository {
                 .toList();
     }
 
+    /**
+     * 指定年度・クラスをログイン中の教師が担当しているか確認します。
+     */
+    public boolean isTeacherAssignedToClass(
+            String userId,
+            int nendo,
+            String classId) {
+
+        final String SQL = """
+            SELECT EXISTS (
+                SELECT 1
+                FROM user_d ud
+                INNER JOIN user_m um
+                    ON ud.user_id = um.user_id
+                WHERE ud.user_id = :user_id
+                  AND ud.nendo = :nendo
+                  AND ud.class_id = :class_id
+                  AND um.role = 'TEACHER'
+                  AND um.enabled = TRUE
+                  AND ud.is_current = TRUE
+            )
+            """;
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("user_id", userId);
+        params.put("nendo", nendo);
+        params.put("class_id", classId);
+
+        return Boolean.TRUE.equals(jdbc.queryForObject(SQL, params, Boolean.class));
+    }
+
 
     /**
      * ログイン用トークンを保存します。

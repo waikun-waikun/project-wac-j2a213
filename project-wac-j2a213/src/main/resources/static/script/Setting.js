@@ -1,16 +1,35 @@
 
 const UPLOAD_URL = "http://localhost:8080/Setting/folder-upload";
+const TEACHER_CLASSES_URL = "http://localhost:8080/Setting/teacher-classes";
+const REGISTER_TASK_URL = "http://localhost:8080/Setting/register-task";
 
 const dropZone = document.getElementById("dropZone");
 const folderInput = document.getElementById("folderInput");
 const uploadSummary = document.getElementById("uploadSummary");
 const targetList = document.getElementById("targetList");
 const resultMessage = document.getElementById("resultMessage");
+const teacherClassSelect = document.getElementById("taskClass");
+const teacherClassMessage = document.getElementById("teacherClassMessage");
+const uploadForm = document.getElementById("uploadForm");
+
+// 次画面への移動ボタン
+const nextStepArea = document.getElementById("nextStepArea");
+const nextStepButton = document.getElementById("nextStepButton");
 
 let currentTempId = null;
+let teacherClasses = [];
 
 // 課題ファイルの判定条件
 const TARGET_PATTERN = /^.+_ans\.(java|py|sql)$/i;
+
+
+// 課題ファイルかどうか判定
+function isTargetFile(file) {
+    const relativePath = getRelativePath(file);
+    const fileName = relativePath.split("/").pop();
+
+    return TARGET_PATTERN.test(fileName);
+}
 
 
 // ファイルの相対パスを取得
@@ -22,13 +41,59 @@ function getRelativePath(file) {
     ).replace(/\\/g, "/");
 }
 
+async function loadTeacherClasses() {
+    try {
+        const response = await fetch(TEACHER_CLASSES_URL, {
+            credentials: "include"
+        });
 
-// 課題ファイルかどうか判定
-function isTargetFile(file) {
-    const relativePath = getRelativePath(file);
-    const fileName = relativePath.split("/").pop();
+        if (!response.ok) {
+            throw new Error(
+                response.status === 401
+                    ? "担当クラスを取得するにはログインが必要です。"
+                    : "担当クラスを取得できませんでした。"
+            );
+        }
 
-    return TARGET_PATTERN.test(fileName);
+        teacherClasses = await response.json();
+        teacherClasses.sort(function (left, right) {
+            return left.classId.localeCompare(right.classId, "ja") ||
+                right.nendo - left.nendo;
+        });
+        teacherClassSelect.textContent = "";
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "担当クラスを選択してください";
+        placeholder.disabled = true;
+        placeholder.hidden = true;
+        teacherClassSelect.appendChild(placeholder);
+
+        teacherClasses.forEach(function (assignedClass, index) {
+            const option = document.createElement("option");
+            option.value = String(index);
+            option.textContent =
+                assignedClass.nendo + "年度 / " + assignedClass.classId;
+            teacherClassSelect.appendChild(option);
+        });
+
+        teacherClassSelect.disabled = teacherClasses.length === 0;
+        if (teacherClasses.length > 0) {
+            placeholder.selected = false;
+            teacherClassSelect.options[1].selected = true;
+        } else {
+            placeholder.selected = true;
+        }
+        teacherClassMessage.textContent = teacherClasses.length > 0
+            ? "ログイン中の教師が担当しているクラスから選択してください。"
+            : "登録可能な担当クラスがありません。";
+
+    } catch (error) {
+        console.error(error);
+        teacherClassSelect.disabled = true;
+        teacherClassMessage.textContent =
+            error.message || "担当クラスを取得できませんでした。";
+    }
 }
 
 
@@ -173,6 +238,9 @@ async function uploadFolder(files) {
 
     currentTempId = null;
 
+    // 前回のボタンを非表示にする
+    nextStepArea.hidden = true;
+
     // ブラウザー側で課題ファイルだけ抽出
     const targetFiles = files.filter(isTargetFile);
 
@@ -255,6 +323,9 @@ async function uploadFolder(files) {
 
             resultMessage.textContent =
                 "抽出が完了しました。内容を確認してください。";
+
+            // 次画面へのボタンを表示
+            nextStepArea.hidden = false;
         }
 
     } catch (error) {
@@ -263,5 +334,80 @@ async function uploadFolder(files) {
 
         resultMessage.textContent =
             error.message || "通信中にエラーが発生しました。";
+
+        nextStepArea.hidden = true;
     }
 }
+
+
+// 次画面へ移動
+nextStepButton.addEventListener("click", function () {
+
+    if (!currentTempId) {
+        resultMessage.textContent =
+            "一時保存IDが取得できていません。";
+        return;
+    }
+
+    if (!uploadForm.reportValidity()) {
+        return;
+    }
+
+    const selectedClasses = Array.from(teacherClassSelect.selectedOptions)
+        .filter(function (option) {
+            return option.value !== "";
+        })
+        .map(function (option) {
+            return teacherClasses[Number(option.value)];
+        })
+        .filter(Boolean);
+
+    if (selectedClasses.length === 0) {
+        resultMessage.textContent = "担当クラスを選択してください。";
+        return;
+    }
+
+    nextStepButton.disabled = true;
+    resultMessage.textContent = "課題情報と模範解答を登録しています...";
+
+    fetch(REGISTER_TASK_URL, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            classes: selectedClasses.map(function (assignedClass) {
+                return {
+                    nendo: assignedClass.nendo,
+                    classId: assignedClass.classId
+                };
+            }),
+            tempId: currentTempId
+        })
+    })
+        .then(async function (response) {
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "課題を登録できませんでした。"
+                );
+            }
+
+            return result;
+        })
+        .then(function (result) {
+            const url = new URL("testcase.html", window.location.href);
+            url.searchParams.set("tempId", currentTempId);
+            window.location.href = url.toString();
+        })
+        .catch(function (error) {
+            console.error(error);
+            resultMessage.textContent =
+                error.message || "課題登録中にエラーが発生しました。";
+            nextStepButton.disabled = false;
+        });
+});
+
+loadTeacherClasses();

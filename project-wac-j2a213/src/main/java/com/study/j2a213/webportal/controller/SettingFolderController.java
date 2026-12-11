@@ -3,40 +3,200 @@ package com.study.j2a213.webportal.controller;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Size;
+
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.study.j2a213.webportal.service.LoginService;
+import com.study.j2a213.webportal.service.ArgumentAnalysisService;
+import com.study.j2a213.webportal.service.SettingRegistrationService;
 import com.study.j2a213.webportal.service.SettingService;
 
 @RestController
 @CrossOrigin(origins = {
     "http://127.0.0.1:5501",
     "http://localhost:5501"
-})
+}, allowCredentials = "true")
 public class SettingFolderController {
 
     private final SettingService settingService;
+    private final SettingRegistrationService registrationService;
+    private final LoginService loginService;
+    private final ArgumentAnalysisService argumentAnalysisService;
 
-    public SettingFolderController(SettingService settingService) {
+    public SettingFolderController(
+            SettingService settingService,
+            SettingRegistrationService registrationService,
+            LoginService loginService,
+            ArgumentAnalysisService argumentAnalysisService) {
         this.settingService = settingService;
+        this.registrationService = registrationService;
+        this.loginService = loginService;
+        this.argumentAnalysisService = argumentAnalysisService;
     }
 
     // 一時保存先
     private static final Path TEMP_ROOT =
             Path.of(System.getProperty("java.io.tmpdir"), "webportal-setting");
+
+    @PostMapping(
+        value = "/Setting/register-task",
+        consumes = MediaType.APPLICATION_JSON_VALUE
+    )
+    public ResponseEntity<Map<String, Object>> registerTask(
+            @Valid @RequestBody TaskRegistrationRequest request) {
+
+        if (!loginService.isLogin()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(error("ログインしてください。"));
+        }
+
+        try {
+            List<SettingRegistrationService.ClassSelection> classes =
+                    request.classes().stream()
+                            .map(selectedClass ->
+                                    new SettingRegistrationService.ClassSelection(
+                                            selectedClass.nendo(),
+                                            selectedClass.classId()))
+                            .toList();
+
+            SettingRegistrationService.RegistrationResult result =
+                    registrationService.registerTasks(
+                            loginService.getLoginUserId(),
+                            classes,
+                            request.tempId());
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("taskCount", result.tasks().size());
+            response.put("tasks", result.tasks());
+            return ResponseEntity.ok(response);
+
+        } catch (SecurityException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(error(e.getMessage()));
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(error(e.getMessage()));
+
+        } catch (DataIntegrityViolationException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(error(
+                            "同じ課題番号が登録済みか、登録内容がデータベース制約に違反しています。"));
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(error("模範解答ファイルの読み込みに失敗しました。"));
+        }
+    }
+
+
+    @GetMapping("/Setting/files")
+    public ResponseEntity<Map<String, Object>> getUploadedFiles(
+            @RequestParam("tempId") String tempId) {
+
+        String normalizedTempId = normalizeTempId(tempId);
+
+        if (normalizedTempId == null) {
+            return ResponseEntity.badRequest()
+                    .body(error("一時保存IDの形式が正しくありません。"));
+        }
+
+        Path tempRoot = TEMP_ROOT.toAbsolutePath().normalize();
+        Path tempDirectory = tempRoot.resolve(normalizedTempId).normalize();
+
+        if (!tempDirectory.startsWith(tempRoot)) {
+            return ResponseEntity.badRequest()
+                    .body(error("不正な一時保存IDです。"));
+        }
+
+        if (!Files.isDirectory(tempRoot, LinkOption.NOFOLLOW_LINKS)
+                || !Files.isDirectory(tempDirectory, LinkOption.NOFOLLOW_LINKS)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(error("アップロード情報が見つからないか、有効期限が切れています。"));
+        }
+
+        try {
+            List<Path> extractedFiles =
+                    settingService.Setting(tempDirectory.toString());
+
+            List<Map<String, Object>> files = new ArrayList<>();
+
+            for (Path path : extractedFiles) {
+                Path normalizedPath = path.toAbsolutePath().normalize();
+
+                if (!normalizedPath.startsWith(tempDirectory)
+                        || !Files.isRegularFile(normalizedPath, LinkOption.NOFOLLOW_LINKS)) {
+                    continue;
+                }
+
+                String fileName = normalizedPath.getFileName().toString();
+                String relativePath = tempDirectory.relativize(normalizedPath)
+                        .toString()
+                        .replace("\\", "/");
+                String extension = fileName.substring(fileName.lastIndexOf('.') + 1)
+                        .toLowerCase(Locale.ROOT);
+                String sourceCode = argumentAnalysisService.supportsSourceSize(
+                        Files.size(normalizedPath))
+                                ? Files.readString(normalizedPath)
+                                : null;
+
+                Map<String, Object> item = new HashMap<>();
+                item.put("fileName", fileName);
+                item.put("relativePath", relativePath);
+                item.put("extension", extension);
+                item.put(
+                        "argumentAnalysis",
+                        argumentAnalysisService.analyze(sourceCode, extension));
+                files.add(item);
+            }
+
+            files.sort((left, right) ->
+                    String.valueOf(left.get("relativePath"))
+                            .compareTo(String.valueOf(right.get("relativePath"))));
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("tempId", normalizedTempId);
+            response.put("targetCount", files.size());
+            response.put("files", files);
+
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(error("アップロードファイル一覧の取得中にエラーが発生しました。"));
+        }
+    }
+
 
     @PostMapping(
         value = "/Setting/folder-upload",
@@ -192,6 +352,23 @@ public class SettingFolderController {
         return fileName.matches("(?i)^.+_ans\\.(java|py|sql)$");
     }
 
+    // UUID形式の一時保存IDだけを受け付ける
+    private String normalizeTempId(String tempId) {
+
+        if (tempId == null) {
+            return null;
+        }
+
+        try {
+            String normalizedTempId = UUID.fromString(tempId).toString();
+            return normalizedTempId.equalsIgnoreCase(tempId)
+                    ? normalizedTempId
+                    : null;
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
 
     // エラー応答
     private Map<String, Object> error(String message) {
@@ -227,5 +404,15 @@ public class SettingFolderController {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    public record TaskRegistrationRequest(
+            @NotEmpty List<@Valid ClassSelectionRequest> classes,
+            @NotBlank String tempId) {
+    }
+
+    public record ClassSelectionRequest(
+            @Min(2000) @Max(9999) int nendo,
+            @NotBlank @Size(max = 4) String classId) {
     }
 }

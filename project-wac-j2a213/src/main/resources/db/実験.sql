@@ -1,0 +1,1 @@
+SELECT current_database(), current_schema(), to_regclass('public.task_k');
