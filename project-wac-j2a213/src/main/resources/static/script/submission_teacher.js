@@ -11,7 +11,6 @@ const closeModalBtn = document.getElementById('closeModalBtn');
 let tasksValueValue;
 let membersValueValue;
 let subitems;
-let content;
 
 console.log(results);
 
@@ -20,7 +19,6 @@ document.addEventListener('DOMContentLoaded', () => {
     tasksValueValue = tasksValue[0];
     membersValueValue = membersValue[0];
     classListItems[0].id = 'active1';
-    // renderStudentGrid(membersValueValue.length, 10);
 });
 
 const subGrouped = subs.reduce((acc, item) => {
@@ -67,8 +65,6 @@ classListItems.forEach((li, index) => {
         tasksValueValue = tasksValue[index];
 
         membersValueValue = membersValue[index];
-
-        // renderStudentGrid(membersValueValue.length, 10);
 
         classListItems.forEach((item) => {
             item.removeAttribute('id');
@@ -158,22 +154,6 @@ function taskListSet(index) {
     taskList.scrollTop = 0;
 }
 
-function getResult(array, classId, kamoku, kadaiName, userId) {
-    const target = array.find(item => 
-        item.class_id === classId &&
-        item.kamoku === kamoku &&
-        item.kadai_name === kadaiName &&
-        item.user_id === userId
-    );
-
-    return target ? target.result : undefined;
-}
-
-/**
- * 生徒管理表のグリッドを生成する関数
- * @param {number} studentCount - 生徒の人数
- * @param {number} columnsPerRow - 1行あたりの列数（例：10列なら10の倍数で空セルを埋める）
- */
 function renderStudentGrid(studentCount, columnsPerRow = 10) {
     const gridContainer = document.getElementById('student-grid');
     gridContainer.innerHTML = '';
@@ -189,16 +169,7 @@ function renderStudentGrid(studentCount, columnsPerRow = 10) {
             cell.className = 'student-cell';
             const numFormatted = String(i).padStart(2, '0');
             const nameAndNum = String(numFormatted) + "_" + membersValueValue[i - 1].user_name;
-
-            content = i;
-
-            // const content = getResult(
-            //     results, 
-            //     document.getElementById('active1').textContent,
-            //     document.getElementById('active2').textContent,
-            //     document.getElementById('active3').textContent,
-            //     membersValueValue[i - 1].user_id
-            // );
+            const content = i;
 
             const userId = membersValueValue[i - 1].user_id;
             cell.innerHTML = `
@@ -221,32 +192,13 @@ function cellEventSet() {
 
     studentCellItems.forEach((cell) => {
         cell.onclick = () => {
-            const className = document.getElementById('active1').textContent;   // 例: J1A1
-            const subjectName = document.getElementById('active2').textContent; // 例: Python
-            const taskName = document.getElementById('active3').textContent;    // 例: Practice1
-            const studentNumber = cell.querySelector('.student-number').textContent; // 例: 01
+            const className = document.getElementById('active1').textContent;
+            const subjectName = document.getElementById('active2').textContent;
+            const taskName = document.getElementById('active3').textContent;
+            const studentNumber = cell.querySelector('.student-number').textContent;
             const useruserIdId = cell.querySelector('.userId').textContent;
             // const yearText = "2026";
-
-            content = 
-            getResult(
-                results, 
-                'J2A1',
-
-                // document.getElementById('active1').textContent,
-                document.getElementById('active2').textContent,
-                document.getElementById('active3').textContent,
-                useruserIdId
-                
-                // 'Java',
-                // 'Practice1',
-                // 's00000001'
-            );
-            console.log(content);
-
-            console.log(document.getElementById('active1').textContent);
-            console.log(document.getElementById('active2').textContent);
-            console.log(document.getElementById('active3').textContent);            
+            alert(className);
 
             console.log(studentNumber, useruserIdId);
 
