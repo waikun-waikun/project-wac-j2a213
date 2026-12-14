@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>YYseminar</title>
-    <link rel="icon" th:href="@{/img/common/favicon.ico}" href="../static/img/common/favicon.ico" />
+    <link rel="icon" th:href="@{/img/common/YOSHINO.png}" href="../static/img/common/YOSHINO.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet" />
@@ -16,8 +16,8 @@
       <a href="#" th:href="@{/}"
         ><img
           class="header-logo"
-          th:src="@{/img/common/webportal.png}"
-          src="../static/img/common/webportal.png"
+          th:src="@{/img/common/YOSHINO.png}"
+          src="../static/img/common/YOSHINO.png"
         /><strong>YYseminar</strong></a
       >
     </header>
@@ -31,9 +31,9 @@
 
             <form method="post" th:action="@{/login}">
               <label for="user_id">ユーザーID(学籍番号)</label>
-              <input id="user_id" type="text" name="user_id" />
+              <input id="user_id" type="text" name="user_id" placeholder="s00000001"/>
               <label for="password">パスワード</label>
-              <input id="password" type="password" name="password" />
+              <input id="password" type="password" name="password" placeholder="パスワードを入力" required/>
               <div class="d-flex gap-2 mt-3">
                 <button type="submit" class="btn btn-primary">ログイン</button></br>
                 <a href="#" th:href="@{/pass}" class="btn btn-secondary">パスワードを忘れた場合</a>
