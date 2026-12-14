@@ -118,7 +118,7 @@ input[type="date"]:focus {
 button {
   background-color: var(--primary-color); /* メインカラーで背景を設定 */
   color: var(--white-color); /* テキストの色を白に設定 */
-  padding: 10px 15px; /* ボタンの内側の余白 */
+  padding: 13px 90px; /* ボタンの内側の余白 */
   border: none; /* 枠線を削除 */
   /* border-radius: 5px; 角を丸くする */
   cursor: pointer; /* マウスカーソルをポインターに */
@@ -207,7 +207,7 @@ header a {
   color: var(--dark-gray-color); /* テキストの色 */
   font-size: 16px; /* フォントサイズ */
   display: flex; /* フレックスボックスを使用 */
-  align-items: left; /* アイテムを縦方向中央に配置 */
+  align-items: center; /* アイテムを縦方向中央に配置 */
 }
 
 header a strong {
@@ -279,5 +279,14 @@ footer {
 }
 
 .text-center {
-  text-align: left;
+  text-align: center;
+}
+
+.formsize {
+  max-width:500px;
+  margin:0 auto;
+}
+
+.text-left {
+  text-align:left;
 }
