@@ -11,7 +11,9 @@
     <title>課題提出画面</title>
     <h1>課題提出画面</h1>
     <div align="right">
-        <button type="button" class="v-middle">課題管理</button>
+        <form method="get" th:action="@{/submission_student}" class="v-middle">
+            <button type="submit" class="head-btn">課題管理</button>
+        </form>
         <form method="get" th:action="@{/sub_logout}" class="v-middle">
             <button type="submit" class="head-btn">ログアウト</button>
         </form>
