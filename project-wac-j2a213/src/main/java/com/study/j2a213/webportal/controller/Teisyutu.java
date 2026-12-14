@@ -46,7 +46,7 @@ private static final String ANS_DIR = "P:/2026_J2/ゼミYY/解答/";
     @PostMapping("/upload")
     @ResponseBody
     public String handleFileUpload(@RequestParam("uploadFile") MultipartFile file,
-                                   HttpSession session
+                                    HttpSession session
     ) {
         String studentIdString = (String) session.getAttribute("userId");
 
