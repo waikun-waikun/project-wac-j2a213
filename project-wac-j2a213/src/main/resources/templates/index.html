@@ -50,18 +50,6 @@
       </div>
       <!-- .card -->
     <footer>&copy; YYseminar</footer>
-
-    <dialog id="secret" onclick="this.close()">
-      <img src="../static/img/common/YOSHINO.png" style="max-width:80vw; max-height:80vh;">
-    </dialog>
-
   </main>
-    <script>
-      let k = "";
-      onkeydown = e => {
-        k = (k + e.key).slice(-6);
-        if (k === "secret") document.getElementById("secret").showModal();
-      };
-    </script>
   </body>
 </html>
