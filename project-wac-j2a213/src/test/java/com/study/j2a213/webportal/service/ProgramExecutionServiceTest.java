@@ -35,6 +35,27 @@ class ProgramExecutionServiceTest {
     }
 
     @Test
+    void executesJavaStatementSnippet() {
+        String output = executionService.execute(
+                "System.out.println(\"snippet\");", "java", List.of(), "");
+
+        assertEquals("snippet", output);
+    }
+
+    @Test
+    void executesJavaStatementSnippetWithImports() {
+        String source = """
+            import java.util.Scanner;
+            System.out.print(new Scanner(System.in).nextLine());
+            """;
+
+        String output = executionService.execute(
+                source, "java", List.of(), "snippet input\n");
+
+        assertEquals("snippet input", output);
+    }
+
+    @Test
     void executesPythonWithArgumentsAndStandardInputWhenPythonIsAvailable()
             throws Exception {
         assumeTrue(pythonAvailable(), "Python interpreter is not installed.");

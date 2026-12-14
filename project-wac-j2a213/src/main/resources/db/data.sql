@@ -272,4 +272,25 @@ VALUES
 (6, '[]', '5 10', '-5', TRUE, 2),
 (6, '[]', '0 0', '0', FALSE, 3);
 
-insert into user_m values('s20252049','$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO','山角優輔','20252049-yamazumiyusuke@hcs.ac.jp','STUDENT',TRUE)
+insert into user_m values('s20252049','$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO','山角優輔','20252049-yamazumiyusuke@hcs.ac.jp','STUDENT',TRUE);
+
+INSERT INTO code_tab (target_id, version, code_content, execution_result)
+VALUES (
+    '2026_j2a1_1_Python_task1',
+    1,
+    'a = int(input())
+b = int(input())
+print(a + b)',
+    '["7", "5", "4"]'
+);
+
+INSERT INTO code_tab (target_id, version, code_content, execution_result)
+VALUES (
+    '2026_j2a1_1_Python_task1',
+    2,
+    'a = int(input())
+b = int(input())
+print(a * b)',
+    '["12", "0", "-12"]'
+);
+

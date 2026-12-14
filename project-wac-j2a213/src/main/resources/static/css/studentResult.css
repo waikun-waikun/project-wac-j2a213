@@ -46,34 +46,46 @@ body.haba {
     margin-top: 16px;
 }
 
-/* 左側カラム（提出ソースコード） */
+/* 左側カラム（提出ソースコード ＋ 生徒出力結果） */
 .left-column {
     flex: 1;
     min-width: 0;
     min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 }
 
-/* 右側カラム（模範出力結果＋生徒出力結果） */
+/* 右側カラム（模範ソースコード ＋ 模範出力結果） */
 .right-column {
     flex: 1;
     min-width: 0;
     min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 16px;
 }
 
-/* 右上の模範出力結果：左側のタブ高さ分だけ下げて上辺を水平に揃える */
-.model-box {
-    margin-top: 30px;
-}
-
-/* タブと枠を縦にまとめるラッパー */
+/* 上段：コード領域（大きく表示） */
 .code-section {
     display: flex;
     flex-direction: column;
-    flex: 1;
+    flex: 2; /* 下の結果枠の2倍の高さにする */
     min-height: 0;
+}
+
+/* 下段：結果領域（コンパクトに表示） */
+.result-section {
+    display: flex;
+    flex-direction: column;
+    flex: 1; /* 上のコード枠の半分の高さにする */
+    min-height: 0;
+}
+
+/* 右側の上辺を左側のタブ（30px分）と水平に揃える */
+.right-column .code-section .box,
+.right-column .result-section .result-box {
+    margin-top: 30px;
 }
 
 /* 各ボックス共通 */
@@ -86,12 +98,20 @@ body.haba {
     overflow-y: auto;
     box-sizing: border-box;
     padding: 6px 12px;
+    background-color: #ffffff;
 }
 
 .box h2,
 .result-box h2 {
     margin: 4px 0 8px;
     font-size: 16px;
+}
+
+.box pre,
+.result-box pre {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-all;
 }
 
 /* 戻るボタン（右下固定） */
