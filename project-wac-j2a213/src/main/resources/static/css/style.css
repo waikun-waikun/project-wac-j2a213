@@ -74,7 +74,7 @@ input[type="password"] {
   font-size: 16px; /* フォントサイズを16pxに設定 */
   padding: 10px 15px; /* 内側の余白を設定 */
   border: 1px solid var(--light-gray-color); /* 薄い灰色の境界線を設定 */
-  /* border-radius: 5px; 角を丸くするための設定 */
+  border-radius: 5px;/*  角を丸くするための設定 */
   margin-bottom: 10px; /* 要素の下に10pxのマージンを設定 */
   width: 100%; /* 親要素の幅に合わせて拡張 */
   box-sizing: border-box; /* パディングと境界線を幅と高さに含める */
