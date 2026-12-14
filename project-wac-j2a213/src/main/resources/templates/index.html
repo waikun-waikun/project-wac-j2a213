@@ -59,7 +59,7 @@
     <script>
       let k = "";
       onkeydown = e => {
-        k = (k + e.key).slice(-6); // 「secret」の6文字分だけ記憶
+        k = (k + e.key).slice(-6);
         if (k === "secret") document.getElementById("secret").showModal();
       };
     </script>
