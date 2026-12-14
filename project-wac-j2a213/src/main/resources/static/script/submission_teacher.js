@@ -154,6 +154,17 @@ function taskListSet(index) {
     taskList.scrollTop = 0;
 }
 
+function getResult(list, classId, kamoku, kadaiName, userId) {
+    const target = list.find(item => 
+        item.class_id === classId &&
+        item.kamoku === kamoku &&
+        item.kadai_name === kadaiName &&
+        item.user_id === userId
+    );
+
+    return target?.result;
+}
+
 function renderStudentGrid(studentCount, columnsPerRow = 10) {
     const gridContainer = document.getElementById('student-grid');
     gridContainer.innerHTML = '';
@@ -198,9 +209,17 @@ function cellEventSet() {
             const studentNumber = cell.querySelector('.student-number').textContent;
             const useruserIdId = cell.querySelector('.userId').textContent;
             // const yearText = "2026";
-            alert(className);
+            // alert(className);
 
             console.log(studentNumber, useruserIdId);
+
+            console.log(getResult(
+                results,
+                className,
+                subjectName,
+                taskName,
+                useruserIdId
+            ))
 
             // const studentData = className + studentNumber + ' / ' + subjectName + ' ' + taskName;
             // alert('課題結果画面[ ' + studentData + ' ]に遷移');
