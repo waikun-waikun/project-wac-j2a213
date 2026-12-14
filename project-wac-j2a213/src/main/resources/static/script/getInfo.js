@@ -11,7 +11,6 @@ async function loadStudentSubmission() {
   const headers = { 'Content-Type': 'application/json' };
 
   try {
-    // 2つのAPIを同時に呼び出して両方完了するまで待つ(逆に到達したらエラー出るから)
     const [orderRes, historyRes] = await Promise.all([
       fetch('/api/search-orders', { method: 'POST', headers, body: payload }),
       fetch('/api/history', { method: 'POST', headers, body: payload })
@@ -28,77 +27,116 @@ async function loadStudentSubmission() {
 
     const sourcecode = document.getElementById('source_T');
     const codeArea = document.getElementById('teisyutu-code');
+    const modelCodeArea = document.getElementById('model-code'); 
     const resultArea = document.getElementById('teisyutu-result');
+    const modelResultArea = document.getElementById('model-result');
 
-    if (resData.length > 0) {
-      const row = resData[0];
+    const codeTabContainer = document.getElementById('version-tabs');
+    const resultTabContainer = document.getElementById('result-version-tabs');
 
+    let currentVersionIndex = historyList.length > 0 ? historyList.length - 1 : 0;
+    let currentCaseIndex = 0;
+
+    const taskInfo = resData.length > 0 ? resData[0] : null;
+    const testCases = taskInfo && Array.isArray(taskInfo.testCases) ? taskInfo.testCases : [];
+
+    if (taskInfo) {
       if (sourcecode) {
-        sourcecode.textContent = `年度: ${row.nendo} / 生徒番号: ${row.user_id} / 科目: ${row.kamoku} / 課題番号: ${row.kadai_no}`;
+        sourcecode.textContent = `年度: ${taskInfo.nendo} / 生徒番号: ${taskInfo.user_id} / 科目: ${taskInfo.kamoku} / 課題番号: ${taskInfo.kadai_no}`;
       }
-      if (codeArea) {
-        codeArea.textContent = row.text ? row.text : '（ソースコードなし／未提出）';
-      }
-      if (resultArea) {
-        resultArea.textContent = row.kekka ? row.kekka : '（実行結果なし）';
+      if (modelCodeArea) {
+        modelCodeArea.textContent = taskInfo.model_code ? taskInfo.model_code : '（模範ソースコードなし）';
       }
     } else {
-      if (sourcecode) {
-        sourcecode.textContent = '該当するデータがDBに見つかりませんでした';
-      }
+      if (sourcecode) sourcecode.textContent = '該当するデータがDBに見つかりませんでした';
+      if (codeArea) codeArea.textContent = 'データなし';
+      if (resultArea) resultArea.textContent = 'データなし';
+      if (modelResultArea) modelResultArea.textContent = 'データなし';
+      return;
+    }
+
+    const updateDisplay = () => {
+      const selectedHistory = historyList[currentVersionIndex] || null;
+      const selectedTestCase = testCases[currentCaseIndex] || null;
+
       if (codeArea) {
-        codeArea.textContent = 'データなし';
+        if (selectedHistory) {
+          codeArea.textContent = selectedHistory.codeContent || '（ソースコードなし）';
+        } else {
+          codeArea.textContent = taskInfo.text || '（ソースコードなし／未提出）';
+        }
       }
+
       if (resultArea) {
-        resultArea.textContent = 'データなし';
+        if (selectedHistory && Array.isArray(selectedHistory.caseResults)) {
+
+          const caseRes = selectedHistory.caseResults[currentCaseIndex];
+          resultArea.textContent = caseRes && caseRes.output != null
+            ? caseRes.output
+            : '（このケースの実行結果なし）';
+        } else if (selectedHistory && selectedHistory.executionResult != null) {
+          resultArea.textContent = selectedHistory.executionResult;
+        } else {
+          resultArea.textContent = taskInfo.kekka || '（実行結果なし）';
+        }
       }
-    }
 
-    // 履歴があるときはミニタブを生成
-    if (historyList.length > 0) {
-      const codeTabContainer = document.getElementById('version-tabs');
-      const resultTabContainer = document.getElementById('result-version-tabs');
-
-      //二重になること防止のために、空にする
-      if (codeTabContainer) codeTabContainer.innerHTML = '';
-      if (resultTabContainer) resultTabContainer.innerHTML = '';
-
-      // タブの連動
-      const selectVersion = (targetIndex) => {
-        const selectedItem = historyList[targetIndex];
-
-        if (codeArea) {
-          codeArea.textContent = selectedItem.codeContent || '（ソースコードなし）';
+      if (modelResultArea) {
+        if (selectedTestCase && selectedTestCase.expected_output != null) {
+          modelResultArea.textContent = selectedTestCase.expected_output;
+        } else {
+          modelResultArea.textContent = taskInfo.model_kekka || '（模範出力結果なし）';
         }
-        if (resultArea && selectedItem.executionResult != null) {
-          resultArea.textContent = selectedItem.executionResult;
-        }
+      }
 
-        //activeの状態更新
-        [codeTabContainer, resultTabContainer].forEach(container => {
-          if (!container) return;
-          const buttons = container.querySelectorAll('.version-tab-btn');
-          buttons.forEach((b, idx) => {
-            b.classList.toggle('active', idx === targetIndex);
-          });
+      if (codeTabContainer) {
+        const buttons = codeTabContainer.querySelectorAll('.version-tab-btn');
+        buttons.forEach((btn, idx) => {
+          btn.classList.toggle('active', idx === currentVersionIndex);
         });
-      };
+      }
 
-      [codeTabContainer, resultTabContainer].forEach(container => {
-        if (!container) return;
-        historyList.forEach((item, index) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.textContent = `${item.version}回目`;
-          btn.className = 'version-tab-btn';
-          btn.onclick = () => selectVersion(index);
-          container.appendChild(btn);
+      if (resultTabContainer) {
+        const buttons = resultTabContainer.querySelectorAll('.version-tab-btn');
+        buttons.forEach((btn, idx) => {
+          btn.classList.toggle('active', idx === currentCaseIndex);
         });
+      }
+    };
+
+    if (codeTabContainer && historyList.length > 0) {
+      codeTabContainer.innerHTML = '';
+      historyList.forEach((item, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = `${item.version}回目`;
+        btn.className = 'version-tab-btn';
+        btn.onclick = () => {
+          currentVersionIndex = index;
+          updateDisplay();
+        };
+        codeTabContainer.appendChild(btn);
       });
-
-      // 最新バージョンの表示
-      selectVersion(historyList.length - 1);
     }
+
+
+    if (resultTabContainer && testCases.length > 0) {
+      resultTabContainer.innerHTML = '';
+      testCases.forEach((tc, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const caseNum = tc.sort_order != null ? tc.sort_order : index + 1;
+        btn.textContent = tc.is_public === false ? `ケース${caseNum}` : `ケース${caseNum}`;
+        btn.className = 'version-tab-btn';
+        btn.onclick = () => {
+          currentCaseIndex = index;
+          updateDisplay();
+        };
+        resultTabContainer.appendChild(btn);
+      });
+    }
+
+    updateDisplay();
 
   } catch (error) {
     console.error('通信エラー:', error);
