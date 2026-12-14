@@ -35,6 +35,8 @@ public class ProgramExecutionService {
             Pattern.compile("\\bpackage\\s+([\\w.]+)\\s*;");
     private static final Pattern CLASS_PATTERN =
             Pattern.compile("\\b(?:public\\s+)?(?:final\\s+|abstract\\s+)?class\\s+([\\w$]+)");
+    private static final Pattern PACKAGE_OR_IMPORT_PATTERN =
+            Pattern.compile("(?m)^[\\t ]*(package\\s+[\\w.]+\\s*;|import\\s+(?:static\\s+)?[\\w.*]+\\s*;)[\\t ]*(?:\\R|$)");
 
     public String execute(
             String sourceCode,
@@ -85,13 +87,31 @@ public class ProgramExecutionService {
             String sourceCode,
             List<String> arguments,
             String standardInput) throws IOException, InterruptedException {
-        Matcher packageMatcher = PACKAGE_PATTERN.matcher(sourceCode);
-        String packageName = packageMatcher.find() ? packageMatcher.group(1) : "";
-
         Matcher classMatcher = CLASS_PATTERN.matcher(sourceCode);
-        String className = classMatcher.find() ? classMatcher.group(1) : "Main";
+        String javaSource = sourceCode;
+        String className;
+        if (classMatcher.find()) {
+            className = classMatcher.group(1);
+        } else {
+            StringBuilder declarations = new StringBuilder();
+            Matcher declarationMatcher = PACKAGE_OR_IMPORT_PATTERN.matcher(sourceCode);
+            while (declarationMatcher.find()) {
+                declarations.append(declarationMatcher.group(1)).append('\n');
+            }
+            String snippet = declarationMatcher.replaceAll("");
+            javaSource = declarations
+                    + "public class Main {\n"
+                    + "    public static void main(String[] args) {\n"
+                    + snippet
+                    + "\n    }\n"
+                    + "}\n";
+            className = "Main";
+        }
+
+        Matcher packageMatcher = PACKAGE_PATTERN.matcher(javaSource);
+        String packageName = packageMatcher.find() ? packageMatcher.group(1) : "";
         Path sourceFile = workDirectory.resolve(className + ".java");
-        Files.writeString(sourceFile, sourceCode, StandardCharsets.UTF_8);
+        Files.writeString(sourceFile, javaSource, StandardCharsets.UTF_8);
 
         List<String> compileCommand = new ArrayList<>();
         compileCommand.add(resolveJavaTool("javac"));
