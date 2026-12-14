@@ -23,6 +23,7 @@ function createEmptyTestcase() {
     return {
         args: [],
         stdin: "",
+        stdinLines: [""],
         expectedOutput: "",
         isPublic: true
     };
@@ -103,6 +104,8 @@ function renderTestcases(file) {
         fields.className = "testcase-fields";
 
         if (file.extension === "sql") {
+            const inputSection = document.createElement("section");
+            const inputHeading = document.createElement("h4");
             const setup = createTextarea(
                 testcase.stdin,
                 function (value) {
@@ -110,18 +113,56 @@ function renderTestcases(file) {
                 },
                 "例: テスト用レコードを作成するSQL"
             );
-            fields.appendChild(createField("テスト用データ（初期化SQL）", setup));
+            inputSection.className = "testcase-input-section";
+            inputHeading.textContent = "入力";
+            inputSection.appendChild(inputHeading);
+            inputSection.appendChild(
+                createField("テスト用データ（初期化SQL）", setup)
+            );
+            fields.appendChild(inputSection);
         } else {
+            const inputSection = document.createElement("section");
+            const inputHeading = document.createElement("h4");
+            const argumentGroup = document.createElement("div");
+            const argumentHeading = document.createElement("h5");
+            const argumentHelp = document.createElement("p");
+            const stdinGroup = document.createElement("div");
+            const stdinHeading = document.createElement("h5");
+            const stdinHelp = document.createElement("p");
+            const stdinRows = document.createElement("div");
+
+            inputSection.className = "testcase-input-section";
+            inputHeading.textContent = "入力";
+            argumentGroup.className = "testcase-input-group";
+            argumentHeading.textContent = "コマンドライン引数";
+            argumentHelp.className = "testcase-help";
+            argumentHelp.textContent =
+                "引数1はJavaの args[0] / Pythonの sys.argv[1] に渡ります。引数番号順に対応します。";
+            stdinGroup.className = "testcase-input-group";
+            stdinHeading.textContent = "標準入力";
+            stdinHelp.className = "testcase-help";
+            stdinHelp.textContent =
+                "1行目からプログラムが標準入力から読む順に入力してください。JavaのScanner/BufferedReaderやPythonのinput()が読み取ります。各行がどの変数に入るかは、プログラムの読み取り順で決まります。";
+            stdinRows.className = "testcase-stdin-rows";
+            inputSection.appendChild(inputHeading);
+            argumentGroup.appendChild(argumentHeading);
+            argumentGroup.appendChild(argumentHelp);
+
             const args = Array.isArray(testcase.args) ? testcase.args : [];
             args.forEach(function (argument, argumentIndex) {
                 const argumentInput = document.createElement("input");
                 const argumentField = document.createElement("div");
                 const argumentLabel = document.createElement("span");
+                const argumentMapping = document.createElement("small");
                 const removeArgument = document.createElement("button");
 
                 argumentField.className = "testcase-field";
                 argumentLabel.textContent =
                     "コマンドライン引数 " + (argumentIndex + 1);
+                argumentMapping.textContent = argumentIndex === 0
+                    ? "Java: args[0] / Python: sys.argv[1]"
+                    : "Java: args[" + argumentIndex + "] / Python: sys.argv[" +
+                        (argumentIndex + 1) + "]";
                 argumentInput.type = "text";
                 argumentInput.value = argument;
                 argumentInput.addEventListener("input", function () {
@@ -134,9 +175,10 @@ function renderTestcases(file) {
                     renderTestcases(file);
                 });
                 argumentField.appendChild(argumentLabel);
+                argumentField.appendChild(argumentMapping);
                 argumentField.appendChild(argumentInput);
                 argumentField.appendChild(removeArgument);
-                fields.appendChild(argumentField);
+                argumentGroup.appendChild(argumentField);
             });
 
             const addArgument = document.createElement("button");
@@ -146,16 +188,56 @@ function renderTestcases(file) {
                 testcase.args.push("");
                 renderTestcases(file);
             });
-            fields.appendChild(addArgument);
+            argumentGroup.appendChild(addArgument);
 
-            const stdin = createTextarea(
-                testcase.stdin,
-                function (value) {
-                    testcase.stdin = value;
-                },
-                "標準入力として渡す内容"
-            );
-            fields.appendChild(createField("標準入力", stdin));
+            const stdinLines = Array.isArray(testcase.stdinLines)
+                ? testcase.stdinLines
+                : (testcase.stdinLines = (testcase.stdin || "").split(/\r\n?|\n/));
+            stdinLines.forEach(function (line, lineIndex) {
+                const row = document.createElement("div");
+                const lineInput = document.createElement("input");
+                const lineField = document.createElement("div");
+                const lineLabel = document.createElement("span");
+                const removeLine = document.createElement("button");
+
+                row.className = "testcase-input-row";
+                lineField.className = "testcase-field";
+                lineLabel.textContent = "標準入力 行" + (lineIndex + 1);
+                lineInput.type = "text";
+                lineInput.value = line;
+                lineInput.placeholder = "この行でプログラムに渡す値";
+                lineInput.addEventListener("input", function () {
+                    testcase.stdinLines[lineIndex] = lineInput.value;
+                });
+                removeLine.type = "button";
+                removeLine.textContent = "行を削除";
+                removeLine.disabled = stdinLines.length <= 1;
+                removeLine.addEventListener("click", function () {
+                    testcase.stdinLines.splice(lineIndex, 1);
+                    renderTestcases(file);
+                });
+                lineField.appendChild(lineLabel);
+                lineField.appendChild(lineInput);
+                row.appendChild(lineField);
+                row.appendChild(removeLine);
+                stdinRows.appendChild(row);
+            });
+
+            const addStdinLine = document.createElement("button");
+            addStdinLine.type = "button";
+            addStdinLine.textContent = "標準入力を追加";
+            addStdinLine.addEventListener("click", function () {
+                testcase.stdinLines.push("");
+                renderTestcases(file);
+            });
+
+            stdinGroup.appendChild(stdinHeading);
+            stdinGroup.appendChild(stdinHelp);
+            stdinGroup.appendChild(stdinRows);
+            stdinGroup.appendChild(addStdinLine);
+            inputSection.appendChild(argumentGroup);
+            inputSection.appendChild(stdinGroup);
+            fields.appendChild(inputSection);
         }
 
         const expectedOutput = createTextarea(
@@ -165,7 +247,13 @@ function renderTestcases(file) {
             },
             "模範解答の期待出力"
         );
-        fields.appendChild(createField("期待出力", expectedOutput));
+        const outputSection = document.createElement("section");
+        const outputHeading = document.createElement("h4");
+        outputSection.className = "testcase-output-section";
+        outputHeading.textContent = "期待出力";
+        outputSection.appendChild(outputHeading);
+        outputSection.appendChild(createField("模範解答が出力する内容", expectedOutput));
+        fields.appendChild(outputSection);
 
         visibilityLabel.className = "testcase-visibility";
         visibilityInput.type = "checkbox";
@@ -266,6 +354,7 @@ async function selectFile(index, moveFocus) {
             return {
                 args: Array.isArray(testcase.args) ? testcase.args.slice() : [],
                 stdin: testcase.stdin || "",
+                stdinLines: (testcase.stdin || "").split(/\r\n?|\n/),
                 expectedOutput: testcase.expectedOutput || "",
                 isPublic: testcase.isPublic
             };
@@ -335,7 +424,9 @@ function toRequestBody() {
         testcases: currentTestcases().map(function (testcase) {
             return {
                 args: file.extension === "sql" ? [] : testcase.args,
-                stdin: testcase.stdin,
+                stdin: file.extension === "sql"
+                    ? testcase.stdin
+                    : (testcase.stdinLines || [testcase.stdin || ""]).join("\n"),
                 expectedOutput: testcase.expectedOutput,
                 isPublic: testcase.isPublic
             };
