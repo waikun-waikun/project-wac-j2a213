@@ -11,13 +11,16 @@ const closeModalBtn = document.getElementById('closeModalBtn');
 let tasksValueValue;
 let membersValueValue;
 let subitems;
+let content;
+
+console.log(results);
 
 document.addEventListener('DOMContentLoaded', () => {
     subListSet(0);
     tasksValueValue = tasksValue[0];
     membersValueValue = membersValue[0];
-    renderStudentGrid(membersValueValue.length, 10);
     classListItems[0].id = 'active1';
+    // renderStudentGrid(membersValueValue.length, 10);
 });
 
 const subGrouped = subs.reduce((acc, item) => {
@@ -57,8 +60,6 @@ const memberGrouped = members.reduce((acc, item) => {
 
 const membersValue = Object.values(memberGrouped);
 
-console.log(membersValue);
-
 classListItems.forEach((li, index) => {
     li.onclick = () => {
         subListSet(index);
@@ -67,7 +68,7 @@ classListItems.forEach((li, index) => {
 
         membersValueValue = membersValue[index];
 
-        renderStudentGrid(membersValueValue.length, 10);
+        // renderStudentGrid(membersValueValue.length, 10);
 
         classListItems.forEach((item) => {
             item.removeAttribute('id');
@@ -127,6 +128,9 @@ function taskListSet(index) {
             } else {
                 li.id = 'active3';
 
+                renderStudentGrid(membersValueValue.length, 10);
+                cellEventSet();
+
                 const TitleText = 
                 document.getElementById('active1').textContent + " " + 
                 document.getElementById('active2').textContent + " " + 
@@ -154,6 +158,17 @@ function taskListSet(index) {
     taskList.scrollTop = 0;
 }
 
+function getResult(array, classId, kamoku, kadaiName, userId) {
+    const target = array.find(item => 
+        item.class_id === classId &&
+        item.kamoku === kamoku &&
+        item.kadai_name === kadaiName &&
+        item.user_id === userId
+    );
+
+    return target ? target.result : undefined;
+}
+
 /**
  * 生徒管理表のグリッドを生成する関数
  * @param {number} studentCount - 生徒の人数
@@ -161,10 +176,8 @@ function taskListSet(index) {
  */
 function renderStudentGrid(studentCount, columnsPerRow = 10) {
     const gridContainer = document.getElementById('student-grid');
-    gridContainer.innerHTML = ''; // 既存の中身をリセット
+    gridContainer.innerHTML = '';
 
-    // 行を綺麗に揃えるための総マス数を計算（例：30人・10列なら40マスにする場合は + columnsPerRow を調整）
-    // ちょうど次の倍数まで埋める場合は Math.ceil(studentCount / columnsPerRow) * columnsPerRow
     const totalCells = Math.ceil((studentCount + 1) / columnsPerRow) * columnsPerRow;
 
     const fragment = document.createDocumentFragment();
@@ -173,17 +186,27 @@ function renderStudentGrid(studentCount, columnsPerRow = 10) {
         const cell = document.createElement('div');
 
         if (i <= studentCount) {
-            // 生徒がいるマス
             cell.className = 'student-cell';
             const numFormatted = String(i).padStart(2, '0');
             const nameAndNum = String(numFormatted) + "_" + membersValueValue[i - 1].user_name;
-            const content = i;
+
+            content = i;
+
+            // const content = getResult(
+            //     results, 
+            //     document.getElementById('active1').textContent,
+            //     document.getElementById('active2').textContent,
+            //     document.getElementById('active3').textContent,
+            //     membersValueValue[i - 1].user_id
+            // );
+
+            const userId = membersValueValue[i - 1].user_id;
             cell.innerHTML = `
                 <span class="student-number">${nameAndNum}</span>
                 <div class="cell-content">${content}</div>
+                <p class="userId" hidden>${userId}</p>
             `;
         } else {
-        // 余白の空マス
             cell.className = 'student-cell empty-cell';
         }
 
@@ -193,33 +216,53 @@ function renderStudentGrid(studentCount, columnsPerRow = 10) {
     gridContainer.appendChild(fragment);
 }
 
-// 実行例：生徒30人、1行10列で生成（結果：生徒30マス + 空10マス = 40マス
+function cellEventSet() {
+    const studentCellItems = document.querySelectorAll('.student-cell');
 
-/*
-const studentCellItems = document.querySelectorAll('.student-cell');
+    studentCellItems.forEach((cell) => {
+        cell.onclick = () => {
+            const className = document.getElementById('active1').textContent;   // 例: J1A1
+            const subjectName = document.getElementById('active2').textContent; // 例: Python
+            const taskName = document.getElementById('active3').textContent;    // 例: Practice1
+            const studentNumber = cell.querySelector('.student-number').textContent; // 例: 01
+            const useruserIdId = cell.querySelector('.userId').textContent;
+            // const yearText = "2026";
 
-studentCellItems.forEach((cell) => {
-    cell.onclick = () => {
-        const className = document.getElementById('active1').textContent;   // 例: J1A1
-        const subjectName = document.getElementById('active2').textContent; // 例: Python
-        const taskName = document.getElementById('active3').textContent;    // 例: Practice1
-        const studentNumber = cell.querySelector('.student-number').textContent; // 例: 01
-        const yearText = "2026";
+            content = 
+            getResult(
+                results, 
+                'J2A1',
 
-        const studentData = className + studentNumber + ' / ' + subjectName + ' ' + taskName;
-        alert('課題結果画面[ ' + studentData + ' ]に遷移');
+                // document.getElementById('active1').textContent,
+                document.getElementById('active2').textContent,
+                document.getElementById('active3').textContent,
+                useruserIdId
+                
+                // 'Java',
+                // 'Practice1',
+                // 's00000001'
+            );
+            console.log(content);
 
-        // "Practice1" から数字の "1" だけを取り出し、"Python_task1" の形式に組み立てる
-        const taskNum = taskName.replace(/[^0-9]/g, ''); 
-        const formattedTaskNo = subjectName + '_task' + taskNum;
+            console.log(document.getElementById('active1').textContent);
+            console.log(document.getElementById('active2').textContent);
+            console.log(document.getElementById('active3').textContent);            
 
-        sessionStorage.setItem('studentData', studentData);
-        sessionStorage.setItem('active3Data', className);       // classNo に入る（J1A1）
-        sessionStorage.setItem('studentNumberData', studentNumber); // studentNo に入る（01）
-        sessionStorage.setItem('active2Data', formattedTaskNo); // taskNo に入る（Python_task1）
-        sessionStorage.setItem('active4Data', yearText);        // yearNo に入る（2026）
+            console.log(studentNumber, useruserIdId);
 
-        location.href = '/teacherResult';
-    };
-});
-*/
+            // const studentData = className + studentNumber + ' / ' + subjectName + ' ' + taskName;
+            // alert('課題結果画面[ ' + studentData + ' ]に遷移');
+
+            // const taskNum = taskName.replace(/[^0-9]/g, ''); 
+            // const formattedTaskNo = subjectName + '_task' + taskNum;
+
+            // sessionStorage.setItem('studentData', studentData);
+            // sessionStorage.setItem('active3Data', className);       // classNo に入る（J1A1）
+            // sessionStorage.setItem('studentNumberData', studentNumber); // studentNo に入る（01）
+            // sessionStorage.setItem('active2Data', formattedTaskNo); // taskNo に入る（Python_task1）
+            // sessionStorage.setItem('active4Data', yearText);        // yearNo に入る（2026）
+
+            // location.href = '/teacherResult';
+        };
+    });
+}
