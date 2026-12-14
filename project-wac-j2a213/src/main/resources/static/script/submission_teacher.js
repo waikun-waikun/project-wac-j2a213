@@ -180,8 +180,14 @@ function renderStudentGrid(studentCount, columnsPerRow = 10) {
             cell.className = 'student-cell';
             const numFormatted = String(i).padStart(2, '0');
             const nameAndNum = String(numFormatted) + "_" + membersValueValue[i - 1].user_name;
-            const content = i;
-
+            const content = 
+            getResult(
+                results,
+                'J2A1',
+                subjectName,
+                taskName,
+                useruserIdId
+            );
             const userId = membersValueValue[i - 1].user_id;
             cell.innerHTML = `
                 <span class="student-number">${nameAndNum}</span>
@@ -215,7 +221,7 @@ function cellEventSet() {
 
             console.log(getResult(
                 results,
-                className,
+                'J2A1',
                 subjectName,
                 taskName,
                 useruserIdId
