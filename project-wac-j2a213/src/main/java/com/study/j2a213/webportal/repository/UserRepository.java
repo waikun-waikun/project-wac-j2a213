@@ -15,6 +15,7 @@ import org.springframework.stereotype.Repository;
 
 import com.study.j2a213.webportal.bean.TokenGenerator;
 import com.study.j2a213.webportal.bean.UserData;
+import com.study.j2a213.webportal.bean.Ddata;
 
 @Repository
 public class UserRepository {
@@ -28,7 +29,6 @@ public class UserRepository {
     @Autowired
     private TokenGenerator tokenGenerator;
 
-
     /**
      * 教師が担当しているクラス情報
      */
@@ -37,24 +37,22 @@ public class UserRepository {
             String classId) {
     }
 
-
     /**
      * 入力されたユーザーIDとパスワードにマッチするユーザーデータを取得します。
      */
     public UserData login(String user_id, String password) {
 
         final String SQL_LOGIN = """
-            SELECT user_name, password, email, role, enabled
-            FROM user_m
-            WHERE user_id = :user_id
-              AND enabled = true
-            """;
+                SELECT user_name, password, email, role, enabled
+                FROM user_m
+                WHERE user_id = :user_id
+                  AND enabled = true
+                """;
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);
 
-        List<Map<String, Object>> resultList =
-                jdbc.queryForList(SQL_LOGIN, params);
+        List<Map<String, Object>> resultList = jdbc.queryForList(SQL_LOGIN, params);
 
         if (resultList.size() != 1) {
             return null;
@@ -82,31 +80,29 @@ public class UserRepository {
                 enabled);
     }
 
-
     /**
      * ログイン中の教師が現在担当しているクラスを取得します。
      */
     public List<AssignedClass> findTeacherClasses(String userId) {
 
         final String SQL = """
-            SELECT DISTINCT
-                ud.nendo,
-                ud.class_id
-            FROM user_d ud
-            INNER JOIN user_m um
-                ON ud.user_id = um.user_id
-            WHERE ud.user_id = :user_id
-              AND um.role = 'TEACHER'
-              AND um.enabled = TRUE
-              AND ud.is_current = TRUE
-            ORDER BY ud.nendo DESC, ud.class_id
-            """;
+                SELECT DISTINCT
+                    ud.nendo,
+                    ud.class_id
+                FROM user_d ud
+                INNER JOIN user_m um
+                    ON ud.user_id = um.user_id
+                WHERE ud.user_id = :user_id
+                  AND um.role = 'TEACHER'
+                  AND um.enabled = TRUE
+                  AND ud.is_current = TRUE
+                ORDER BY ud.nendo DESC, ud.class_id
+                """;
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", userId);
 
-        List<Map<String, Object>> rows =
-                jdbc.queryForList(SQL, params);
+        List<Map<String, Object>> rows = jdbc.queryForList(SQL, params);
 
         return rows.stream()
                 .map(row -> new AssignedClass(
@@ -124,19 +120,19 @@ public class UserRepository {
             String classId) {
 
         final String SQL = """
-            SELECT EXISTS (
-                SELECT 1
-                FROM user_d ud
-                INNER JOIN user_m um
-                    ON ud.user_id = um.user_id
-                WHERE ud.user_id = :user_id
-                  AND ud.nendo = :nendo
-                  AND ud.class_id = :class_id
-                  AND um.role = 'TEACHER'
-                  AND um.enabled = TRUE
-                  AND ud.is_current = TRUE
-            )
-            """;
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM user_d ud
+                    INNER JOIN user_m um
+                        ON ud.user_id = um.user_id
+                    WHERE ud.user_id = :user_id
+                      AND ud.nendo = :nendo
+                      AND ud.class_id = :class_id
+                      AND um.role = 'TEACHER'
+                      AND um.enabled = TRUE
+                      AND ud.is_current = TRUE
+                )
+                """;
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", userId);
@@ -146,20 +142,19 @@ public class UserRepository {
         return Boolean.TRUE.equals(jdbc.queryForObject(SQL, params, Boolean.class));
     }
 
-
     /**
      * ログイン用トークンを保存します。
      */
     public boolean setToken(String user_id, String rawToken) {
 
         final String SQL_SET_LOGIN_NOW = """
-            INSERT INTO token (user_id, login_at, token)
-            VALUES (:user_id, NOW(), :token)
-            ON CONFLICT (user_id)
-            DO UPDATE SET
-                login_at = EXCLUDED.login_at,
-                token = EXCLUDED.token
-            """;
+                INSERT INTO token (user_id, login_at, token)
+                VALUES (:user_id, NOW(), :token)
+                ON CONFLICT (user_id)
+                DO UPDATE SET
+                    login_at = EXCLUDED.login_at,
+                    token = EXCLUDED.token
+                """;
 
         String tokenHash = tokenGenerator.sha256Hex(rawToken);
 
@@ -172,7 +167,6 @@ public class UserRepository {
         return updatedRows == 1;
     }
 
-
     public record PasswordResetTokenRecord(
             String userId,
             String tokenHash,
@@ -180,21 +174,19 @@ public class UserRepository {
             boolean used) {
     }
 
-
     public Optional<UserData> findEnabledUserByEmail(String email) {
 
         final String SQL = """
-            SELECT user_id, password, user_name, email, role, enabled
-            FROM user_m
-            WHERE email = :email
-              AND enabled = true
-            """;
+                SELECT user_id, password, user_name, email, role, enabled
+                FROM user_m
+                WHERE email = :email
+                  AND enabled = true
+                """;
 
         Map<String, Object> params = new HashMap<>();
         params.put("email", email);
 
-        List<Map<String, Object>> rows =
-                jdbc.queryForList(SQL, params);
+        List<Map<String, Object>> rows = jdbc.queryForList(SQL, params);
 
         if (rows.size() != 1) {
             return Optional.empty();
@@ -211,7 +203,6 @@ public class UserRepository {
                 (boolean) row.get("enabled")));
     }
 
-
     /**
      * パスワードリセット用のトークンを保存します。
      */
@@ -221,16 +212,16 @@ public class UserRepository {
             LocalDateTime expiresAt) {
 
         final String SQL = """
-            INSERT INTO password_reset_token
-                (user_id, token_hash, expires_at, used, created_at)
-            VALUES
-                (:user_id, :token_hash, :expires_at, false, NOW())
-            ON CONFLICT (user_id) DO UPDATE
-            SET token_hash = EXCLUDED.token_hash,
-                expires_at = EXCLUDED.expires_at,
-                used = false,
-                created_at = NOW()
-            """;
+                INSERT INTO password_reset_token
+                    (user_id, token_hash, expires_at, used, created_at)
+                VALUES
+                    (:user_id, :token_hash, :expires_at, false, NOW())
+                ON CONFLICT (user_id) DO UPDATE
+                SET token_hash = EXCLUDED.token_hash,
+                    expires_at = EXCLUDED.expires_at,
+                    used = false,
+                    created_at = NOW()
+                """;
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", userId);
@@ -239,7 +230,6 @@ public class UserRepository {
 
         return jdbc.update(SQL, params) == 1;
     }
-
 
     /**
      * トークンが有効か確認します。
@@ -254,18 +244,17 @@ public class UserRepository {
         String tokenHash = tokenGenerator.sha256Hex(rawToken);
 
         final String SQL = """
-            SELECT user_id, token_hash, expires_at, used
-            FROM password_reset_token
-            WHERE token_hash = :token_hash
-              AND used = false
-              AND expires_at > NOW()
-            """;
+                SELECT user_id, token_hash, expires_at, used
+                FROM password_reset_token
+                WHERE token_hash = :token_hash
+                  AND used = false
+                  AND expires_at > NOW()
+                """;
 
         Map<String, Object> params = new HashMap<>();
         params.put("token_hash", tokenHash);
 
-        List<Map<String, Object>> rows =
-                jdbc.queryForList(SQL, params);
+        List<Map<String, Object>> rows = jdbc.queryForList(SQL, params);
 
         if (rows.size() != 1) {
             return Optional.empty();
@@ -281,7 +270,6 @@ public class UserRepository {
                 (boolean) row.get("used")));
     }
 
-
     /**
      * パスワードを更新し、トークンを使用済みにします。
      */
@@ -294,19 +282,19 @@ public class UserRepository {
         String bcryptHash = passwordEncoder.encode(newRawPassword);
 
         final String SQL_UPDATE_USER = """
-            UPDATE user_m
-            SET password = :password
-            WHERE user_id = :user_id
-              AND enabled = true
-              AND EXISTS (
-                  SELECT 1
-                  FROM password_reset_token
-                  WHERE user_id = :user_id
-                    AND token_hash = :token_hash
-                    AND used = false
-                    AND expires_at > NOW()
-              )
-            """;
+                UPDATE user_m
+                SET password = :password
+                WHERE user_id = :user_id
+                  AND enabled = true
+                  AND EXISTS (
+                      SELECT 1
+                      FROM password_reset_token
+                      WHERE user_id = :user_id
+                        AND token_hash = :token_hash
+                        AND used = false
+                        AND expires_at > NOW()
+                  )
+                """;
 
         Map<String, Object> userParams = new HashMap<>();
         userParams.put("user_id", userId);
@@ -320,11 +308,11 @@ public class UserRepository {
         }
 
         final String SQL_CONSUME_TOKEN = """
-            UPDATE password_reset_token
-            SET used = true
-            WHERE user_id = :user_id
-              AND token_hash = :token_hash
-            """;
+                UPDATE password_reset_token
+                SET used = true
+                WHERE user_id = :user_id
+                  AND token_hash = :token_hash
+                """;
 
         Map<String, Object> tokenParams = new HashMap<>();
         tokenParams.put("user_id", userId);
@@ -332,7 +320,6 @@ public class UserRepository {
 
         return jdbc.update(SQL_CONSUME_TOKEN, tokenParams) == 1;
     }
-
 
     /**
      * ユーザーIDから有効ユーザーを検索します。
@@ -344,17 +331,16 @@ public class UserRepository {
         }
 
         final String SQL = """
-            SELECT user_id, password, user_name, email, role, enabled
-            FROM user_m
-            WHERE user_id = :user_id
-              AND enabled = true
-            """;
+                SELECT user_id, password, user_name, email, role, enabled
+                FROM user_m
+                WHERE user_id = :user_id
+                  AND enabled = true
+                """;
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", userId.trim());
 
-        List<Map<String, Object>> rows =
-                jdbc.queryForList(SQL, params);
+        List<Map<String, Object>> rows = jdbc.queryForList(SQL, params);
 
         if (rows.size() != 1) {
             return Optional.empty();
@@ -369,5 +355,42 @@ public class UserRepository {
                 (String) row.get("email"),
                 (String) row.get("role"),
                 (boolean) row.get("enabled")));
+    }
+
+    public boolean user_mAdd(UserData userData) {
+        final String SQL_INSERT_USER = """
+                INSERT INTO user_m (user_id, password, user_name, email, role, enabled)
+                VALUES (:user_id, :password, :user_name, :email, :role, :enabled)
+                """;
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("user_id", userData.user_id());
+        params.put("password", passwordEncoder.encode(userData.password()));
+        params.put("user_name", userData.user_name());
+        params.put("email", userData.email());
+        params.put("role", userData.role());
+        params.put("enabled", userData.enabled());
+
+        int insertedRows = jdbc.update(SQL_INSERT_USER, params);
+
+        return insertedRows == 1;
+    }
+
+    public boolean user_dAdd(Ddata ddata) {
+        final String SQL_INSERT_USER_D = """
+                INSERT INTO user_d (user_id, nendo, class_id, is_current)
+                VALUES (:user_id, :nendo, :class_id, :is_current)
+                """;
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("user_id", ddata.user_id());
+        params.put("nendo", ddata.nendo());
+        params.put("class_id", ddata.class_id());
+        params.put("syusseki", ddata.syusseki());
+        params.put("is_current", ddata.isCurrent());
+
+        int insertedRows = jdbc.update(SQL_INSERT_USER_D, params);
+
+        return insertedRows == 1;
     }
 }
