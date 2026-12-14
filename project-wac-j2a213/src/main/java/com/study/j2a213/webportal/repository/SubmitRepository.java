@@ -161,7 +161,7 @@ public class SubmitRepository {
 
     public List<Map<String, Object>> getMemberList(String user_id, int nendo) {
         final String SQL = 
-        "SELECT class_id, syusseki, user_name " +
+        "SELECT class_id, syusseki, user_name, D.user_id AS user_id " +
         "FROM user_d D " +
         "JOIN user_m M " +
         "ON D.user_id = M.user_id " +
@@ -185,18 +185,35 @@ public class SubmitRepository {
 
     public List<Map<String, Object>> getResultList(String user_id, int nendo) {
         final String SQL = 
-        "SELECT D.class_id, kamoku, kadai_name, D.user_id, result " +
-        "FROM task_k K " +
-        "JOIN user_d D " +
-        "ON K.user_id = D.user_id " +
-        "JOIN task_m M " +
-        "ON D.class_id = M.class_id " +
-        "WHERE D.class_id IN " +
-        "(SELECT class_id " +
-        "FROM user_d " +
-        "WHERE user_id = :user_id " +
-        "AND nendo = :nendo) " +
-        "AND M.nendo = :nendo";
+        "SELECT class_id, kamoku, kadai_name, user_id, result " +
+        "FROM (" +
+            "SELECT class_id, kamoku, kadai_name, user_id, result, " +
+            "ROW_NUMBER() OVER (" +
+                "PARTITION BY class_id, kamoku, kadai_name, user_id " +
+                "ORDER BY K.submitted_at DESC" +
+            ") AS rn " +
+            "FROM task_k K " +
+            "JOIN task_m M ON K.task_id = M.task_id " +
+            "WHERE class_id IN (" +
+                "SELECT class_id " +
+                "FROM user_d " +
+                "WHERE user_id = :user_id " +
+                "AND nendo = :nendo" +
+            ") " +
+            "AND nendo = :nendo" +
+        ") sub " +
+        "WHERE rn = 1";
+
+        // "SELECT class_id, kamoku, kadai_name, user_id, result " +
+        // "FROM task_k K " +
+        // "JOIN task_m M " +
+        // "ON K.task_id = M.task_id " +
+        // "WHERE class_id IN " +
+        // "(SELECT class_id " +
+        // "FROM user_d " +
+        // "WHERE user_id = :user_id " +
+        // "AND nendo = :nendo) " +
+        // "AND nendo = :nendo";
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);
