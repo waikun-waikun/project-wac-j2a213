@@ -55,6 +55,47 @@
             background: #ffffff;
         }
 
+        .testcase-input-section,
+        .testcase-output-section {
+            margin-top: 12px;
+            padding: 12px;
+            border: 1px solid #b8c5d1;
+            border-radius: 4px;
+        }
+
+        .testcase-input-section {
+            background: #f5f9fd;
+        }
+
+        .testcase-output-section {
+            background: #fffaf0;
+        }
+
+        .testcase-input-group + .testcase-input-group {
+            margin-top: 16px;
+        }
+
+        .testcase-input-group h5,
+        .testcase-input-section h4,
+        .testcase-output-section h4 {
+            margin: 0 0 8px;
+        }
+
+        .testcase-help {
+            margin: 0 0 10px;
+        }
+
+        .testcase-input-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .testcase-input-row .testcase-field {
+            flex: 1;
+        }
+
         .testcase-fields {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -95,6 +136,13 @@
         .testcase-list-actions {
             margin-top: 12px;
         }
+
+        .testcase-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
     </style>
 </head>
 
@@ -105,7 +153,7 @@
 
     <div align="right">
         <button type="button" class="v-middle"
-                onclick="location.href='/Setting.html'">
+                onclick="location.href='/Setting'">
             課題設定に戻る
         </button>
 
@@ -176,13 +224,22 @@
 
         <p>
             選択した模範解答ファイルに対して、
-            テストケースを最大5件設定できます。Java・Pythonはコマンドライン引数と標準入力、
-            SQLはテスト用データを設定します。入力内容はファイルごとに画面内で保持されます。
-            実行・保存機能はまだありません。
+            テストケースを最大5件設定できます。Java・Pythonは複数のコマンドライン引数と、
+            行ごとに追加できる標準入力、
+            SQLはテスト用データ（初期化SQL）を設定します。Java・Pythonは模範解答を実行して
+            期待出力を生成できます。設定はファイルごとに保存されます。
         </p>
 
         <div id="testcaseList">
             <!-- JavaScriptでテストケース入力欄を表示 -->
+        </div>
+        <div class="testcase-toolbar">
+            <button type="button" id="runAnswerButton" disabled>
+                模範解答を実行して期待出力を生成
+            </button>
+            <button type="button" id="saveTestcasesButton" disabled>
+                テストケースを保存
+            </button>
         </div>
     </section>
 

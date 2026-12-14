@@ -166,7 +166,7 @@ function render() {
 
     var hasFiles = fileItems.length > 0;
     listHeader.hidden = !hasFiles;
-    uploadActions.hidden = !hasFiles;
+    // uploadActions.hidden = !hasFiles;
 
     uploadSummary.textContent = fileItems.length + '件中 ' + doneCount + '件完了';
 
