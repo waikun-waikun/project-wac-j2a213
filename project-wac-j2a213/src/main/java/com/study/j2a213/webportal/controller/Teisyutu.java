@@ -3,6 +3,8 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,82 +50,99 @@ private static final String ANS_DIR = "P:/2026_J2/ゼミYY/解答/";
     ) {
         String studentIdString = (String) session.getAttribute("userId");
 
-        String front = "";
-        String back = "";
-        boolean frag = true;
-
         if (!file.isEmpty()) {
             try {
-                String fileName = new File(UPLOAD_DIR + file.getOriginalFilename()).getName();
-
-                int data;
-                for(int i = 0; i < fileName.length(); i++) {
-                    char ch = fileName.charAt(i);
-                    if(frag && ch != '.'){
-                        front = front + (char)ch;
-                    }else{
-                        back = back + (char)ch;
-                        frag = false;
-                    }
-                    System.out.print((char) ch);
+                String originalName = file.getOriginalFilename();
+                if (originalName == null) {
+                    return "ファイル名を取得できませんでした";
                 }
-                System.out.println(front + back);
-                System.out.println("--------------");
-                String Ans_Dir = ANS_DIR + front + "_ans" + back;
-                System.out.println(Ans_Dir);
-                File ansFile = new File(Ans_Dir);
+                String fileName = new File(originalName).getName();
+                int extensionIndex = fileName.lastIndexOf('.');
+                if (extensionIndex <= 0) {
+                    return "対応していないファイル形式です";
+                }
+                String front = fileName.substring(0, extensionIndex);
+                String back = fileName.substring(extensionIndex).toLowerCase(Locale.ROOT);
+                if (!List.of(".java", ".py", ".sql").contains(back)) {
+                    return "対応していないファイル形式です";
+                }
+                String answerName = front + "_ans" + back;
+                String answerPath = ANS_DIR + answerName;
 
-                if(!Files.isRegularFile(Path.of(Ans_Dir))){
-                    System.out.println("解答ファイルが見つかりませんでした。");
+                if (".sql".equals(back)
+                        && !Files.isRegularFile(Path.of(answerPath))) {
                     return "解答ファイルが見つかりませんでした";
-                }else{
-                    //年度、クラス、出席番号を取得する
-                    Map<String,Object> student = jdbcTemplate.queryForMap(
-                        "SELECT nendo,class_id,syusseki FROM user_d WHERE user_id = ?", studentIdString);
-                    String nendo = student.get("nendo").toString();
-                    String class_id = student.get("class_id").toString();
-                    int syusseki = ((Number) student.get("syusseki")).intValue();
-                    
-                    //科目とtask_idを取得する
-                    String kamokuKey = back.equals(".java") ? "Java" : back.equals(".py") ? "Python" : "SQL";
-                    Map<String, Object> task = jdbcTemplate.queryForMap(
-                        "SELECT task_id, kamoku FROM task_m WHERE kadai_name = ? AND kamoku = ? LIMIT 1", front,kamokuKey);
-                    int taskId = ((Number) task.get("task_id")).intValue();
-                    String kamoku = task.get("kamoku").toString();
+                }
 
-                    //提出回数を取得する
-                    Integer count = jdbcTemplate.queryForObject(
-                        "SELECT COUNT(*) FROM task_k_latest WHERE user_id = ? AND task_id = ?",
-                        Integer.class, studentIdString, taskId);
-                    int submitCount = (count != null ? count : 0) + 1;
+                Map<String, Object> student = jdbcTemplate.queryForMap(
+                    "SELECT nendo,class_id,syusseki FROM user_d WHERE user_id = ?",
+                    studentIdString);
+                String nendo = student.get("nendo").toString();
+                String classId = student.get("class_id").toString();
+                int attendanceNumber =
+                        ((Number) student.get("syusseki")).intValue();
 
-                    String newFileName = String.format("%02d_%d_%s",syusseki,submitCount,fileName);
-                    String savePath = UPLOAD_DIR + nendo + "年" + "/" + class_id + "/" + kamoku + "/" + front + "/" + newFileName;
-                    //サーバーに保存
-                    while (Files.exists(Path.of(savePath))) {
-                        submitCount++;
-                        newFileName = String.format("%02d_%d_%s", syusseki, submitCount, fileName);
-                        savePath = UPLOAD_DIR + nendo + "年" + "/" + class_id + "/" + kamoku + "/" + front + "/" + newFileName;
-                    }
-                    
-                    File dest = new File(savePath);
-                    file.transferTo(dest);
+                List<Map<String, Object>> taskRows = jdbcTemplate.queryForList(
+                    "SELECT tm.task_id, tm.kamoku FROM task_m tm " +
+                    "JOIN task_answer_file af ON af.task_id = tm.task_id " +
+                    "WHERE tm.nendo = ? AND tm.class_id = ? " +
+                    "AND tm.kadai_name = ? AND tm.is_deleted = FALSE " +
+                    "AND LOWER(af.file_name) = LOWER(?)",
+                    Integer.parseInt(nendo), classId, front, answerName);
 
-                    System.out.println("保存成功: " + savePath);
-                    File fi = new File(savePath);
-                
-                    // FileReader filereader = new FileReader(fi);
-                    
+                if (taskRows.isEmpty()) {
+                    String legacySubject = ".java".equals(back)
+                            ? "Java"
+                            : ".py".equals(back) ? "Python" : "SQL";
+                    taskRows = jdbcTemplate.queryForList(
+                        "SELECT task_id, kamoku FROM task_m " +
+                        "WHERE nendo = ? AND class_id = ? AND kadai_name = ? " +
+                        "AND kamoku = ? AND is_deleted = FALSE",
+                        Integer.parseInt(nendo), classId, front, legacySubject);
+                }
+                if (taskRows.size() != 1) {
+                    return taskRows.isEmpty()
+                            ? "対応する課題が見つかりませんでした"
+                            : "同じファイル名の課題が複数あるため特定できませんでした";
+                }
 
-                    judge.Judge(savePath,Ans_Dir,back);
+                Map<String, Object> task = taskRows.get(0);
+                int taskId = ((Number) task.get("task_id")).intValue();
+                String kamoku = task.get("kamoku").toString();
+
+                Integer count = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM task_k WHERE user_id = ? AND task_id = ?",
+                    Integer.class, studentIdString, taskId);
+                int submitCount = (count != null ? count : 0) + 1;
+
+                String newFileName = String.format(
+                        "%02d_%d_%s", attendanceNumber, submitCount, fileName);
+                String savePath = UPLOAD_DIR + nendo + "年/" + classId + "/"
+                        + kamoku + "/" + front + "/" + newFileName;
+                while (Files.exists(Path.of(savePath))) {
+                    submitCount++;
+                    newFileName = String.format(
+                            "%02d_%d_%s", attendanceNumber, submitCount, fileName);
+                    savePath = UPLOAD_DIR + nendo + "年/" + classId + "/"
+                            + kamoku + "/" + front + "/" + newFileName;
+                }
+
+                Path destination = Path.of(savePath);
+                Files.createDirectories(destination.getParent());
+                file.transferTo(destination);
+
+                if (".java".equals(back) || ".py".equals(back)) {
+                    judge.Judge(savePath, answerPath, back, taskId);
+                } else {
+                    judge.Judge(savePath, answerPath, back);
                 }
 
 
-                } catch (IOException e) {
+            } catch (IOException e) {
                 e.printStackTrace();
                 return "error";
-                }
             }
+        }
 
         return "success";
         // return "error"; 
