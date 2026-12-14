@@ -35,6 +35,11 @@ public class SettingController {
         return "Setting";
     }
 
+    @GetMapping("/testcase.html")
+    public String testcase() {
+        return "testcase";
+    }
+
     @PostMapping("/Setting/upload")
     @ResponseBody
     public String handleFileUpload(
