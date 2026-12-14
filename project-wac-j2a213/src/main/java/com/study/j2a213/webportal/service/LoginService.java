@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.study.j2a213.webportal.bean.UserData;
 import com.study.j2a213.webportal.bean.TokenGenerator;
 import com.study.j2a213.webportal.repository.UserRepository;
+import com.study.j2a213.webportal.bean.Ddata;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -90,5 +91,15 @@ public class LoginService {
     String rawToken = tokenGenerator.generateRawToken();
     // メールでトークンをURLに埋め込んで送信する
     return userRepository.setToken(getLoginUserId(), rawToken);
+  }
+
+  public boolean user_add(UserData userData, Ddata ddata) {
+    boolean result = userRepository.user_mAdd(userData);
+
+    if (result) {
+      result = userRepository.user_dAdd(ddata);
+    }
+
+    return result;
   }
 }
