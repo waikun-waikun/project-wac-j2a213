@@ -67,7 +67,7 @@ public class SubmitController {
     public String submission_teacher(Model model) {
         // テストデータなのですっ
         String user_id = "t00000001";
-        int nendo = 2025;
+        int nendo = 2026;
 
         List<Map<String, Object>> classList = submitRepository.getClassList(user_id, nendo);
 
