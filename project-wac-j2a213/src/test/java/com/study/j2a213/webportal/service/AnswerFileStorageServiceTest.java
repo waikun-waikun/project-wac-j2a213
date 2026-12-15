@@ -35,6 +35,11 @@ class AnswerFileStorageServiceTest {
                         "Python",
                         "Practice1",
                         "01_1_Practice1.py"));
+        assertEquals(
+                root.toAbsolutePath().normalize().resolve(
+                        Path.of("2026年", "J2A1", "pokemon", "Practice1")),
+                service.resolveTaskDirectory(
+                        2026, "J2A1", "pokemon", "Practice1"));
     }
 
     @Test

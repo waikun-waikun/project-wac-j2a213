@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -19,6 +20,7 @@ import java.util.Map;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -48,6 +50,14 @@ class TestcaseServiceTest {
         when(userRepository.isTeacherAssignedToClass(
                 anyString(), eq(2026), eq("J2A")))
                 .thenReturn(true);
+        when(namedJdbc.queryForObject(
+                contains("MAX(version)"), anyMap(), eq(Integer.class)))
+                .thenReturn(1);
+        when(namedJdbc.queryForObject(
+                contains("INSERT INTO task_testcase_set"),
+                anyMap(),
+                eq(Long.class)))
+                .thenReturn(501L);
     }
 
     @Test
@@ -64,12 +74,13 @@ class TestcaseServiceTest {
 
         verify(executionService).execute(
                 "print('hello')", "py", List.of(), "");
-        verify(namedJdbc).update(
-                contains("DELETE FROM task_testcase"),
-                anyMap());
         verify(namedJdbc, never()).update(
                 contains("INSERT INTO task_testcase"),
                 anyMap());
+        verify(namedJdbc).queryForObject(
+                contains("INSERT INTO task_testcase_set"),
+                anyMap(),
+                eq(Long.class));
     }
 
     @Test
@@ -90,8 +101,59 @@ class TestcaseServiceTest {
         assertEquals(12, error.issues().get(0).answerFileId());
         assertEquals(1, error.issues().get(0).requiredArgumentCount());
         verify(namedJdbc, never()).update(
-                contains("DELETE FROM task_testcase"),
+                contains("INSERT INTO task_testcase_set"),
                 anyMap());
+    }
+
+    @Test
+    void completesSqlWithoutCreatingTestcaseHistory() throws Exception {
+        stubAnswerFiles(List.of(new AnswerFileRow(
+                16, 106, "CreateTable_ans.sql", "CREATE TABLE sample (id INT)")));
+
+        service.completeTestcases(
+                List.of(new CompletionFileInput(16, List.of())),
+                "teacher1");
+
+        verify(executionService, never()).execute(
+                anyString(), anyString(), any(), anyString());
+        verify(namedJdbc, never()).queryForObject(
+                contains("INSERT INTO task_testcase_set"),
+                anyMap(),
+                eq(Long.class));
+        verify(namedJdbc, never()).update(
+                contains("INSERT INTO task_testcase"),
+                anyMap());
+    }
+
+    @Test
+    void preservesAllThreeArgumentsWhenGeneratingExpectedOutput()
+            throws Exception {
+        String source = """
+            import sys
+            print("こんにちは" + sys.argv[1] + sys.argv[2] + sys.argv[3])
+            """;
+        List<String> arguments = List.of("あ", "9", "3");
+        stubAnswerFiles(List.of(new AnswerFileRow(
+                17, 107, "Arguments_ans.py", source)));
+        when(executionService.execute(source, "py", arguments, ""))
+                .thenReturn("こんにちはあ93");
+
+        service.completeTestcases(
+                List.of(new CompletionFileInput(
+                        17,
+                        List.of(new TestcaseService.TestcaseInput(
+                                arguments, "", "", true)))),
+                "teacher1");
+
+        verify(executionService).execute(source, "py", arguments, "");
+        ArgumentCaptor<Map<String, Object>> savedParameters =
+                ArgumentCaptor.forClass(Map.class);
+        verify(namedJdbc).update(
+                contains("INSERT INTO task_testcase"),
+                savedParameters.capture());
+        assertEquals(
+                "[\"あ\",\"9\",\"3\"]",
+                savedParameters.getValue().get("args"));
     }
 
     @Test
@@ -124,9 +186,10 @@ class TestcaseServiceTest {
                 argumentSource, "py", List.of(), "");
         verify(executionService).execute(
                 noArgumentSource, "py", List.of(), "");
-        verify(namedJdbc, never()).update(
-                contains("DELETE FROM task_testcase"),
-                anyMap());
+        verify(namedJdbc, never()).queryForObject(
+                contains("INSERT INTO task_testcase_set"),
+                anyMap(),
+                eq(Long.class));
     }
 
     @Test

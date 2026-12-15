@@ -40,19 +40,26 @@
         <div id="dropZone" class="drop-zone">
             <p class="drop-title">ファイルをここにドロップ</p>
             <p class="drop-or">または</p>
-            <label for="answerFilesInput" class="file-picker">
-                ファイルを選択
+            <label for="answerFoldersInput" class="folder-picker">
+                フォルダーを選択
             </label>
             <input
                 type="file"
-                id="answerFilesInput"
-                accept=".java,.py,.sql"
+                id="answerFoldersInput"
+                webkitdirectory
+                directory
                 multiple
                 hidden
             />
         </div>
-        <p class="supporting-text">対象: *_ans.java / *_ans.py / *_ans.sql</p>
-        <p class="supporting-text">登録時に、選択したクラスの年度・クラスへ保存します。</p>
+        <p class="supporting-text">
+            対象: *_ans.java / *_ans.py / *_ans.sql。フォルダーを指定すると、
+            最上位フォルダー名を科目名に使用します。
+        </p>
+        <p class="supporting-text">
+            解答ファイルはクラスの「解答」フォルダーに保存し、科目フォルダーの下に
+            課題名の提出用フォルダーを作成します。
+        </p>
         <p id="uploadSummary" class="upload-summary" aria-live="polite"></p>
         <ul id="targetList" class="file-list" aria-label="選択した模範解答ファイル"></ul>
     </section>

@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -63,7 +64,9 @@ public class SettingFolderController {
         consumes = MediaType.MULTIPART_FORM_DATA_VALUE
     )
     public ResponseEntity<Map<String, Object>> uploadAnswerFiles(
-            @RequestParam("files") List<MultipartFile> files) {
+            @RequestParam("files") List<MultipartFile> files,
+            @RequestParam(value = "filePaths", required = false)
+                    List<String> filePaths) {
         if (!loginService.isLogin()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(error("ログインしてください。"));
@@ -83,6 +86,10 @@ public class SettingFolderController {
                 throw new IllegalArgumentException(
                         "模範解答ファイルを選択してください。");
             }
+            if (filePaths != null && filePaths.size() != files.size()) {
+                throw new IllegalArgumentException(
+                        "ファイルとフォルダー情報の件数が一致しません。");
+            }
 
             String tempId = UUID.randomUUID().toString();
             Files.createDirectories(TEMP_ROOT);
@@ -91,7 +98,9 @@ public class SettingFolderController {
 
             Set<String> uniqueNames = new HashSet<>();
             List<String> fileNames = new ArrayList<>();
-            for (MultipartFile file : files) {
+            Map<String, String> fileSubjects = new LinkedHashMap<>();
+            for (int index = 0; index < files.size(); index++) {
+                MultipartFile file = files.get(index);
                 String originalName = file.getOriginalFilename();
                 if (originalName == null || originalName.isBlank()) {
                     throw new IllegalArgumentException(
@@ -118,12 +127,19 @@ public class SettingFolderController {
                     Files.copy(input, destination);
                 }
                 fileNames.add(fileName);
+                String relativePath = filePaths == null
+                        ? fileName
+                        : filePaths.get(index);
+                fileSubjects.put(
+                        fileName,
+                        subjectNameFromPath(relativePath, fileName));
             }
 
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
             response.put("tempId", tempId);
             response.put("files", fileNames);
+            response.put("fileSubjects", fileSubjects);
             loginService.setPendingUploadTempId(tempId);
             return ResponseEntity.ok(response);
         } catch (IllegalArgumentException e) {
@@ -224,7 +240,8 @@ public class SettingFolderController {
                     registrationService.registerTasks(
                             loginService.getLoginUserId(),
                             classes,
-                            request.tempId());
+                            request.tempId(),
+                            request.fileSubjects());
             deleteUploadedDirectory(request.tempId());
 
             Map<String, Object> response = new HashMap<>();
@@ -292,9 +309,69 @@ public class SettingFolderController {
         }
     }
 
+    private String subjectNameFromPath(String relativePath, String fileName) {
+        if (relativePath == null || relativePath.isBlank()) {
+            return defaultSubjectName(fileName);
+        }
+
+        String normalized = relativePath.replace('\\', '/')
+                .replaceFirst("^/+", "");
+        String[] segments = normalized.split("/");
+        if (segments.length == 0
+                || segments[segments.length - 1].isBlank()
+                || !fileName.equals(segments[segments.length - 1])) {
+            throw new IllegalArgumentException(
+                    "ファイルのフォルダー情報が正しくありません。");
+        }
+        for (String segment : segments) {
+            if (segment.isBlank() || ".".equals(segment) || "..".equals(segment)) {
+                throw new IllegalArgumentException(
+                        "ファイルのフォルダー情報が正しくありません。");
+            }
+        }
+        if (segments.length == 1) {
+            return defaultSubjectName(fileName);
+        }
+        return validateSubjectName(segments[0]);
+    }
+
+    private String defaultSubjectName(String fileName) {
+        int extensionSeparator = fileName.lastIndexOf('.');
+        if (extensionSeparator < 0) {
+            throw new IllegalArgumentException("ファイル形式を判定できません。");
+        }
+        return switch (fileName.substring(extensionSeparator + 1)
+                .toLowerCase(Locale.ROOT)) {
+            case "java" -> "Java";
+            case "py" -> "Python";
+            case "sql" -> "SQL";
+            default -> throw new IllegalArgumentException(
+                    "対応していないファイル形式です。");
+        };
+    }
+
+    private String validateSubjectName(String subjectName) {
+        String normalized = subjectName.trim();
+        if (normalized.isBlank()
+                || normalized.length() > 50
+                || normalized.contains("/")
+                || normalized.contains("\\")
+                || normalized.chars().anyMatch(Character::isISOControl)) {
+            throw new IllegalArgumentException(
+                    "科目名は1～50文字で設定してください。");
+        }
+        return normalized;
+    }
+
     public record TaskRegistrationRequest(
             @NotEmpty List<@Valid ClassSelectionRequest> classes,
-            @NotBlank String tempId) {
+            @NotBlank String tempId,
+            Map<String, String> fileSubjects) {
+        public TaskRegistrationRequest(
+                List<ClassSelectionRequest> classes,
+                String tempId) {
+            this(classes, tempId, Map.of());
+        }
     }
 
     public record ClassSelectionRequest(

@@ -176,7 +176,7 @@ body.setting-page {
     font-size: 0.85rem;
 }
 
-.file-picker,
+.folder-picker,
 .primary-button {
     display: inline-flex;
     min-height: 42px;
@@ -192,12 +192,12 @@ body.setting-page {
     cursor: pointer;
 }
 
-.file-picker:hover,
+.folder-picker:hover,
 .primary-button:hover:not(:disabled) {
     background: #1849a9;
 }
 
-.file-picker:focus-visible,
+.folder-picker:focus-visible,
 .primary-button:focus-visible,
 #taskClass:focus-visible {
     outline: 3px solid #84adff;

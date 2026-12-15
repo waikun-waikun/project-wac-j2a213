@@ -50,8 +50,24 @@ public class TestcaseService {
     public List<TestCaseDto> getTestCasesByAnswerFileId(Integer answerFileId) {
         String sql = """
             SELECT case_id, sort_order, stdin, expected_output, is_public
-            FROM test_cases
+            FROM task_testcase tc
             WHERE answer_file_id = ?
+              AND (
+                  testcase_set_id = (
+                      SELECT testcase_set_id
+                      FROM task_testcase_set
+                      WHERE answer_file_id = tc.answer_file_id
+                      ORDER BY version DESC, testcase_set_id DESC
+                      LIMIT 1
+                  )
+                  OR (
+                      testcase_set_id IS NULL
+                      AND NOT EXISTS (
+                          SELECT 1 FROM task_testcase_set
+                          WHERE answer_file_id = tc.answer_file_id
+                      )
+                  )
+              )
             ORDER BY sort_order ASC
         """;
 
@@ -88,12 +104,31 @@ public class TestcaseService {
         AnswerFileRecord record = findAnswerFile(answerFileId);
         requireAuthorized(record, userId);
 
-        List<TestcaseData> testcases = namedJdbc.query("""
-            SELECT args::text AS args, stdin, expected_output, is_public
-            FROM task_testcase
-            WHERE answer_file_id = :answer_file_id
-            ORDER BY sort_order
-            """, Map.of("answer_file_id", answerFileId), (rs, rowNum) -> {
+        List<TestcaseData> testcases = "sql".equals(
+                extensionOf(record.fileName()))
+                ? List.of()
+                : namedJdbc.query("""
+                    SELECT args::text AS args, stdin, expected_output, is_public
+                    FROM task_testcase tc
+                    WHERE answer_file_id = :answer_file_id
+                      AND (
+                          testcase_set_id = (
+                              SELECT testcase_set_id
+                              FROM task_testcase_set
+                              WHERE answer_file_id = tc.answer_file_id
+                              ORDER BY version DESC, testcase_set_id DESC
+                              LIMIT 1
+                          )
+                          OR (
+                              testcase_set_id IS NULL
+                              AND NOT EXISTS (
+                                  SELECT 1 FROM task_testcase_set
+                                  WHERE answer_file_id = tc.answer_file_id
+                              )
+                          )
+                      )
+                    ORDER BY sort_order
+                    """, Map.of("answer_file_id", answerFileId), (rs, rowNum) -> {
                 List<String> args;
                 try {
                     args = objectMapper.readValue(
@@ -108,7 +143,7 @@ public class TestcaseService {
                         rs.getString("stdin"),
                         rs.getString("expected_output"),
                         rs.getBoolean("is_public"));
-            });
+                    });
 
         return new AnswerFile(
                 record.answerFileId(),
@@ -132,33 +167,64 @@ public class TestcaseService {
         List<TestcaseInput> validatedTestcases =
                 validateTestcases(testcases, true);
 
+        if ("sql".equals(extensionOf(record.fileName()))) {
+            if (!validatedTestcases.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "SQL課題にはテストケースを保存できません。");
+            }
+            return;
+        }
+
         replaceTestcases(answerFileId, validatedTestcases);
     }
 
     private void replaceTestcases(
             int answerFileId,
             List<TestcaseInput> validatedTestcases) {
-        namedJdbc.update("""
-            DELETE FROM task_testcase
+        Map<String, Object> params = Map.of("answer_file_id", answerFileId);
+        namedJdbc.queryForObject("""
+            SELECT answer_file_id
+            FROM task_answer_file
             WHERE answer_file_id = :answer_file_id
-            """, Map.of("answer_file_id", answerFileId));
+            FOR UPDATE
+            """, params, Integer.class);
+        Integer version = namedJdbc.queryForObject("""
+            SELECT COALESCE(MAX(version), 0) + 1
+            FROM task_testcase_set
+            WHERE answer_file_id = :answer_file_id
+            """, params, Integer.class);
+        if (version == null) {
+            throw new IllegalStateException("テストケースの版番号を取得できませんでした。");
+        }
+        Map<String, Object> setParams = new HashMap<>(params);
+        setParams.put("version", version);
+        Long testcaseSetId = namedJdbc.queryForObject("""
+            INSERT INTO task_testcase_set (answer_file_id, version)
+            VALUES (:answer_file_id, :version)
+            RETURNING testcase_set_id
+            """, setParams, Long.class);
+        if (testcaseSetId == null) {
+            throw new IllegalStateException("テストケースの版を保存できませんでした。");
+        }
 
         for (int index = 0; index < validatedTestcases.size(); index++) {
             TestcaseInput testcase = validatedTestcases.get(index);
-            Map<String, Object> params = new HashMap<>();
-            params.put("answer_file_id", answerFileId);
-            params.put("args", writeArgs(testcase.args()));
-            params.put("stdin", testcase.stdin());
-            params.put("expected_output", testcase.expectedOutput());
-            params.put("is_public", testcase.isPublic());
-            params.put("sort_order", index + 1);
+            Map<String, Object> testcaseParams = new HashMap<>();
+            testcaseParams.put("answer_file_id", answerFileId);
+            testcaseParams.put("testcase_set_id", testcaseSetId);
+            testcaseParams.put("args", writeArgs(testcase.args()));
+            testcaseParams.put("stdin", testcase.stdin());
+            testcaseParams.put("expected_output", testcase.expectedOutput());
+            testcaseParams.put("is_public", testcase.isPublic());
+            testcaseParams.put("sort_order", index + 1);
             namedJdbc.update("""
                 INSERT INTO task_testcase
-                    (answer_file_id, args, stdin, expected_output, is_public, sort_order)
+                    (answer_file_id, testcase_set_id, args, stdin,
+                     expected_output, is_public, sort_order)
                 VALUES
-                    (:answer_file_id, CAST(:args AS jsonb), :stdin,
-                     :expected_output, :is_public, :sort_order)
-                """, params);
+                    (:answer_file_id, :testcase_set_id, CAST(:args AS jsonb),
+                     :stdin, :expected_output, :is_public, :sort_order)
+                """, testcaseParams);
         }
     }
 
@@ -227,13 +293,12 @@ public class TestcaseService {
             try {
                 String extension = extensionOf(record.fileName());
                 if ("sql".equals(extension)) {
-                    if (testcases.isEmpty()) {
+                    if (!testcases.isEmpty()) {
                         throw new IllegalArgumentException(
-                                "SQLは自動実行できません。テスト用データと期待出力を設定してください。");
+                                "SQL課題にテストケースは設定できません。");
                     }
-                    completedTestcases.put(
-                            record.answerFileId(),
-                            validateTestcases(testcases, false));
+                    completedTestcases.put(record.answerFileId(), List.of());
+                    continue;
                 } else {
                     ArgumentAnalysisService.ArgumentAnalysis analysis =
                             argumentAnalysisService.analyze(
@@ -334,9 +399,12 @@ public class TestcaseService {
         }
 
         for (Integer answerFileId : answerFileIds) {
-            replaceTestcases(
-                    answerFileId,
-                    completedTestcases.get(answerFileId));
+            AnswerFileRecord record = recordsById.get(answerFileId);
+            if (!"sql".equals(extensionOf(record.fileName()))) {
+                replaceTestcases(
+                        answerFileId,
+                        completedTestcases.get(answerFileId));
+            }
         }
     }
 
@@ -379,7 +447,7 @@ public class TestcaseService {
         }
 
         namedJdbc.update("""
-            DELETE FROM task_testcase
+            DELETE FROM task_testcase_set
             WHERE answer_file_id IN (:answer_file_ids)
             """, Map.of("answer_file_ids", uniqueIds));
         int updatedTasks = namedJdbc.update("""

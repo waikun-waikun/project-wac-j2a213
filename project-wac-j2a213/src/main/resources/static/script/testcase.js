@@ -38,7 +38,6 @@ function createEmptyTestcase() {
     return {
         args: [],
         stdin: "",
-        stdinLines: [""],
         expectedOutput: "",
         isPublic: true
     };
@@ -56,7 +55,8 @@ function updateActionButtons() {
     const isBusy = isCompleting || isSavingOrRunning;
     runAnswerButton.disabled = isBusy || !hasDraft ||
         file.extension === "sql" || currentTestcases().length === 0;
-    saveTestcasesButton.disabled = isBusy || !hasDraft;
+    saveTestcasesButton.disabled = isBusy || !hasDraft ||
+        (file && file.extension === "sql");
     finishTestcasesButton.disabled = isBusy || answerFiles.length === 0;
     document.querySelectorAll("[data-navigation-path]").forEach(function (button) {
         button.disabled = isBusy;
@@ -117,6 +117,15 @@ function renderTestcases(file) {
     const testcases = testcaseDrafts.get(file.answerFileId) || [];
     testcaseList.textContent = "";
 
+    if (file.extension === "sql") {
+        const message = document.createElement("p");
+        message.textContent =
+            "SQL課題にテストケースは不要です。完了時にSQL文を採点します。";
+        testcaseList.appendChild(message);
+        updateActionButtons();
+        return;
+    }
+
     if (testcases.length === 0) {
         const message = document.createElement("p");
         message.textContent =
@@ -164,7 +173,6 @@ function renderTestcases(file) {
             const stdinGroup = document.createElement("div");
             const stdinHeading = document.createElement("h5");
             const stdinHelp = document.createElement("p");
-            const stdinRows = document.createElement("div");
 
             inputSection.className = "testcase-input-section";
             inputHeading.textContent = "入力";
@@ -177,8 +185,7 @@ function renderTestcases(file) {
             stdinHeading.textContent = "標準入力";
             stdinHelp.className = "testcase-help";
             stdinHelp.textContent =
-                "1行目からプログラムが標準入力から読む順に入力してください。JavaのScanner/BufferedReaderやPythonのinput()が読み取ります。各行がどの変数に入るかは、プログラムの読み取り順で決まります。";
-            stdinRows.className = "testcase-stdin-rows";
+                "プログラムが読む順に入力してください。改行で複数行を指定できます。";
             inputSection.appendChild(inputHeading);
             argumentGroup.appendChild(argumentHeading);
             argumentGroup.appendChild(argumentHelp);
@@ -227,53 +234,18 @@ function renderTestcases(file) {
             });
             argumentGroup.appendChild(addArgument);
 
-            const stdinLines = Array.isArray(testcase.stdinLines)
-                ? testcase.stdinLines
-                : (testcase.stdinLines = (testcase.stdin || "").split(/\r\n?|\n/));
-            stdinLines.forEach(function (line, lineIndex) {
-                const row = document.createElement("div");
-                const lineInput = document.createElement("input");
-                const lineField = document.createElement("div");
-                const lineLabel = document.createElement("span");
-                const removeLine = document.createElement("button");
-
-                row.className = "testcase-input-row";
-                lineField.className = "testcase-field";
-                lineLabel.textContent = "標準入力 行" + (lineIndex + 1);
-                lineInput.type = "text";
-                lineInput.value = line;
-                lineInput.placeholder = "この行でプログラムに渡す値";
-                lineInput.addEventListener("input", function () {
-                    testcase.stdinLines[lineIndex] = lineInput.value;
-                });
-                removeLine.type = "button";
-                removeLine.textContent = "行を削除";
-                removeLine.disabled = stdinLines.length <= 1;
-                removeLine.addEventListener("click", function () {
-                    testcase.stdinLines.splice(lineIndex, 1);
-                    markCurrentFileDirty();
-                    renderTestcases(file);
-                });
-                lineField.appendChild(lineLabel);
-                lineField.appendChild(lineInput);
-                row.appendChild(lineField);
-                row.appendChild(removeLine);
-                stdinRows.appendChild(row);
-            });
-
-            const addStdinLine = document.createElement("button");
-            addStdinLine.type = "button";
-            addStdinLine.textContent = "標準入力を追加";
-            addStdinLine.addEventListener("click", function () {
-                testcase.stdinLines.push("");
-                markCurrentFileDirty();
-                renderTestcases(file);
-            });
-
             stdinGroup.appendChild(stdinHeading);
             stdinGroup.appendChild(stdinHelp);
-            stdinGroup.appendChild(stdinRows);
-            stdinGroup.appendChild(addStdinLine);
+            stdinGroup.appendChild(createField(
+                "標準入力（複数行可）",
+                createTextarea(
+                    testcase.stdin,
+                    function (value) {
+                        testcase.stdin = value;
+                    },
+                    "例:\nこんにちは\n9\n3"
+                )
+            ));
             inputSection.appendChild(argumentGroup);
             inputSection.appendChild(stdinGroup);
             fields.appendChild(inputSection);
@@ -463,7 +435,7 @@ function mapTestcasesToRequest(file, testcases) {
             args: file.extension === "sql" ? [] : testcase.args,
             stdin: file.extension === "sql"
                 ? testcase.stdin
-                : (testcase.stdinLines || [testcase.stdin || ""]).join("\n"),
+                : (testcase.stdin || ""),
             expectedOutput: testcase.expectedOutput,
             isPublic: testcase.isPublic
         };
@@ -566,7 +538,6 @@ function savedTestcasesFromResponse(answerFile) {
         return {
             args: Array.isArray(testcase.args) ? testcase.args.slice() : [],
             stdin: testcase.stdin || "",
-            stdinLines: (testcase.stdin || "").split(/\r\n?|\n/),
             expectedOutput: testcase.expectedOutput || "",
             isPublic: testcase.isPublic
         };
