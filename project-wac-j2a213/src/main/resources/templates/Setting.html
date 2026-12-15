@@ -33,11 +33,11 @@
 
     <div class="uploader" id="dropZone">
 
-        <p>科目フォルダーをここにドラッグ＆ドロップ</p>
+        <p>年度・クラス別の模範解答フォルダーをここにドラッグ＆ドロップ</p>
         <p>または</p>
 
         <label for="folderInput" class="folder-select">
-            科目フォルダーを選択
+            模範解答フォルダーを選択
         </label>
 
         <input
@@ -58,12 +58,12 @@
             担当クラスを取得しています...
         </p>
 
-        <label for="taskClass">年度・クラス（複数選択可）</label>
+        <label for="taskClass">登録する年度・クラス</label>
         <select id="taskClass" multiple size="5" required disabled>
             <option value="">担当クラスを選択してください</option>
         </select>
-        <p>科目名はアップロードしたフォルダー名、課題名はファイル名から「_ans」と拡張子を除いて自動設定します。</p>
-        <p>複数のクラスを選ぶ場合は Ctrl キー（Mac は Command キー）を押しながら選択してください。</p>
+        <p>フォルダーは「年度年/クラスID/解答/ファイル名」の構成にしてください。科目はファイルの拡張子から判定し、登録対象クラスの解答だけを課題として登録します。</p>
+        <p>複数クラスを登録する場合は、アップロードしたフォルダーに含まれるクラスだけを選択してください。</p>
     </section>
 
     <!-- テストケース設定画面への移動ボタン -->
