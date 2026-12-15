@@ -3,7 +3,6 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-
     
     <head>
     <link rel="icon" th:href="@{/img/common/YOSHINO.png}" href="../static/img/common/YOSHINO.png" />
@@ -23,11 +22,11 @@
           src="../static/img/common/YOSHINO.png"
         />課題提出画面</h1>
     <div align="right">
-        <img
-          class="settei"
-          th:src="@{/img/common/STTEI.png}"
+        <form class="v-middle"><img
+          class="Klinklang"
+          th:src="@{/img/common/SETTEI.png}"
           src="../static/img/common/SETTEI.png"
-        />
+        /></form>
         <form method="get" th:action="@{/submission_student}" class="v-middle">
             <button type="submit" class="head-btn">課題管理</button>
         </form>

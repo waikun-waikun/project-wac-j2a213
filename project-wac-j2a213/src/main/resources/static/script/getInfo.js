@@ -1,4 +1,3 @@
-// データの取り出し
 const yearNo = sessionStorage.getItem('active4Data');
 const classNo = sessionStorage.getItem('active3Data');
 const studentNo = sessionStorage.getItem('studentNumberData');
@@ -52,6 +51,8 @@ async function loadStudentSubmission() {
       if (codeArea) codeArea.textContent = 'データなし';
       if (resultArea) resultArea.textContent = 'データなし';
       if (modelResultArea) modelResultArea.textContent = 'データなし';
+      if (codeTabContainer) codeTabContainer.innerHTML = '';
+      if (resultTabContainer) resultTabContainer.innerHTML = '';
       return;
     }
 
@@ -69,7 +70,6 @@ async function loadStudentSubmission() {
 
       if (resultArea) {
         if (selectedHistory && Array.isArray(selectedHistory.caseResults)) {
-
           const caseRes = selectedHistory.caseResults[currentCaseIndex];
           resultArea.textContent = caseRes && caseRes.output != null
             ? caseRes.output
@@ -104,39 +104,40 @@ async function loadStudentSubmission() {
       }
     };
 
-    if (codeTabContainer && historyList.length > 0) {
+    if (codeTabContainer) {
       codeTabContainer.innerHTML = '';
-      historyList.forEach((item, index) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = `${item.version}回目`;
-        btn.className = 'version-tab-btn';
-        btn.onclick = () => {
-          currentVersionIndex = index;
-          updateDisplay();
-        };
-        codeTabContainer.appendChild(btn);
-      });
+      if (historyList.length > 0) {
+        historyList.forEach((item, index) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = `${item.version}回目`;
+          btn.className = 'version-tab-btn';
+          btn.onclick = () => {
+            currentVersionIndex = index;
+            updateDisplay();
+          };
+          codeTabContainer.appendChild(btn);
+        });
+      }
     }
 
-
-    if (resultTabContainer && testCases.length > 0) {
+    if (resultTabContainer) {
       resultTabContainer.innerHTML = '';
-      testCases.forEach((tc, index) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        
-        btn.textContent = `ケース${index + 1}`;
-        
-        btn.className = 'version-tab-btn';
-        btn.onclick = () => {
-          currentCaseIndex = index;
-          updateDisplay();
-        };
-        resultTabContainer.appendChild(btn);
-      });
-    }
 
+      if (testCases.length > 0) {
+        testCases.forEach((tc, index) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = `ケース${index + 1}`;
+          btn.className = 'version-tab-btn';
+          btn.onclick = () => {
+            currentCaseIndex = index;
+            updateDisplay();
+          };
+          resultTabContainer.appendChild(btn);
+        });
+      }
+    }
 
     updateDisplay();
 

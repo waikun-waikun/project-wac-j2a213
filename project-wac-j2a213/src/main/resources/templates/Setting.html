@@ -10,7 +10,29 @@
 <body class="setting-page">
 <header class="setting-header">
     <h1>課題設定</h1>
+    <nav class="setting-header-actions" aria-label="ページ操作">
+        <button type="button" class="secondary-button" data-navigation-path="/submission_teacher">
+            課題管理画面
+        </button>
+        <button type="button" class="secondary-button" data-navigation-path="/logout">
+            ログアウト
+        </button>
+    </nav>
 </header>
+
+<dialog id="discardDialog" class="confirm-dialog" aria-labelledby="discardTitle"
+        aria-describedby="discardMessage">
+    <h2 id="discardTitle">操作の破棄</h2>
+    <p id="discardMessage">現在行っている操作が破棄されます。よろしいですか？</p>
+    <div class="confirm-actions">
+        <button type="button" id="discardCancelButton" class="secondary-button">
+            キャンセル
+        </button>
+        <button type="button" id="discardConfirmButton" class="danger-button">
+            OK
+        </button>
+    </div>
+</dialog>
 
 <main class="setting-main">
     <section class="setting-card" aria-labelledby="filesHeading">
@@ -18,19 +40,26 @@
         <div id="dropZone" class="drop-zone">
             <p class="drop-title">ファイルをここにドロップ</p>
             <p class="drop-or">または</p>
-            <label for="answerFilesInput" class="file-picker">
-                ファイルを選択
+            <label for="answerFoldersInput" class="folder-picker">
+                フォルダーを選択
             </label>
             <input
                 type="file"
-                id="answerFilesInput"
-                accept=".java,.py,.sql"
+                id="answerFoldersInput"
+                webkitdirectory
+                directory
                 multiple
                 hidden
             />
         </div>
-        <p class="supporting-text">対象: *_ans.java / *_ans.py / *_ans.sql</p>
-        <p class="supporting-text">登録時に、選択したクラスの年度・クラスへ保存します。</p>
+        <p class="supporting-text">
+            対象: *_ans.java / *_ans.py / *_ans.sql。フォルダーを指定すると、
+            最上位フォルダー名を科目名に使用します。
+        </p>
+        <p class="supporting-text">
+            解答ファイルはクラスの「解答」フォルダーに保存し、科目フォルダーの下に
+            課題名の提出用フォルダーを作成します。
+        </p>
         <p id="uploadSummary" class="upload-summary" aria-live="polite"></p>
         <ul id="targetList" class="file-list" aria-label="選択した模範解答ファイル"></ul>
     </section>

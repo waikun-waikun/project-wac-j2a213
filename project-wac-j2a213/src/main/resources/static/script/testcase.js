@@ -4,6 +4,8 @@ const FILE_LIST_URL = "http://localhost:8080/Setting/testcases/files";
 const TESTCASES_URL = "http://localhost:8080/Setting/testcases";
 const SAVE_URL = "http://localhost:8080/Setting/testcases/save";
 const RUN_URL = "http://localhost:8080/Setting/testcases/run";
+const COMPLETE_URL = "http://localhost:8080/Setting/testcases/complete";
+const DISCARD_URL = "http://localhost:8080/Setting/testcases/discard";
 
 const uploadInfo = document.getElementById("uploadInfo");
 const answerFileTable = document.getElementById("answerFileTable");
@@ -13,6 +15,11 @@ const testcaseList = document.getElementById("testcaseList");
 const resultMessage = document.getElementById("resultMessage");
 const runAnswerButton = document.getElementById("runAnswerButton");
 const saveTestcasesButton = document.getElementById("saveTestcasesButton");
+const finishTestcasesButton = document.getElementById("finishTestcasesButton");
+const discardDialog = document.getElementById("discardDialog");
+const discardMessage = document.getElementById("discardMessage");
+const discardCancelButton = document.getElementById("discardCancelButton");
+const discardConfirmButton = document.getElementById("discardConfirmButton");
 const answerFileIds = new URLSearchParams(window.location.search)
     .getAll("answerFileIds")
     .map(Number)
@@ -22,16 +29,38 @@ const answerFileIds = new URLSearchParams(window.location.search)
 
 let answerFiles = [];
 let selectedFileIndex = -1;
+let isCompleting = false;
+let isSavingOrRunning = false;
 const testcaseDrafts = new Map();
+const dirtyAnswerFileIds = new Set();
 
 function createEmptyTestcase() {
     return {
         args: [],
         stdin: "",
-        stdinLines: [""],
         expectedOutput: "",
         isPublic: true
     };
+}
+
+function markCurrentFileDirty() {
+    if (selectedFileIndex >= 0 && answerFiles[selectedFileIndex]) {
+        dirtyAnswerFileIds.add(answerFiles[selectedFileIndex].answerFileId);
+    }
+}
+
+function updateActionButtons() {
+    const file = answerFiles[selectedFileIndex];
+    const hasDraft = file && testcaseDrafts.has(file.answerFileId);
+    const isBusy = isCompleting || isSavingOrRunning;
+    runAnswerButton.disabled = isBusy || !hasDraft ||
+        file.extension === "sql" || currentTestcases().length === 0;
+    saveTestcasesButton.disabled = isBusy || !hasDraft ||
+        (file && file.extension === "sql");
+    finishTestcasesButton.disabled = isBusy || answerFiles.length === 0;
+    document.querySelectorAll("[data-navigation-path]").forEach(function (button) {
+        button.disabled = isBusy;
+    });
 }
 
 function normalizeAnswerFiles(files) {
@@ -88,9 +117,19 @@ function renderTestcases(file) {
     const testcases = testcaseDrafts.get(file.answerFileId) || [];
     testcaseList.textContent = "";
 
+    if (file.extension === "sql") {
+        const message = document.createElement("p");
+        message.textContent =
+            "SQL課題にテストケースは不要です。完了時にSQL文を採点します。";
+        testcaseList.appendChild(message);
+        updateActionButtons();
+        return;
+    }
+
     if (testcases.length === 0) {
         const message = document.createElement("p");
-        message.textContent = "保存済みテストケースはありません。追加して設定してください。";
+        message.textContent =
+            "テストケースはありません。必要な場合は追加してください。";
         testcaseList.appendChild(message);
     }
 
@@ -134,7 +173,6 @@ function renderTestcases(file) {
             const stdinGroup = document.createElement("div");
             const stdinHeading = document.createElement("h5");
             const stdinHelp = document.createElement("p");
-            const stdinRows = document.createElement("div");
 
             inputSection.className = "testcase-input-section";
             inputHeading.textContent = "入力";
@@ -147,8 +185,7 @@ function renderTestcases(file) {
             stdinHeading.textContent = "標準入力";
             stdinHelp.className = "testcase-help";
             stdinHelp.textContent =
-                "1行目からプログラムが標準入力から読む順に入力してください。JavaのScanner/BufferedReaderやPythonのinput()が読み取ります。各行がどの変数に入るかは、プログラムの読み取り順で決まります。";
-            stdinRows.className = "testcase-stdin-rows";
+                "プログラムが読む順に入力してください。改行で複数行を指定できます。";
             inputSection.appendChild(inputHeading);
             argumentGroup.appendChild(argumentHeading);
             argumentGroup.appendChild(argumentHelp);
@@ -177,6 +214,7 @@ function renderTestcases(file) {
                 removeArgument.textContent = "引数を削除";
                 removeArgument.addEventListener("click", function () {
                     testcase.args.splice(argumentIndex, 1);
+                    markCurrentFileDirty();
                     renderTestcases(file);
                 });
                 argumentField.appendChild(argumentLabel);
@@ -191,55 +229,23 @@ function renderTestcases(file) {
             addArgument.textContent = "引数を追加";
             addArgument.addEventListener("click", function () {
                 testcase.args.push("");
+                markCurrentFileDirty();
                 renderTestcases(file);
             });
             argumentGroup.appendChild(addArgument);
 
-            const stdinLines = Array.isArray(testcase.stdinLines)
-                ? testcase.stdinLines
-                : (testcase.stdinLines = (testcase.stdin || "").split(/\r\n?|\n/));
-            stdinLines.forEach(function (line, lineIndex) {
-                const row = document.createElement("div");
-                const lineInput = document.createElement("input");
-                const lineField = document.createElement("div");
-                const lineLabel = document.createElement("span");
-                const removeLine = document.createElement("button");
-
-                row.className = "testcase-input-row";
-                lineField.className = "testcase-field";
-                lineLabel.textContent = "標準入力 行" + (lineIndex + 1);
-                lineInput.type = "text";
-                lineInput.value = line;
-                lineInput.placeholder = "この行でプログラムに渡す値";
-                lineInput.addEventListener("input", function () {
-                    testcase.stdinLines[lineIndex] = lineInput.value;
-                });
-                removeLine.type = "button";
-                removeLine.textContent = "行を削除";
-                removeLine.disabled = stdinLines.length <= 1;
-                removeLine.addEventListener("click", function () {
-                    testcase.stdinLines.splice(lineIndex, 1);
-                    renderTestcases(file);
-                });
-                lineField.appendChild(lineLabel);
-                lineField.appendChild(lineInput);
-                row.appendChild(lineField);
-                row.appendChild(removeLine);
-                stdinRows.appendChild(row);
-            });
-
-            const addStdinLine = document.createElement("button");
-            addStdinLine.type = "button";
-            addStdinLine.textContent = "標準入力を追加";
-            addStdinLine.addEventListener("click", function () {
-                testcase.stdinLines.push("");
-                renderTestcases(file);
-            });
-
             stdinGroup.appendChild(stdinHeading);
             stdinGroup.appendChild(stdinHelp);
-            stdinGroup.appendChild(stdinRows);
-            stdinGroup.appendChild(addStdinLine);
+            stdinGroup.appendChild(createField(
+                "標準入力（複数行可）",
+                createTextarea(
+                    testcase.stdin,
+                    function (value) {
+                        testcase.stdin = value;
+                    },
+                    "例:\nこんにちは\n9\n3"
+                )
+            ));
             inputSection.appendChild(argumentGroup);
             inputSection.appendChild(stdinGroup);
             fields.appendChild(inputSection);
@@ -273,9 +279,9 @@ function renderTestcases(file) {
         actions.className = "testcase-actions";
         removeButton.type = "button";
         removeButton.textContent = "このテストケースを削除";
-        removeButton.disabled = testcases.length <= 1;
         removeButton.addEventListener("click", function () {
             testcases.splice(index, 1);
+            markCurrentFileDirty();
             renderTestcases(file);
         });
         actions.appendChild(removeButton);
@@ -295,11 +301,16 @@ function renderTestcases(file) {
     addTestcase.addEventListener("click", function () {
         if (testcases.length < 5) {
             testcases.push(createEmptyTestcase());
+            markCurrentFileDirty();
             renderTestcases(file);
         }
     });
     testcaseList.appendChild(addTestcase);
+    updateActionButtons();
 }
+
+testcaseList.addEventListener("input", markCurrentFileDirty);
+testcaseList.addEventListener("change", markCurrentFileDirty);
 
 function updateSelectedRow() {
     const rows = answerFileTableBody.querySelectorAll(".answer-file-row");
@@ -324,8 +335,7 @@ async function selectFile(index, moveFocus) {
         file.fileName + " / " + file.nendo + "年度・" + file.classId +
         " / " + file.kamoku + "・" + file.kadaiName;
     testcaseList.textContent = "保存済みテストケースを読み込んでいます...";
-    runAnswerButton.disabled = true;
-    saveTestcasesButton.disabled = true;
+    updateActionButtons();
     resultMessage.textContent = "";
 
     if (moveFocus) {
@@ -334,8 +344,6 @@ async function selectFile(index, moveFocus) {
 
     if (testcaseDrafts.has(fileId)) {
         renderTestcases(file);
-        runAnswerButton.disabled = file.extension === "sql";
-        saveTestcasesButton.disabled = false;
         resultMessage.textContent = "テストケースを表示しました。";
         return;
     }
@@ -355,19 +363,9 @@ async function selectFile(index, moveFocus) {
             return;
         }
 
-        const saved = result.answerFile.testcases.map(function (testcase) {
-            return {
-                args: Array.isArray(testcase.args) ? testcase.args.slice() : [],
-                stdin: testcase.stdin || "",
-                stdinLines: (testcase.stdin || "").split(/\r\n?|\n/),
-                expectedOutput: testcase.expectedOutput || "",
-                isPublic: testcase.isPublic
-            };
-        });
-        testcaseDrafts.set(fileId, saved.length > 0 ? saved : [createEmptyTestcase()]);
+        const saved = savedTestcasesFromResponse(result.answerFile);
+        testcaseDrafts.set(fileId, saved);
         renderTestcases(file);
-        runAnswerButton.disabled = file.extension === "sql";
-        saveTestcasesButton.disabled = false;
         resultMessage.textContent = "テストケースを読み込みました。";
     } catch (error) {
         console.error(error);
@@ -380,6 +378,7 @@ function renderAnswerFiles(files) {
     answerFiles = files;
     selectedFileIndex = -1;
     answerFileTableBody.textContent = "";
+    updateActionButtons();
 
     if (answerFiles.length === 0) {
         const row = document.createElement("tr");
@@ -426,23 +425,31 @@ function toRequestBody() {
     const file = answerFiles[selectedFileIndex];
     return {
         answerFileId: file.answerFileId,
-        testcases: currentTestcases().map(function (testcase) {
-            return {
-                args: file.extension === "sql" ? [] : testcase.args,
-                stdin: file.extension === "sql"
-                    ? testcase.stdin
-                    : (testcase.stdinLines || [testcase.stdin || ""]).join("\n"),
-                expectedOutput: testcase.expectedOutput,
-                isPublic: testcase.isPublic
-            };
-        })
+        testcases: mapTestcasesToRequest(file, currentTestcases())
     };
 }
 
+function mapTestcasesToRequest(file, testcases) {
+    return testcases.map(function (testcase) {
+        return {
+            args: file.extension === "sql" ? [] : testcase.args,
+            stdin: file.extension === "sql"
+                ? testcase.stdin
+                : (testcase.stdin || ""),
+            expectedOutput: testcase.expectedOutput,
+            isPublic: testcase.isPublic
+        };
+    });
+}
+
 async function saveTestcases() {
+    if (isSavingOrRunning || isCompleting) {
+        return;
+    }
     const requestBody = toRequestBody();
     const requestedFileId = requestBody.answerFileId;
-    saveTestcasesButton.disabled = true;
+    isSavingOrRunning = true;
+    updateActionButtons();
     resultMessage.textContent = "テストケースを保存しています...";
     try {
         const response = await fetch(SAVE_URL, {
@@ -455,6 +462,7 @@ async function saveTestcases() {
         if (!response.ok || !result.success) {
             throw new Error(result.message || "テストケースを保存できませんでした。");
         }
+        dirtyAnswerFileIds.delete(requestedFileId);
         if (
             selectedFileIndex >= 0 &&
             answerFiles[selectedFileIndex].answerFileId === requestedFileId
@@ -471,14 +479,19 @@ async function saveTestcases() {
                 error.message || "通信中にエラーが発生しました。";
         }
     } finally {
-        saveTestcasesButton.disabled = selectedFileIndex < 0;
+        isSavingOrRunning = false;
+        updateActionButtons();
     }
 }
 
 async function generateExpectedOutputs() {
+    if (isSavingOrRunning || isCompleting) {
+        return;
+    }
     const requestBody = toRequestBody();
     const requestedFileId = requestBody.answerFileId;
-    runAnswerButton.disabled = true;
+    isSavingOrRunning = true;
+    updateActionButtons();
     resultMessage.textContent = "模範解答を実行しています...";
     try {
         const response = await fetch(RUN_URL, {
@@ -501,6 +514,7 @@ async function generateExpectedOutputs() {
         result.expectedOutputs.forEach(function (output, index) {
             testcases[index].expectedOutput = output;
         });
+        markCurrentFileDirty();
         renderTestcases(answerFiles[selectedFileIndex]);
         resultMessage.textContent =
             "模範解答を実行し、期待出力を入力欄に反映しました。保存してください。";
@@ -514,10 +528,200 @@ async function generateExpectedOutputs() {
                 error.message || "通信中にエラーが発生しました。";
         }
     } finally {
-        runAnswerButton.disabled = selectedFileIndex < 0 ||
-            answerFiles[selectedFileIndex].extension === "sql";
+        isSavingOrRunning = false;
+        updateActionButtons();
     }
 }
+
+function savedTestcasesFromResponse(answerFile) {
+    return answerFile.testcases.map(function (testcase) {
+        return {
+            args: Array.isArray(testcase.args) ? testcase.args.slice() : [],
+            stdin: testcase.stdin || "",
+            expectedOutput: testcase.expectedOutput || "",
+            isPublic: testcase.isPublic
+        };
+    });
+}
+
+async function loadAllTestcaseDrafts() {
+    await Promise.all(answerFiles.map(async function (file) {
+        if (testcaseDrafts.has(file.answerFileId)) {
+            return;
+        }
+        const url = new URL(TESTCASES_URL);
+        url.searchParams.set("answerFileId", String(file.answerFileId));
+        const response = await fetch(url, { credentials: "include" });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+            throw new Error(
+                file.fileName + " のテストケースを読み込めませんでした: " +
+                    (result.message || "通信に失敗しました。")
+            );
+        }
+        testcaseDrafts.set(
+            file.answerFileId,
+            savedTestcasesFromResponse(result.answerFile)
+        );
+    }));
+}
+
+async function focusCompletionIssue(issue) {
+    const fileIndex = answerFiles.findIndex(function (file) {
+        return file.answerFileId === issue.answerFileId;
+    });
+    if (fileIndex < 0) {
+        return;
+    }
+
+    await selectFile(fileIndex, true);
+    const file = answerFiles[fileIndex];
+    let testcases = testcaseDrafts.get(file.answerFileId) || [];
+    if (testcases.length === 0) {
+        testcases = [createEmptyTestcase()];
+    }
+    const requiredCount = Number.isInteger(issue.requiredArgumentCount)
+        ? issue.requiredArgumentCount
+        : 0;
+    while (testcases[0].args.length < requiredCount) {
+        testcases[0].args.push("");
+    }
+    testcaseDrafts.set(file.answerFileId, testcases);
+    dirtyAnswerFileIds.add(file.answerFileId);
+    renderTestcases(file);
+    resultMessage.textContent = issue.message;
+
+    const input = file.extension === "sql"
+        ? testcaseList.querySelector("textarea")
+        : testcaseList.querySelector(
+            ".testcase-input-group input[type='text']"
+        );
+    if (input) {
+        input.focus();
+    }
+}
+
+async function completeTestcases() {
+    if (isCompleting || isSavingOrRunning || answerFiles.length === 0) {
+        return;
+    }
+
+    isCompleting = true;
+    updateActionButtons();
+    resultMessage.textContent = "すべての模範解答を確認・実行しています...";
+
+    try {
+        await loadAllTestcaseDrafts();
+        const requestBody = {
+            files: answerFiles.map(function (file) {
+                return {
+                    answerFileId: file.answerFileId,
+                    testcases: mapTestcasesToRequest(
+                        file,
+                        testcaseDrafts.get(file.answerFileId) || []
+                    )
+                };
+            })
+        };
+        const response = await fetch(COMPLETE_URL, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(requestBody)
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+            if (Array.isArray(result.issues) && result.issues.length > 0) {
+                await focusCompletionIssue(result.issues[0]);
+            }
+            throw new Error(result.message || "課題設定を完了できませんでした。");
+        }
+
+        dirtyAnswerFileIds.clear();
+        resultMessage.textContent = result.message;
+        window.location.assign("/submission_teacher");
+    } catch (error) {
+        console.error(error);
+        resultMessage.textContent =
+            error.message || "課題設定を完了できませんでした。";
+    } finally {
+        isCompleting = false;
+        updateActionButtons();
+    }
+}
+
+function confirmDiscardOperation(allowUnauthenticated) {
+    discardMessage.textContent =
+        "現在行っている操作が破棄されます。よろしいですか？";
+    discardDialog.showModal();
+
+    return new Promise(function (resolve) {
+        let settled = false;
+        function settle(discarded) {
+            if (settled) {
+                return;
+            }
+            settled = true;
+            discardDialog.removeEventListener("close", onDialogClose);
+            resolve(discarded);
+        }
+        function onDialogClose() {
+            settle(false);
+        }
+
+        discardDialog.addEventListener("close", onDialogClose, { once: true });
+        discardCancelButton.onclick = function () {
+            settle(false);
+            discardDialog.close();
+        };
+        discardConfirmButton.onclick = async function () {
+            discardConfirmButton.disabled = true;
+            discardCancelButton.disabled = true;
+            try {
+                const response = await fetch(DISCARD_URL, {
+                    method: "DELETE",
+                    credentials: "include"
+                });
+                const result = await response.json();
+                if (
+                    allowUnauthenticated &&
+                    (response.status === 401 || response.status === 403)
+                ) {
+                    dirtyAnswerFileIds.clear();
+                    settle(true);
+                    discardDialog.close();
+                    return;
+                }
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.message || "現在の課題設定を破棄できませんでした。"
+                    );
+                }
+                dirtyAnswerFileIds.clear();
+                settle(true);
+                discardDialog.close();
+            } catch (error) {
+                console.error(error);
+                discardMessage.textContent =
+                    error.message || "現在の課題設定を破棄できませんでした。";
+            } finally {
+                discardConfirmButton.disabled = false;
+                discardCancelButton.disabled = false;
+            }
+        };
+    });
+}
+
+document.querySelectorAll("[data-navigation-path]").forEach(function (button) {
+    button.addEventListener("click", async function () {
+        if (!(await confirmDiscardOperation(
+            button.dataset.navigationPath === "/logout"
+        ))) {
+            return;
+        }
+        window.location.assign(button.dataset.navigationPath);
+    });
+});
 
 answerFileTable.addEventListener("keydown", function (event) {
     if (
@@ -540,6 +744,7 @@ answerFileTable.addEventListener("keydown", function (event) {
 
 saveTestcasesButton.addEventListener("click", saveTestcases);
 runAnswerButton.addEventListener("click", generateExpectedOutputs);
+finishTestcasesButton.addEventListener("click", completeTestcases);
 
 async function loadFiles() {
     if (answerFileIds.length === 0) {

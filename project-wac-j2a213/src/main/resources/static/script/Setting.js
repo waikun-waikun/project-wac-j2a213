@@ -1,24 +1,103 @@
 const UPLOAD_URL = "http://localhost:8080/Setting/answer-upload";
+const DISCARD_UPLOAD_URL = "http://localhost:8080/Setting/answer-upload";
 const TEACHER_CLASSES_URL = "http://localhost:8080/Setting/teacher-classes";
 const REGISTER_TASK_URL = "http://localhost:8080/Setting/register-task";
 const TARGET_PATTERN = /^.+_ans\.(java|py|sql)$/i;
 
 const dropZone = document.getElementById("dropZone");
-const answerFilesInput = document.getElementById("answerFilesInput");
+const answerFoldersInput = document.getElementById("answerFoldersInput");
 const uploadSummary = document.getElementById("uploadSummary");
 const targetList = document.getElementById("targetList");
 const resultMessage = document.getElementById("resultMessage");
 const teacherClassSelect = document.getElementById("taskClass");
 const teacherClassMessage = document.getElementById("teacherClassMessage");
 const registerTasksButton = document.getElementById("registerTasksButton");
+const discardDialog = document.getElementById("discardDialog");
+const discardMessage = document.getElementById("discardMessage");
+const discardCancelButton = document.getElementById("discardCancelButton");
+const discardConfirmButton = document.getElementById("discardConfirmButton");
 
 let teacherClasses = [];
 let currentTempId = null;
+let currentFileSubjects = {};
 let isUploading = false;
+let isRegistering = false;
 
 function updateRegisterButton() {
     registerTasksButton.disabled =
-        teacherClasses.length === 0 || !currentTempId || isUploading;
+        teacherClasses.length === 0 || !currentTempId ||
+        isUploading || isRegistering;
+    document.querySelectorAll("[data-navigation-path]").forEach(function (button) {
+        button.disabled = isUploading || isRegistering;
+    });
+}
+
+function confirmDiscardOperation(allowUnauthenticated) {
+    discardMessage.textContent =
+        "現在行っている操作が破棄されます。よろしいですか？";
+    discardDialog.showModal();
+
+    return new Promise(function (resolve) {
+        let settled = false;
+        function settle(discarded) {
+            if (settled) {
+                return;
+            }
+            settled = true;
+            discardDialog.removeEventListener("close", onDialogClose);
+            resolve(discarded);
+        }
+        function onDialogClose() {
+            settle(false);
+        }
+
+        discardDialog.addEventListener("close", onDialogClose, { once: true });
+        discardCancelButton.onclick = function () {
+            settle(false);
+            discardDialog.close();
+        };
+        discardConfirmButton.onclick = async function () {
+            discardConfirmButton.disabled = true;
+            discardCancelButton.disabled = true;
+            try {
+                if (currentTempId) {
+                    const response = await fetch(
+                        DISCARD_UPLOAD_URL + "?tempId=" +
+                            encodeURIComponent(currentTempId),
+                        {
+                            method: "DELETE",
+                            credentials: "include"
+                        }
+                    );
+                    const result = await response.json();
+                    if (
+                        allowUnauthenticated &&
+                        (response.status === 401 || response.status === 403)
+                    ) {
+                        currentTempId = null;
+                        settle(true);
+                        discardDialog.close();
+                        return;
+                    }
+                    if (!response.ok || !result.success) {
+                        throw new Error(
+                            result.message || "一時保存ファイルを破棄できませんでした。"
+                        );
+                    }
+                    currentTempId = null;
+                }
+                settle(true);
+                discardDialog.close();
+            } catch (error) {
+                console.error(error);
+                discardMessage.textContent =
+                    error.message || "一時保存ファイルを破棄できませんでした。";
+            } finally {
+                discardConfirmButton.disabled = false;
+                discardCancelButton.disabled = false;
+            }
+        };
+    });
 }
 
 async function loadTeacherClasses() {
@@ -77,8 +156,14 @@ async function loadTeacherClasses() {
 }
 
 function getTargetFiles(files) {
-    return files.filter(function (file) {
-        return TARGET_PATTERN.test(file.name);
+    return files.map(function (item) {
+        const file = item && item.file ? item.file : item;
+        const relativePath = item && typeof item.relativePath === "string"
+            ? item.relativePath
+            : (file.webkitRelativePath || file.name);
+        return { file: file, relativePath: relativePath };
+    }).filter(function (entry) {
+        return TARGET_PATTERN.test(entry.file.name);
     });
 }
 
@@ -86,7 +171,10 @@ function readEntry(entry) {
     return new Promise(function (resolve, reject) {
         if (entry.isFile) {
             entry.file(function (file) {
-                resolve([file]);
+                resolve([{
+                    file: file,
+                    relativePath: entry.fullPath || file.name
+                }]);
             }, reject);
             return;
         }
@@ -118,7 +206,12 @@ function readEntry(entry) {
 async function filesFromDrop(dataTransfer) {
     const items = Array.from(dataTransfer.items || []);
     if (items.length === 0) {
-        return Array.from(dataTransfer.files || []);
+        return Array.from(dataTransfer.files || []).map(function (file) {
+            return {
+                file: file,
+                relativePath: file.webkitRelativePath || file.name
+            };
+        });
     }
 
     const results = await Promise.all(items.map(function (item) {
@@ -127,39 +220,47 @@ async function filesFromDrop(dataTransfer) {
             return readEntry(entry);
         }
         const file = item.getAsFile();
-        return Promise.resolve(file ? [file] : []);
+        return Promise.resolve(file ? [{
+            file: file,
+            relativePath: file.webkitRelativePath || file.name
+        }] : []);
     }));
     return results.flat();
 }
 
 async function uploadFiles(files) {
-    if (isUploading) {
+    if (isUploading || isRegistering) {
         return;
     }
 
     const targetFiles = getTargetFiles(files);
+    if (targetFiles.length === 0) {
+        resultMessage.textContent =
+            "*_ans.java / *_ans.py / *_ans.sql ファイルを選択してください。";
+        return;
+    }
+    if (currentTempId && !(await confirmDiscardOperation())) {
+        return;
+    }
+
     currentTempId = null;
+    currentFileSubjects = {};
     targetList.textContent = "";
     uploadSummary.textContent =
         "選択 " + files.length + " 件 / 対象 " + targetFiles.length + " 件";
     resultMessage.textContent = "";
     updateRegisterButton();
 
-    if (targetFiles.length === 0) {
-        resultMessage.textContent =
-            "*_ans.java / *_ans.py / *_ans.sql ファイルを選択してください。";
-        return;
-    }
-
-    targetFiles.forEach(function (file) {
+    targetFiles.forEach(function (entry) {
         const item = document.createElement("li");
-        item.textContent = file.name;
+        item.textContent = entry.file.name;
         targetList.appendChild(item);
     });
 
     const formData = new FormData();
-    targetFiles.forEach(function (file) {
-        formData.append("files", file, file.name);
+    targetFiles.forEach(function (entry) {
+        formData.append("files", entry.file, entry.file.name);
+        formData.append("filePaths", entry.relativePath);
     });
 
     isUploading = true;
@@ -179,11 +280,28 @@ async function uploadFiles(files) {
                 result.message || "ファイルをアップロードできませんでした。"
             );
         }
+        if (
+            !result.fileSubjects ||
+            targetFiles.some(function (entry) {
+                return typeof result.fileSubjects[entry.file.name] !== "string";
+            })
+        ) {
+            throw new Error("フォルダー名から科目名を取得できませんでした。");
+        }
 
         currentTempId = result.tempId;
+        currentFileSubjects = result.fileSubjects;
+        targetList.textContent = "";
+        targetFiles.forEach(function (entry) {
+            const item = document.createElement("li");
+            item.textContent = entry.file.name + " — 科目: " +
+                currentFileSubjects[entry.file.name];
+            targetList.appendChild(item);
+        });
         uploadSummary.textContent =
             "模範解答ファイル " + result.files.length + " 件";
-        resultMessage.textContent = "登録先を確認して「課題を登録」を押してください。";
+        resultMessage.textContent =
+            "科目名を確認して、登録先を選択し「課題を登録」を押してください。";
     } catch (error) {
         console.error(error);
         targetList.textContent = "";
@@ -197,9 +315,9 @@ async function uploadFiles(files) {
     }
 }
 
-answerFilesInput.addEventListener("change", function () {
-    uploadFiles(Array.from(answerFilesInput.files));
-    answerFilesInput.value = "";
+answerFoldersInput.addEventListener("change", function () {
+    uploadFiles(Array.from(answerFoldersInput.files));
+    answerFoldersInput.value = "";
 });
 
 dropZone.addEventListener("dragover", function (event) {
@@ -227,6 +345,10 @@ dropZone.addEventListener("drop", async function (event) {
 });
 
 registerTasksButton.addEventListener("click", async function () {
+    if (isRegistering || isUploading) {
+        return;
+    }
+
     const selectedClasses = Array.from(teacherClassSelect.selectedOptions)
         .filter(function (option) {
             return option.value !== "";
@@ -245,7 +367,8 @@ registerTasksButton.addEventListener("click", async function () {
         return;
     }
 
-    registerTasksButton.disabled = true;
+    isRegistering = true;
+    updateRegisterButton();
     resultMessage.textContent = "課題を登録しています...";
 
     try {
@@ -262,7 +385,8 @@ registerTasksButton.addEventListener("click", async function () {
                         classId: assignedClass.classId
                     };
                 }),
-                tempId: currentTempId
+                tempId: currentTempId,
+                fileSubjects: currentFileSubjects
             })
         });
         const result = await response.json();
@@ -287,8 +411,24 @@ registerTasksButton.addEventListener("click", async function () {
         console.error(error);
         resultMessage.textContent =
             error.message || "課題登録中にエラーが発生しました。";
+    } finally {
+        isRegistering = false;
         updateRegisterButton();
     }
+});
+
+document.querySelectorAll("[data-navigation-path]").forEach(function (button) {
+    button.addEventListener("click", async function () {
+        if (
+            currentTempId &&
+            !(await confirmDiscardOperation(
+                button.dataset.navigationPath === "/logout"
+            ))
+        ) {
+            return;
+        }
+        window.location.assign(button.dataset.navigationPath);
+    });
 });
 
 loadTeacherClasses();

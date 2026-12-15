@@ -1,7 +1,6 @@
 
 package com.study.j2a213.webportal.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,8 +14,11 @@ import jakarta.servlet.http.HttpSession;
 @Controller
 public class LoginController {
 
-    @Autowired
-    private LoginService loginService;
+    private final LoginService loginService;
+
+    public LoginController(LoginService loginService) {
+        this.loginService = loginService;
+    }
 
     @GetMapping("/login")
     public String getLogin() {
@@ -44,13 +46,17 @@ public class LoginController {
 
         session.setAttribute("userId", user_id);
 
-        // 教師アカウントの場合
-        if (user_id.startsWith("t")) {
+        String role = loginService.getLoginUserRole();
+        if ("TEACHER".equalsIgnoreCase(role)) {
             return "redirect:/submission_teacher";
         }
 
-        // 学生アカウントの場合
-        return "teisyutu";
+        if ("STUDENT".equalsIgnoreCase(role)) {
+            return "teisyutu";
+        }
+
+        model.addAttribute("errormessage", "このアカウントの遷移先を判定できません。");
+        return "/index";
     }
 
     /**

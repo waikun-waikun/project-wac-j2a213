@@ -2,6 +2,7 @@ package com.study.j2a213.webportal.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -18,6 +19,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -141,10 +143,14 @@ class SettingRegistrationServiceTest {
                 "print('A')\n",
                 Files.readString(storageRoot.resolve(
                         Path.of("2026年", "J2A", "解答", "A_ans.py"))));
+        assertTrue(Files.isDirectory(
+                storageRoot.resolve(Path.of("2026年", "J2A", "Python", "A"))));
         assertEquals(
                 "print('B')\n",
                 Files.readString(storageRoot.resolve(
                         Path.of("2026年", "J2B", "解答", "B_ans.py"))));
+        assertTrue(Files.isDirectory(
+                storageRoot.resolve(Path.of("2026年", "J2B", "Python", "B"))));
 
         verify(userRepository, times(2))
                 .isTeacherAssignedToClass(anyString(), anyInt(), anyString());
@@ -183,6 +189,54 @@ class SettingRegistrationServiceTest {
                         List.of(new SettingRegistrationService.ClassSelection(
                                 2026, "J2B")),
                         tempId));
+    }
+
+    @Test
+    void usesUploadedFolderNamesAsSubjects() throws IOException {
+        NamedParameterJdbcTemplate jdbc = mock(NamedParameterJdbcTemplate.class);
+        UserRepository userRepository = mock(UserRepository.class);
+        when(userRepository.isTeacherAssignedToClass(
+                anyString(),
+                anyInt(),
+                anyString()))
+                .thenReturn(true);
+        when(jdbc.queryForObject(
+                contains("SELECT COALESCE"),
+                anyMap(),
+                eq(Integer.class)))
+                .thenReturn(1);
+        when(jdbc.queryForObject(
+                contains("INSERT INTO task_m"),
+                anyMap(),
+                eq(Integer.class)))
+                .thenReturn(101, 102);
+        when(jdbc.queryForObject(
+                contains("INSERT INTO task_answer_file"),
+                anyMap(),
+                eq(Integer.class)))
+                .thenReturn(201, 202);
+
+        SettingRegistrationService service = new SettingRegistrationService(
+                jdbc,
+                userRepository,
+                new AnswerFileStorageService(storageRoot.toString()));
+
+        SettingRegistrationService.RegistrationResult result =
+                service.registerTasks(
+                        "teacher1",
+                        List.of(
+                                new SettingRegistrationService.ClassSelection(
+                                        2026, "J2A")),
+                        tempId,
+                        Map.of(
+                                "A_ans.py", "生物",
+                                "B_ans.py", "化学"));
+
+        assertEquals(
+                List.of("生物", "化学"),
+                result.tasks().stream()
+                        .map(SettingRegistrationService.RegisteredTask::kamoku)
+                        .toList());
     }
 
     @Test

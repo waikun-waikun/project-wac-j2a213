@@ -24,16 +24,19 @@ public class Judge {
 private final LoginService loginService;
     private final ProgramExecutionService programExecutionService;
     private final ObjectMapper objectMapper;
+    private final SqlDdlGrader sqlDdlGrader;
 
     public Judge(
             DataSource dataSource,
             LoginService loginService,
             ProgramExecutionService programExecutionService,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            SqlDdlGrader sqlDdlGrader) {
     this.dataSource = dataSource;
     this.loginService = loginService;
         this.programExecutionService = programExecutionService;
         this.objectMapper = objectMapper;
+        this.sqlDdlGrader = sqlDdlGrader;
 }
 
     public List<Map<String, Object>> ResultTable(ResultSet rs)
@@ -225,7 +228,21 @@ System.out.println("出力終了");
     }
 
     public void akino(String text,String Result,boolean ok,int taskId){
-        String SQL = ("INSERT INTO task_k (user_id,task_id,submitted_at,result,text,kekka)" + "VALUES (?,?,now(),?,?,?)");
+        akino(text, Result, ok, taskId, null);
+    }
+
+    public void akino(
+            String text,
+            String result,
+            boolean correct,
+            int taskId,
+            Long testcaseSetId) {
+        String SQL = """
+            INSERT INTO task_k
+                (user_id, task_id, submitted_at, result, text, kekka,
+                 testcase_set_id)
+            VALUES (?, ?, now(), ?, ?, ?, ?)
+            """;
 
         try (Connection c = dataSource.getConnection();
             PreparedStatement ps = c.prepareStatement(SQL)){
@@ -233,9 +250,10 @@ System.out.println("出力終了");
 
             ps.setString(1, loginService.getLoginUserId());
             ps.setInt(2, taskId);
-            ps.setBoolean(3, ok);
-            ps.setString(4,text);
-            ps.setString(5,Result);
+            ps.setBoolean(3, correct);
+            ps.setString(4, text);
+            ps.setString(5, result);
+            ps.setObject(6, testcaseSetId);
             ps.executeUpdate();
         }catch (SQLException e){
             System.out.println("うゆうゆチャンネル");
@@ -278,9 +296,13 @@ System.out.println("出力終了");
     }
 
     public void Judge(String path, String answerPath, String extension, int taskId) {
+        if (".sql".equalsIgnoreCase(extension)) {
+            judgeSql(path, taskId);
+            return;
+        }
         if (!".java".equalsIgnoreCase(extension)
                 && !".py".equalsIgnoreCase(extension)) {
-            Judge(path, answerPath, extension);
+            akino("", "対応していないファイル形式です: " + extension, false, taskId);
             return;
         }
 
@@ -295,7 +317,9 @@ System.out.println("出力終了");
 
         try {
             String answerCode = loadAnswerSource(taskId, answerPath);
-            List<StoredTestcase> testcases = loadTestcases(taskId);
+            Long testcaseSetId = loadLatestTestcaseSetId(taskId);
+            List<StoredTestcase> testcases =
+                    loadTestcases(taskId, testcaseSetId);
             List<StoredTestcase> casesToRun = testcases.isEmpty()
                     ? List.of(new StoredTestcase(List.of(), "", null))
                     : testcases;
@@ -327,7 +351,7 @@ System.out.println("出力終了");
                 }
             }
 
-            akino(sourceCode, result.toString(), correct, taskId);
+            akino(sourceCode, result.toString(), correct, taskId, testcaseSetId);
             System.out.println(correct ? "正解！！" : "不正解！！");
         } catch (SQLException | IOException e) {
             e.printStackTrace();
@@ -336,6 +360,139 @@ System.out.println("出力終了");
         } catch (RuntimeException e) {
             e.printStackTrace();
             akino(sourceCode, e.getMessage(), false, taskId);
+        }
+    }
+
+    private void judgeSql(String studentPath, int taskId) {
+        String studentSql;
+        String answerSql;
+        try {
+            studentSql = java.nio.file.Files.readString(
+                    java.nio.file.Path.of(studentPath), StandardCharsets.UTF_8);
+            answerSql = loadAnswerSource(taskId, "");
+        } catch (IOException | SQLException e) {
+            akino("", "SQLファイルを読み込めませんでした: " + e.getMessage(),
+                    false, taskId);
+            return;
+        }
+
+        try {
+            String keyword = firstSqlKeyword(studentSql);
+            switch (keyword) {
+                case "CREATE", "DROP" -> {
+                    SqlDdlGrader.DdlResult result =
+                            sqlDdlGrader.grade(studentSql, answerSql);
+                    akino(
+                            studentSql,
+                            result.submittedSchema()
+                                    + "\n模範解答:\n" + result.answerSchema(),
+                            result.correct(),
+                            taskId);
+                }
+                case "SELECT" -> gradeSqlSelect(
+                        studentSql, answerSql, taskId);
+                case "INSERT" -> gradeSqlMutation(
+                        studentSql, answerSql, "user_m", true, taskId);
+                case "DELETE" -> gradeSqlMutation(
+                        studentSql, answerSql, "user_d", false, taskId);
+                default -> akino(
+                        studentSql,
+                        "未対応のSQL文です: " + keyword,
+                        false,
+                        taskId);
+            }
+        } catch (SQLException | RuntimeException e) {
+            akino(studentSql, "SQLの採点に失敗しました: " + e.getMessage(),
+                    false, taskId);
+        }
+    }
+
+    private String firstSqlKeyword(String sql) {
+        String remaining = sql;
+        while (true) {
+            remaining = remaining.stripLeading();
+            if (remaining.startsWith("--")) {
+                int lineEnd = remaining.indexOf('\n');
+                remaining = lineEnd < 0 ? "" : remaining.substring(lineEnd + 1);
+            } else if (remaining.startsWith("/*")) {
+                int commentEnd = remaining.indexOf("*/", 2);
+                remaining = commentEnd < 0
+                        ? ""
+                        : remaining.substring(commentEnd + 2);
+            } else {
+                break;
+            }
+        }
+        String[] tokens = remaining.split("\\s+", 2);
+        return tokens.length == 0
+                ? ""
+                : tokens[0].replace(";", "").toUpperCase(java.util.Locale.ROOT);
+    }
+
+    private void gradeSqlSelect(
+            String studentSql,
+            String answerSql,
+            int taskId) throws SQLException {
+        List<Map<String, Object>> actual = selectSql(studentSql);
+        List<Map<String, Object>> expected = selectSql(answerSql);
+        akino(
+                studentSql,
+                actual.toString(),
+                actual.equals(expected),
+                taskId);
+    }
+
+    private List<Map<String, Object>> selectSql(String sql) throws SQLException {
+        try (Connection connection = dataSource.getConnection();
+                Statement statement = connection.createStatement();
+                ResultSet result = statement.executeQuery(sql)) {
+            return ResultTable(result);
+        }
+    }
+
+    private void gradeSqlMutation(
+            String studentSql,
+            String answerSql,
+            String tableName,
+            boolean insert,
+            int taskId) throws SQLException {
+        List<Map<String, Object>> actual =
+                mutationSql(studentSql, tableName, insert);
+        List<Map<String, Object>> expected =
+                mutationSql(answerSql, tableName, insert);
+        akino(
+                studentSql,
+                actual.toString(),
+                actual.equals(expected),
+                taskId);
+    }
+
+    private List<Map<String, Object>> mutationSql(
+            String sql,
+            String tableName,
+            boolean insert) throws SQLException {
+        try (Connection connection = dataSource.getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                List<Map<String, Object>> before;
+                try (Statement statement = connection.createStatement();
+                        ResultSet result = statement.executeQuery(
+                                "SELECT * FROM " + tableName)) {
+                    before = ResultTable(result);
+                }
+                try (Statement statement = connection.createStatement()) {
+                    statement.executeUpdate(sql);
+                }
+                List<Map<String, Object>> after;
+                try (Statement statement = connection.createStatement();
+                        ResultSet result = statement.executeQuery(
+                                "SELECT * FROM " + tableName)) {
+                    after = ResultTable(result);
+                }
+                return CompareTable(before, after, insert);
+            } finally {
+                connection.rollback();
+            }
         }
     }
 
@@ -364,7 +521,26 @@ System.out.println("出力終了");
                 java.nio.file.Path.of(answerPath), StandardCharsets.UTF_8);
     }
 
-    private List<StoredTestcase> loadTestcases(int taskId)
+    private Long loadLatestTestcaseSetId(int taskId) throws SQLException {
+        String sql = """
+            SELECT ts.testcase_set_id
+            FROM task_testcase_set ts
+            JOIN task_answer_file af
+                ON af.answer_file_id = ts.answer_file_id
+            WHERE af.task_id = ?
+            ORDER BY ts.version DESC, ts.testcase_set_id DESC
+            LIMIT 1
+            """;
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, taskId);
+            try (ResultSet result = statement.executeQuery()) {
+                return result.next() ? result.getLong("testcase_set_id") : null;
+            }
+        }
+    }
+
+    private List<StoredTestcase> loadTestcases(int taskId, Long testcaseSetId)
             throws SQLException, IOException {
         List<StoredTestcase> testcases = new ArrayList<>();
         String sql = """
@@ -373,12 +549,21 @@ System.out.println("出力終了");
             JOIN task_answer_file af
                 ON af.answer_file_id = tc.answer_file_id
             WHERE af.task_id = ?
+              AND (
+                  tc.testcase_set_id = CAST(? AS BIGINT)
+                  OR (
+                      CAST(? AS BIGINT) IS NULL
+                      AND tc.testcase_set_id IS NULL
+                  )
+              )
             ORDER BY tc.sort_order
             """;
 
         try (Connection connection = dataSource.getConnection();
                 PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, taskId);
+            statement.setObject(2, testcaseSetId);
+            statement.setObject(3, testcaseSetId);
             try (ResultSet rows = statement.executeQuery()) {
                 while (rows.next()) {
                     List<String> arguments = objectMapper.readValue(

@@ -35,6 +35,22 @@ class ProgramExecutionServiceTest {
     }
 
     @Test
+    void executesJavaWithThreeArguments() {
+        String source = """
+            public class Main {
+                public static void main(String[] args) {
+                    System.out.print(args[0] + args[1] + args[2]);
+                }
+            }
+            """;
+
+        String output = executionService.execute(
+                source, "java", List.of("こんにちは", "9", "3"), "");
+
+        assertEquals("こんにちは93", output);
+    }
+
+    @Test
     void executesJavaStatementSnippet() {
         String output = executionService.execute(
                 "System.out.println(\"snippet\");", "java", List.of(), "");

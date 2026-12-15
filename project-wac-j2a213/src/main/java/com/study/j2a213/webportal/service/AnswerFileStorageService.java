@@ -77,6 +77,18 @@ public class AnswerFileStorageService {
                 nendo + "年", classId, subject, taskName, submissionFileName);
     }
 
+    public Path resolveTaskDirectory(
+            int nendo,
+            String classId,
+            String subject,
+            String taskName) {
+        validateNendo(nendo);
+        validateClassId(classId);
+        validatePathSegment(subject, "科目名");
+        validatePathSegment(taskName, "課題名");
+        return resolveUnderRoot(nendo + "年", classId, subject, taskName);
+    }
+
     public String relativeAnswerFilePath(
             int nendo,
             String classId,

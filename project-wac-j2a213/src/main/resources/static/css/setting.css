@@ -31,6 +31,80 @@ body.setting-page {
     font-size: 1.35rem;
 }
 
+.setting-header-actions,
+.confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.secondary-button,
+.danger-button {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid #d0d5dd;
+    border-radius: 7px;
+    background: #fff;
+    color: #344054;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.secondary-button:hover:not(:disabled) {
+    background: #f2f4f7;
+}
+
+.secondary-button:focus-visible,
+.danger-button:focus-visible {
+    outline: 3px solid #84adff;
+    outline-offset: 2px;
+}
+
+.secondary-button:disabled,
+.danger-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.danger-button {
+    border-color: #b42318;
+    background: #b42318;
+    color: #fff;
+}
+
+.danger-button:hover:not(:disabled) {
+    background: #912018;
+}
+
+.confirm-dialog {
+    width: min(calc(100% - 32px), 440px);
+    padding: 24px;
+    border: 1px solid #d0d5dd;
+    border-radius: 12px;
+    color: #1d2939;
+    box-shadow: 0 16px 48px rgb(16 24 40 / 20%);
+}
+
+.confirm-dialog::backdrop {
+    background: rgb(16 24 40 / 48%);
+}
+
+.confirm-dialog h2 {
+    margin: 0 0 12px;
+    font-size: 1.15rem;
+}
+
+.confirm-dialog p {
+    margin: 0 0 22px;
+    line-height: 1.6;
+}
+
+.confirm-actions {
+    justify-content: flex-end;
+}
+
 .setting-main {
     width: min(calc(100% - 32px), 760px);
     margin: 32px auto;
@@ -102,7 +176,7 @@ body.setting-page {
     font-size: 0.85rem;
 }
 
-.file-picker,
+.folder-picker,
 .primary-button {
     display: inline-flex;
     min-height: 42px;
@@ -118,12 +192,12 @@ body.setting-page {
     cursor: pointer;
 }
 
-.file-picker:hover,
+.folder-picker:hover,
 .primary-button:hover:not(:disabled) {
     background: #1849a9;
 }
 
-.file-picker:focus-visible,
+.folder-picker:focus-visible,
 .primary-button:focus-visible,
 #taskClass:focus-visible {
     outline: 3px solid #84adff;
@@ -162,11 +236,21 @@ body.setting-page {
 
 @media (max-width: 520px) {
     .setting-header {
+        align-items: flex-start;
+        flex-direction: column;
         padding: 14px 16px;
     }
 
     .setting-header h1 {
         font-size: 1.15rem;
+    }
+
+    .setting-header-actions {
+        width: 100%;
+    }
+
+    .setting-header-actions button {
+        flex: 1;
     }
 
     .setting-main {

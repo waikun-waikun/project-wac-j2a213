@@ -131,6 +131,8 @@ public class ProgramExecutionService {
         List<String> runCommand = new ArrayList<>();
         runCommand.add(resolveJavaTool("java"));
         runCommand.add("-Dfile.encoding=UTF-8");
+        runCommand.add("-Dstdout.encoding=UTF-8");
+        runCommand.add("-Dstderr.encoding=UTF-8");
         runCommand.add("-cp");
         runCommand.add(workDirectory.toString());
         runCommand.add(qualifiedClassName);
