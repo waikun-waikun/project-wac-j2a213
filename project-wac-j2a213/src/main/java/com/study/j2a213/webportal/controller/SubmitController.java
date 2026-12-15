@@ -67,7 +67,7 @@ public class SubmitController {
     public String submission_teacher(Model model) {
         // テストデータなのですっ
         String user_id = "t00000001";
-        int nendo = 2026;
+        int nendo = 2025;
 
         List<Map<String, Object>> classList = submitRepository.getClassList(user_id, nendo);
 
@@ -88,8 +88,6 @@ public class SubmitController {
         List<Map<String, Object>> resultList = submitRepository.getResultList(user_id, nendo);
 
         model.addAttribute("results", resultList);
-
-        System.out.println(resultList);
 
         return "submission_teacher";
     }
