@@ -2,7 +2,7 @@
         border-bottom:2px solid #676363;
         padding-bottom:3px;
         width:100%;
-        height:75px;
+        height:65px;
     }
     
     .v-middle {
@@ -11,7 +11,14 @@
         width: 120px; 
         height:35px;
         position: relative; 
-        bottom: 60px;
+        bottom: 80px;
+    }
+
+    .takasa {
+        vertical-align: middle; 
+        display: inline-block; 
+        position: relative; 
+        bottom: 20px;
     }
 
     .example {
@@ -207,4 +214,9 @@
         width: 200px; 
         height: 48px; 
         font-size: 20px; 
+    }
+
+    .header-logo {
+        width: 50px; /* ロゴの幅を50pxに */
+        height: 45px; /* 高さを自動調整 */
     }
