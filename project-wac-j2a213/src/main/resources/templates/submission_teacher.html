@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<header class="site-header">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link 
@@ -10,22 +10,41 @@
     />
     <title>クラス課題管理画面</title>
 
+    <!--
     <h1 class="head-text">クラス課題管理画面</h1>
     <div align="right">
         <form method="post" th:action="@{/sub_teisyutu}" class="v-middle">
             <button type="submit" class="head-btn">課題提出</button>
         </form>
-        <!--
+        
         <form method="get" th:action="" class="v-middle">
             <button type="submit" class="head-btn">戻る</button>
         </form>
-        -->
+        
         <form method="get" th:action="@{/sub_logout}" class="v-middle">
             <button type="submit" class="head-btn">ログアウト</button>
         </form>
     </div>
-</header>
+    -->
+</head>
 <body>
+
+    <header class="site-header">
+    <h1 class="takasa"><img
+        class="header-logo"
+        th:src="@{/img/common/YOSHINO.png}"
+        src="../static/img/common/YOSHINO.png"
+    />課題管理画面</h1>
+    <div align="right">
+        <form method="post" th:action="@{/sub_teisyutu}" class="v-middle">
+            <button type="submit" class="head-btn">課題提出</button>
+        </form>
+        <form method="get" th:action="@{/sub_logout}" class="v-middle">
+            <button type="submit" class="head-btn">ログアウト</button>
+        </form>
+    </div>
+    </header>
+    
     <div class="list-container">
         <ul id="class-list" class="class-list">
             <li th:each="class : ${classes}">
