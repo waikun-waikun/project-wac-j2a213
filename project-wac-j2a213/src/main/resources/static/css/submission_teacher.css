@@ -163,6 +163,10 @@
     background: rgba(160, 216, 239, 0.3);
 }
 
+#active3 {
+    background: rgba(160, 216, 239, 0.3);
+}
+
 .hidden {
     color: rgba(0, 0, 0, 0.3);
     height: 85%;
