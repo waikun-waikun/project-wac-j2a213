@@ -1,17 +1,38 @@
 <!DOCTYPE html>
 
 <html xmlns:th="http://thymeleaf.org">
-
-<header class="site-header">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link 
+            rel="icon" 
+            th:href="@{/img/common/YOSHINO.png}" 
+            href="../static/img/common/YOSHINO.png" 
+    />
     <link 
         rel="stylesheet" 
         th:href="@{/css/submission_mng.css}" 
         href="../static/css/submission_mng.css"
     />
     <title>課題管理画面</title>
-    <h1 class="head-text">課題管理画面</h1>
+
+    <!-- <div align="right">
+        <form method="post" th:action="@{/sub_teisyutu}" class="v-middle">
+            <button type="submit" class="head-btn">課題提出</button>
+        </form>
+        <form method="get" th:action="@{/sub_logout}" class="v-middle">
+            <button type="submit" class="head-btn">ログアウト</button>
+        </form>
+    </div> -->
+</head>
+<body>
+
+    <header class="site-header">
+    <h1 class="takasa"><img
+        class="header-logo"
+        th:src="@{/img/common/YOSHINO.png}"
+        src="../static/img/common/YOSHINO.png"
+    />課題管理画面</h1>
     <div align="right">
         <form method="post" th:action="@{/sub_teisyutu}" class="v-middle">
             <button type="submit" class="head-btn">課題提出</button>
@@ -20,8 +41,8 @@
             <button type="submit" class="head-btn">ログアウト</button>
         </form>
     </div>
-</header>
-<body>
+    </header>
+    
     <div class="list-container">
         <ul id="subject-list" class="subject-list">
             <li th:each="sub : ${subs}">
