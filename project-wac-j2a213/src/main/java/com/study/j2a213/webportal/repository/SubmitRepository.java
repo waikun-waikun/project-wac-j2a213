@@ -110,7 +110,7 @@ public class SubmitRepository {
         "SELECT class_id " +
         "FROM user_d " +
         "WHERE user_id = :user_id " +
-        "AND nendo = :nendo";
+        "AND nendo = nendo";
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);

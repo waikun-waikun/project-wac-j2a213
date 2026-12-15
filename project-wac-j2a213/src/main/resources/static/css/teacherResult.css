@@ -1,4 +1,4 @@
-/* ★追加：画面全体の高さを100vh（表示領域いっぱい）に固定し、縦並びにする */
+/* 画面全体の高さを100vhに固定し、縦並びにする */
 body.haba {
     width: 100%;
     height: 100vh;
@@ -10,17 +10,48 @@ body.haba {
     overflow: hidden; /* ページ全体のスクロールを禁止（中のボックスだけスクロールする） */
 }
 
+/* ヘッダー（左タイトル・中央Task.No・右ボタンを綺麗に並べるためFlexboxに調整） */
 .site-header {
     border-bottom: 2px solid #676363;
     padding-bottom: 3px;
     width: 100%;
     height: 65px;
-    flex-shrink: 0; /* ヘッダーの高さを固定 */
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.logo-circle {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #000;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.site-header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.task-no {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.header-actions {
+    display: flex;
+    gap: 8px;
 }
 
 .v-middle {
-    vertical-align: middle; 
-    display: inline-block; 
     width: 120px; 
     height: 35px; 
     position: relative; 
@@ -34,7 +65,7 @@ body.haba {
     bottom: 15px;
 }
 
-/* ★調整：残りの高さをすべて main が使う */
+/* 残りの高さをすべて main が使う */
 .main {
     width: 100%;
     max-width: 1300px;
@@ -43,29 +74,18 @@ body.haba {
     min-height: 0; /* Flexbox内で中身がはみ出すのを防ぐ重要プロパティ */
     display: flex;
     flex-direction: column;
-    gap: 12px; /* 上段と下段の隙間を少し詰める */
-}
-
-/* ★調整：上段（ソースコード）の比率を大きめ（flex: 2）にする */
-.container:first-child {
-    flex: 2;
-    min-height: 0;
-}
-
-/* ★調整：下段（出力結果）の比率を小さめ（flex: 1）にする */
-.container:last-child {
-    flex: 1;
-    min-height: 0;
 }
 
 .container {
     display: flex;
     gap: 50px;
     width: 100%;
+    flex: 1;
+    min-height: 0;
     margin-top: 12px;
 }
 
-/* 左側の「タブ＋枠」 */
+/* 左側：提出ソースコード（タブ＋枠） */
 .code-section {
     flex: 1;
     min-width: 0;
@@ -74,15 +94,26 @@ body.haba {
     flex-direction: column;
 }
 
-/* 右側の枠（タブの高さ分だけ下げて水平を揃える） */
-.container > .box,
-.container > .result-box {
+/* 右側：模範出力結果と生徒出力結果を上下に並べるエリア */
+.right-section {
     flex: 1;
     min-width: 0;
-    margin-top: 30px;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px; /* 上の枠と下の枠の隙間 */
 }
 
-/* ★調整：固定の height(330px/150px) を外し、親の高さに合わせて自動伸縮させる */
+/* 右側の各出力ブロック（タブ＋枠） */
+.output-section {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 親の高さに合わせて自動伸縮させるボックス */
 .box,
 .result-box {
     width: 100%;
@@ -92,6 +123,7 @@ body.haba {
     overflow-y: auto; /* 中身が多いときだけ枠内がスクロールする */
     box-sizing: border-box;
     padding: 4px 12px;
+    background-color: #ffffff;
 }
 
 /* 見出しの余白を少し詰めてスペースを有効活用 */
@@ -99,6 +131,13 @@ body.haba {
 .result-box h2 {
     margin: 6px 0;
     font-size: 16px;
+}
+
+.box pre,
+.result-box pre {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-all;
 }
 
 /* 戻るボタン（一番下に固定表示） */

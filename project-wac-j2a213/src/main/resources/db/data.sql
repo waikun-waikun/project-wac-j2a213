@@ -110,7 +110,7 @@ VALUES
     1,
     1,
     'Practice1_ans.java',
-    '2026年/J2A1/解答/Practice1_ans.java',
+    'answers/2026/J2A1/Java/Practice1_ans.java',
     'import java.util.Scanner;
 
 public class Practice1_ans {
@@ -126,7 +126,7 @@ public class Practice1_ans {
     2,
     2,
     'Practice2_ans.java',
-    '2026年/J2A1/解答/Practice2_ans.java',
+    'answers/2026/J2A1/Java/Practice2_ans.java',
     'import java.util.Scanner;
 
 public class Practice2_ans {
@@ -143,7 +143,7 @@ public class Practice2_ans {
     3,
     3,
     'Practice1_ans.py',
-    '2026年/J2A1/解答/Practice1_ans.py',
+    'answers/2026/J2A1/Python/Practice1_ans.py',
     'a = int(input())
 b = int(input())
 
@@ -154,7 +154,7 @@ print(a * b)
     4,
     4,
     'Practice1_ans.java',
-    '2026年/J2A2/解答/Practice1_ans.java',
+    'answers/2026/J2A2/Java/Practice1_ans.java',
     'import java.util.Scanner;
 public class Practice1_ans {
     public static void main(String[] args) {
@@ -173,7 +173,7 @@ public class Practice1_ans {
     5,
     5,
     'Practice1_ans.sql',
-    '2026年/J2A2/解答/Practice1_ans.sql',
+    'answers/2026/J2A2/SQL/Practice1_ans.sql',
     'SELECT employee_id, employee_name
 FROM employee
 WHERE department_id = 10
@@ -184,7 +184,7 @@ ORDER BY employee_id;
     6,
     6,
     'Practice1_ans.java',
-    '2025年/J2A1/解答/Practice1_ans.java',
+    'answers/2025/J2A1/Java/Practice1_ans.java',
     'import java.util.Scanner;
 
 public class Practice1_ans {

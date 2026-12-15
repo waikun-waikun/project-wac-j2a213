@@ -125,8 +125,9 @@ async function loadStudentSubmission() {
       testCases.forEach((tc, index) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        const caseNum = tc.sort_order != null ? tc.sort_order : index + 1;
-        btn.textContent = tc.is_public === false ? `ケース${caseNum}` : `ケース${caseNum}`;
+        
+        btn.textContent = `ケース${index + 1}`;
+        
         btn.className = 'version-tab-btn';
         btn.onclick = () => {
           currentCaseIndex = index;
@@ -135,6 +136,7 @@ async function loadStudentSubmission() {
         resultTabContainer.appendChild(btn);
       });
     }
+
 
     updateDisplay();
 

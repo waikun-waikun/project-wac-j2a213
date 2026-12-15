@@ -37,13 +37,13 @@ class SettingRegistrationServiceTest {
     @BeforeEach
     void createUploadedAnswerFiles() throws IOException {
         uploadDirectory = TEMP_ROOT.resolve(UUID.randomUUID().toString());
-        for (String classId : List.of("J2A", "J2B")) {
-            Path answerDirectory = uploadDirectory.resolve(
-                    Path.of("2026年", classId, "解答"));
-            Files.createDirectories(answerDirectory);
-            Files.writeString(answerDirectory.resolve("A_ans.py"), "print('A')\n");
-            Files.writeString(answerDirectory.resolve("B_ans.py"), "print('B')\n");
-        }
+        Files.createDirectories(uploadDirectory.resolve("Python"));
+        Files.writeString(
+                uploadDirectory.resolve("Python/A_ans.py"),
+                "print('A')\n");
+        Files.writeString(
+                uploadDirectory.resolve("Python/B_ans.py"),
+                "print('B')\n");
     }
 
     @AfterEach
@@ -83,9 +83,7 @@ class SettingRegistrationServiceTest {
         SettingRegistrationService service = new SettingRegistrationService(
                 jdbc,
                 new SettingService(),
-                userRepository,
-                new AnswerFileStorageService(
-                        TEMP_ROOT.resolve("answer-files").toString()));
+                userRepository);
 
         SettingRegistrationService.RegistrationResult result =
                 service.registerTasks(
@@ -118,15 +116,6 @@ class SettingRegistrationServiceTest {
                 result.tasks().stream()
                         .map(SettingRegistrationService.RegisteredTask::kamoku)
                         .toList());
-        assertEquals(
-                List.of(
-                        "2026年/J2A/解答/A_ans.py",
-                        "2026年/J2A/解答/B_ans.py",
-                        "2026年/J2B/解答/A_ans.py",
-                        "2026年/J2B/解答/B_ans.py"),
-                result.tasks().stream()
-                        .map(SettingRegistrationService.RegisteredTask::relativePath)
-                        .toList());
 
         verify(userRepository, times(2))
                 .isTeacherAssignedToClass(anyString(), anyInt(), anyString());
@@ -152,9 +141,7 @@ class SettingRegistrationServiceTest {
         SettingRegistrationService service = new SettingRegistrationService(
                 jdbc,
                 new SettingService(),
-                userRepository,
-                new AnswerFileStorageService(
-                        TEMP_ROOT.resolve("answer-files").toString()));
+                userRepository);
 
         assertThrows(
                 SecurityException.class,

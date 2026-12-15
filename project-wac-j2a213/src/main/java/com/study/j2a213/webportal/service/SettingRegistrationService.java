@@ -29,17 +29,14 @@ public class SettingRegistrationService {
     private final NamedParameterJdbcTemplate jdbc;
     private final SettingService settingService;
     private final UserRepository userRepository;
-    private final AnswerFileStorageService answerFileStorageService;
 
     public SettingRegistrationService(
             NamedParameterJdbcTemplate jdbc,
             SettingService settingService,
-            UserRepository userRepository,
-            AnswerFileStorageService answerFileStorageService) {
+            UserRepository userRepository) {
         this.jdbc = jdbc;
         this.settingService = settingService;
         this.userRepository = userRepository;
-        this.answerFileStorageService = answerFileStorageService;
     }
 
     @Transactional
@@ -99,21 +96,8 @@ public class SettingRegistrationService {
         List<RegisteredTask> registeredTasks = new ArrayList<>();
 
         for (ClassSelection selectedClass : normalizedClasses) {
-            List<AnswerFile> classAnswerFiles = answerFiles.stream()
-                    .filter(answerFile ->
-                            answerFile.nendo() == selectedClass.nendo()
-                                    && answerFile.classId().equalsIgnoreCase(
-                                            selectedClass.classId()))
-                    .toList();
-            if (classAnswerFiles.isEmpty()) {
-                throw new IllegalArgumentException(
-                        selectedClass.nendo() + "年/"
-                                + selectedClass.classId()
-                                + "/解答 に模範解答ファイルがありません。");
-            }
-
-            for (AnswerFile answerFile : classAnswerFiles) {
-                String subjectName = subjectName(answerFile.fileName());
+            for (AnswerFile answerFile : answerFiles) {
+                String subjectName = subjectName(answerFile.relativePath());
                 String taskName = taskName(answerFile.fileName());
                 SequenceKey sequenceKey = new SequenceKey(
                         selectedClass.nendo(),
@@ -146,9 +130,7 @@ public class SettingRegistrationService {
                 Map<String, Object> answerParams = new HashMap<>();
                 answerParams.put("task_id", taskId);
                 answerParams.put("file_name", answerFile.fileName());
-                answerParams.put(
-                        "file_path",
-                        answerFile.relativePath());
+                answerParams.put("file_path", answerFile.relativePath());
                 answerParams.put("source_code", answerFile.sourceCode());
 
                 jdbc.update("""
@@ -194,19 +176,19 @@ public class SettingRegistrationService {
         return nextNumber;
     }
 
-    private String subjectName(String fileName) {
-        int extensionSeparator = fileName.lastIndexOf('.');
-        if (extensionSeparator < 0) {
-            throw new IllegalArgumentException("ファイル形式を判定できません。");
+    private String subjectName(String relativePath) {
+        String[] segments = relativePath.split("/");
+        if (segments.length < 2 || segments[0].isBlank()) {
+            throw new IllegalArgumentException(
+                    "科目フォルダー内の模範解答ファイルを選択してください。");
         }
-        return switch (fileName.substring(extensionSeparator + 1)
-                .toLowerCase(java.util.Locale.ROOT)) {
-            case "java" -> "Java";
-            case "py" -> "Python";
-            case "sql" -> "SQL";
-            default -> throw new IllegalArgumentException(
-                    "対応していない模範解答ファイルです: " + fileName);
-        };
+
+        String subjectName = segments[0].trim();
+        if (subjectName.length() > 50) {
+            throw new IllegalArgumentException(
+                    "科目フォルダー名は50文字以内にしてください。");
+        }
+        return subjectName;
     }
 
     private String taskName(String fileName) {
@@ -247,21 +229,10 @@ public class SettingRegistrationService {
                 throw new IllegalArgumentException(
                         "同じパスのファイルが複数あります。");
             }
-            AnswerFileStorageService.AnswerLocation location =
-                    answerFileStorageService.parseUploadedAnswerPath(relativePath);
-            String storedRelativePath =
-                    answerFileStorageService.relativeAnswerFilePath(
-                            location.nendo(),
-                            location.classId(),
-                            location.fileName());
+            subjectName(relativePath);
             taskName(fileName);
             String sourceCode = Files.readString(normalizedPath, StandardCharsets.UTF_8);
-            answerFiles.add(new AnswerFile(
-                    location.nendo(),
-                    location.classId(),
-                    fileName,
-                    storedRelativePath,
-                    sourceCode));
+            answerFiles.add(new AnswerFile(fileName, relativePath, sourceCode));
         }
 
         answerFiles.sort(Comparator.comparing(AnswerFile::relativePath));
@@ -325,8 +296,6 @@ public class SettingRegistrationService {
     }
 
     private record AnswerFile(
-            int nendo,
-            String classId,
             String fileName,
             String relativePath,
             String sourceCode) {

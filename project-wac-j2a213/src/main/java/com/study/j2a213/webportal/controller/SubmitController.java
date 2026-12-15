@@ -89,6 +89,8 @@ public class SubmitController {
 
         model.addAttribute("results", resultList);
 
+        System.out.println(resultList);
+
         return "submission_teacher";
     }
 }

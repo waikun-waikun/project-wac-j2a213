@@ -50,9 +50,6 @@ function normalizeAnswerFiles(files) {
             fileName: file.fileName,
             filePath: file.filePath,
             extension: file.extension,
-            standardInputs: Array.isArray(file.standardInputs)
-                ? file.standardInputs
-                : [],
             nendo: file.nendo,
             classId: file.classId,
             kamoku: file.kamoku,
@@ -145,7 +142,7 @@ function renderTestcases(file) {
             stdinHeading.textContent = "標準入力";
             stdinHelp.className = "testcase-help";
             stdinHelp.textContent =
-                "標準入力は1行につき1つ入力してください。表示される対応先はソースを上から解析した参考情報です。条件分岐や繰り返しでは実行時の順序と異なる場合があります。";
+                "1行目からプログラムが標準入力から読む順に入力してください。JavaのScanner/BufferedReaderやPythonのinput()が読み取ります。各行がどの変数に入るかは、プログラムの読み取り順で決まります。";
             stdinRows.className = "testcase-stdin-rows";
             inputSection.appendChild(inputHeading);
             argumentGroup.appendChild(argumentHeading);
@@ -201,20 +198,11 @@ function renderTestcases(file) {
                 const lineInput = document.createElement("input");
                 const lineField = document.createElement("div");
                 const lineLabel = document.createElement("span");
-                const lineMapping = document.createElement("small");
                 const removeLine = document.createElement("button");
-                const usage = file.standardInputs[lineIndex];
 
                 row.className = "testcase-input-row";
                 lineField.className = "testcase-field";
                 lineLabel.textContent = "標準入力 行" + (lineIndex + 1);
-                lineMapping.className = "testcase-input-mapping";
-                lineMapping.textContent = usage
-                    ? "読み取り先: " + usage.sourceLine + "行目 " +
-                        usage.operation + (usage.variableName
-                            ? " → " + usage.variableName
-                            : "（代入先なし）")
-                    : "読み取り箇所を特定できません（未対応の書き方の場合があります）";
                 lineInput.type = "text";
                 lineInput.value = line;
                 lineInput.placeholder = "この行でプログラムに渡す値";
@@ -229,7 +217,6 @@ function renderTestcases(file) {
                     renderTestcases(file);
                 });
                 lineField.appendChild(lineLabel);
-                lineField.appendChild(lineMapping);
                 lineField.appendChild(lineInput);
                 row.appendChild(lineField);
                 row.appendChild(removeLine);
@@ -439,7 +426,7 @@ function toRequestBody() {
                 args: file.extension === "sql" ? [] : testcase.args,
                 stdin: file.extension === "sql"
                     ? testcase.stdin
-                    : (testcase.stdinLines || [testcase.stdin || ""]).join("\n") + "\n",
+                    : (testcase.stdinLines || [testcase.stdin || ""]).join("\n"),
                 expectedOutput: testcase.expectedOutput,
                 isPublic: testcase.isPublic
             };
