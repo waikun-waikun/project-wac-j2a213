@@ -10,6 +10,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
@@ -32,29 +33,29 @@ class SettingRegistrationServiceTest {
     private static final Path TEMP_ROOT =
             Path.of(System.getProperty("java.io.tmpdir"), "webportal-setting");
 
+    private Path storageRoot;
     private Path uploadDirectory;
+    private String tempId;
 
     @BeforeEach
-    void createUploadedAnswerFiles() throws IOException {
-        uploadDirectory = TEMP_ROOT.resolve(UUID.randomUUID().toString());
-        Files.createDirectories(uploadDirectory.resolve("Python"));
-        Files.writeString(
-                uploadDirectory.resolve("Python/A_ans.py"),
-                "print('A')\n");
-        Files.writeString(
-                uploadDirectory.resolve("Python/B_ans.py"),
-                "print('B')\n");
+    void createAnswerFiles() throws IOException {
+        storageRoot = Files.createTempDirectory("webportal-answer-storage");
+        tempId = UUID.randomUUID().toString();
+        uploadDirectory = TEMP_ROOT.resolve(tempId);
+        Files.createDirectories(uploadDirectory);
+        Files.writeString(uploadDirectory.resolve("A_ans.py"), "print('A')\n");
+        Files.writeString(uploadDirectory.resolve("B_ans.py"), "print('B')\n");
     }
 
     @AfterEach
-    void removeUploadedAnswerFiles() throws IOException {
-        if (uploadDirectory == null || !Files.exists(uploadDirectory)) {
-            return;
-        }
-
-        try (Stream<Path> paths = Files.walk(uploadDirectory)) {
-            for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) {
-                Files.deleteIfExists(path);
+    void removeAnswerFiles() throws IOException {
+        for (Path directory : List.of(storageRoot, uploadDirectory)) {
+            if (directory != null && Files.exists(directory)) {
+                try (Stream<Path> paths = Files.walk(directory)) {
+                    for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) {
+                        Files.deleteIfExists(path);
+                    }
+                }
             }
         }
     }
@@ -79,11 +80,17 @@ class SettingRegistrationServiceTest {
                 anyMap(),
                 eq(Integer.class)))
                 .thenReturn(101, 102, 103, 104);
+        when(jdbc.queryForObject(
+                contains("INSERT INTO task_answer_file"),
+                anyMap(),
+                eq(Integer.class)))
+                .thenReturn(201, 202, 203, 204);
 
         SettingRegistrationService service = new SettingRegistrationService(
                 jdbc,
-                new SettingService(),
-                userRepository);
+                userRepository,
+                new AnswerFileStorageService(
+                        storageRoot.toString()));
 
         SettingRegistrationService.RegistrationResult result =
                 service.registerTasks(
@@ -93,9 +100,14 @@ class SettingRegistrationServiceTest {
                                         2026, "J2A"),
                                 new SettingRegistrationService.ClassSelection(
                                         2026, "J2B")),
-                        uploadDirectory.getFileName().toString());
+                        tempId);
 
         assertEquals(4, result.tasks().size());
+        assertEquals(
+                List.of(201, 202, 203, 204),
+                result.tasks().stream()
+                        .map(SettingRegistrationService.RegisteredTask::answerFileId)
+                        .toList());
         assertEquals(
                 List.of(3, 4, 3, 4),
                 result.tasks().stream()
@@ -116,6 +128,23 @@ class SettingRegistrationServiceTest {
                 result.tasks().stream()
                         .map(SettingRegistrationService.RegisteredTask::kamoku)
                         .toList());
+        assertEquals(
+                List.of(
+                        "2026年/J2A/解答/A_ans.py",
+                        "2026年/J2A/解答/B_ans.py",
+                        "2026年/J2B/解答/A_ans.py",
+                        "2026年/J2B/解答/B_ans.py"),
+                result.tasks().stream()
+                        .map(SettingRegistrationService.RegisteredTask::relativePath)
+                        .toList());
+        assertEquals(
+                "print('A')\n",
+                Files.readString(storageRoot.resolve(
+                        Path.of("2026年", "J2A", "解答", "A_ans.py"))));
+        assertEquals(
+                "print('B')\n",
+                Files.readString(storageRoot.resolve(
+                        Path.of("2026年", "J2B", "解答", "B_ans.py"))));
 
         verify(userRepository, times(2))
                 .isTeacherAssignedToClass(anyString(), anyInt(), anyString());
@@ -125,7 +154,10 @@ class SettingRegistrationServiceTest {
                         anyMap(),
                         eq(Integer.class));
         verify(jdbc, times(4))
-                .update(contains("INSERT INTO task_answer_file"), anyMap());
+                .queryForObject(
+                        contains("INSERT INTO task_answer_file"),
+                        anyMap(),
+                        eq(Integer.class));
     }
 
     @Test
@@ -140,8 +172,9 @@ class SettingRegistrationServiceTest {
 
         SettingRegistrationService service = new SettingRegistrationService(
                 jdbc,
-                new SettingService(),
-                userRepository);
+                userRepository,
+                new AnswerFileStorageService(
+                        storageRoot.toString()));
 
         assertThrows(
                 SecurityException.class,
@@ -149,6 +182,37 @@ class SettingRegistrationServiceTest {
                         "teacher1",
                         List.of(new SettingRegistrationService.ClassSelection(
                                 2026, "J2B")),
-                        uploadDirectory.getFileName().toString()));
+                        tempId));
+    }
+
+    @Test
+    void doesNotOverwriteAnExistingAnswerFile() throws IOException {
+        NamedParameterJdbcTemplate jdbc = mock(NamedParameterJdbcTemplate.class);
+        UserRepository userRepository = mock(UserRepository.class);
+        when(userRepository.isTeacherAssignedToClass(
+                "teacher1",
+                2026,
+                "J2A"))
+                .thenReturn(true);
+
+        Path existingFile = storageRoot.resolve(
+                Path.of("2026年", "J2A", "解答", "A_ans.py"));
+        Files.createDirectories(existingFile.getParent());
+        Files.writeString(existingFile, "existing\n");
+
+        SettingRegistrationService service = new SettingRegistrationService(
+                jdbc,
+                userRepository,
+                new AnswerFileStorageService(storageRoot.toString()));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> service.registerTasks(
+                        "teacher1",
+                        List.of(new SettingRegistrationService.ClassSelection(
+                                2026, "J2A")),
+                        tempId));
+        assertEquals("existing\n", Files.readString(existingFile));
+        verifyNoInteractions(jdbc);
     }
 }

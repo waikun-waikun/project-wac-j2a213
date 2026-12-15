@@ -37,7 +37,7 @@ public class TestcaseController {
 
     @GetMapping("/Setting/testcases/files")
     public ResponseEntity<Map<String, Object>> listAnswerFiles(
-            @RequestParam("tempId") String tempId) {
+            @RequestParam("answerFileIds") List<Integer> answerFileIds) {
         if (!loginService.isLogin()) {
             return failure(HttpStatus.UNAUTHORIZED, "ログインしてください。");
         }
@@ -46,7 +46,7 @@ public class TestcaseController {
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
             response.put("files", testcaseService.listAnswerFiles(
-                    tempId, loginService.getLoginUserId()));
+                    answerFileIds, loginService.getLoginUserId()));
             return ResponseEntity.ok(response);
         } catch (SecurityException e) {
             return failure(HttpStatus.FORBIDDEN, e.getMessage());

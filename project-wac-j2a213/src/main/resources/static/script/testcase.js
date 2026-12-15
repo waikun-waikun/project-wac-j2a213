@@ -13,7 +13,12 @@ const testcaseList = document.getElementById("testcaseList");
 const resultMessage = document.getElementById("resultMessage");
 const runAnswerButton = document.getElementById("runAnswerButton");
 const saveTestcasesButton = document.getElementById("saveTestcasesButton");
-const tempId = new URLSearchParams(window.location.search).get("tempId");
+const answerFileIds = new URLSearchParams(window.location.search)
+    .getAll("answerFileIds")
+    .map(Number)
+    .filter(function (answerFileId) {
+        return Number.isInteger(answerFileId) && answerFileId > 0;
+    });
 
 let answerFiles = [];
 let selectedFileIndex = -1;
@@ -537,18 +542,20 @@ saveTestcasesButton.addEventListener("click", saveTestcases);
 runAnswerButton.addEventListener("click", generateExpectedOutputs);
 
 async function loadFiles() {
-    if (!tempId) {
-        uploadInfo.textContent = "アップロード情報が指定されていません。";
+    if (answerFileIds.length === 0) {
+        uploadInfo.textContent = "課題登録情報が指定されていません。";
         resultMessage.textContent =
-            "課題設定画面から模範解答ファイルを登録してください。";
+            "課題設定画面から課題を登録してください。";
         renderAnswerFiles([]);
         return;
     }
 
-    uploadInfo.textContent = "登録済みファイルを取得しています...";
+    uploadInfo.textContent = "登録した模範解答ファイルを取得しています...";
     try {
         const url = new URL(FILE_LIST_URL);
-        url.searchParams.set("tempId", tempId);
+        answerFileIds.forEach(function (answerFileId) {
+            url.searchParams.append("answerFileIds", answerFileId);
+        });
         const response = await fetch(url, { credentials: "include" });
         const result = await response.json();
         if (!response.ok || !result.success) {
@@ -556,14 +563,15 @@ async function loadFiles() {
         }
 
         const files = normalizeAnswerFiles(result.files);
-        uploadInfo.textContent = "登録済みの模範解答ファイル: " + files.length + "件";
+        uploadInfo.textContent =
+            "今回登録した模範解答ファイル: " + files.length + "件";
         renderAnswerFiles(files);
         resultMessage.textContent = files.length > 0
             ? "テストケースを設定するファイルを選択してください。"
-            : "このアップロードに対応する登録済みファイルがありません。";
+            : "登録した模範解答ファイルを取得できませんでした。";
     } catch (error) {
         console.error(error);
-        uploadInfo.textContent = "アップロード情報を取得できませんでした。";
+        uploadInfo.textContent = "課題登録情報を取得できませんでした。";
         resultMessage.textContent =
             error.message || "通信中にエラーが発生しました。";
         renderAnswerFiles([]);
