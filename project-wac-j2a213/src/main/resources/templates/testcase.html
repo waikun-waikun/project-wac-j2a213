@@ -3,12 +3,18 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <link rel="icon" th:href="@{/img/common/YOSHINO.png}" href="../static/img/common/YOSHINO.png" />
     <link
         rel="stylesheet"
         th:href="@{/css/teisyutu.css}"
         href="../static/css/teisyutu.css"
+    >
+    <link
+        rel="stylesheet"
+        th:href="@{/css/testcase.css}"
+        href="../static/css/testcase.css"
     >
 
     <title>テストケース設定画面</title>
@@ -145,18 +151,27 @@
             margin-top: 16px;
         }
 
-        .takasa {
-            vertical-align: middle; 
-            display: inline-block; 
-            position: relative; 
-            bottom: 20px;
-        }
-
     </style>
 </head>
 
-<body class="haba">
+<body class="testcase-page">
 
+<<<<<<< HEAD
+<header class="testcase-header">
+    <h1>
+        <img
+            class="header-logo"
+            th:src="@{/img/common/YOSHINO.png}"
+            src="../static/img/common/YOSHINO.png"
+            alt=""
+        >
+        テストケース設定
+    </h1>
+    <nav class="testcase-header-actions" aria-label="ページ操作">
+        <button type="button" class="testcase-nav-button"
+                data-navigation-path="/Setting">
+            課題設定に戻る
+=======
 <header class="site-header">
           <h1 class="takasa"><img
           class="header-logo"
@@ -173,13 +188,32 @@
         <button type="button" class="v-middle"
                 onclick="location.href='/Setting'">
             課題設定
+>>>>>>> 6fbb4c07c9c224333e784de1de48a90e6cd00856
         </button>
-
-        <button type="button" class="v-middle">
+        <button type="button" class="testcase-nav-button"
+                data-navigation-path="/submission_teacher">
+            課題管理画面
+        </button>
+        <button type="button" class="testcase-nav-button"
+                data-navigation-path="/logout">
             ログアウト
         </button>
-    </div>
+    </nav>
 </header>
+
+<dialog id="discardDialog" class="testcase-confirm-dialog"
+        aria-labelledby="discardTitle" aria-describedby="discardMessage">
+    <h2 id="discardTitle">操作の破棄</h2>
+    <p id="discardMessage">現在行っている操作が破棄されます。よろしいですか？</p>
+    <div class="testcase-confirm-actions">
+        <button type="button" id="discardCancelButton" class="testcase-nav-button">
+            キャンセル
+        </button>
+        <button type="button" id="discardConfirmButton" class="testcase-danger-button">
+            OK
+        </button>
+    </div>
+</dialog>
 
 <main class="example">
 
@@ -245,7 +279,8 @@
             テストケースを最大5件設定できます。Java・Pythonは複数のコマンドライン引数と、
             行ごとに追加できる標準入力、
             SQLはテスト用データ（初期化SQL）を設定します。Java・Pythonは模範解答を実行して
-            期待出力を生成できます。設定はファイルごとに保存されます。
+            期待出力を生成できます。テストケースが不要な課題は0件のまま完了できます。
+            SQLは自動実行できないため、テスト用データと期待出力を手動で設定してください。
         </p>
 
         <div id="testcaseList">
@@ -257,6 +292,9 @@
             </button>
             <button type="button" id="saveTestcasesButton" disabled>
                 テストケースを保存
+            </button>
+            <button type="button" id="finishTestcasesButton" disabled>
+                すべて確認して完了
             </button>
         </div>
     </section>
