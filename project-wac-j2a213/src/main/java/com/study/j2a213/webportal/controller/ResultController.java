@@ -35,9 +35,20 @@ public List<Map<String, Object>> searchOrders(@RequestBody Result request) {
     int nendo = request.getYearNo();
     int syusseki = Integer.parseInt(request.getStudentNo());
 
-    String[] taskParts = request.getTaskNo().split("_task");
+        String rawTaskNo = request.getTaskNo();
+    if (rawTaskNo == null) {
+        return new ArrayList<>();
+    }
+
+    String[] taskParts = rawTaskNo.split("_(task|Practice)");
+    if (taskParts.length < 2) {
+        System.err.println("想定外のtaskNo形式です: " + rawTaskNo);
+        return new ArrayList<>();
+    }
+
     String kamoku = taskParts[0];
     int kadaiNo = Integer.parseInt(taskParts[1]);
+
 
     List<Map<String, Object>> list = resultRepository.getResultList(
         nendo,
