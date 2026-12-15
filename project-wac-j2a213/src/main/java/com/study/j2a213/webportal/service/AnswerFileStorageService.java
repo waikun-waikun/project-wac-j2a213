@@ -1,8 +1,13 @@
 package com.study.j2a213.webportal.service;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
-import java.util.regex.Matcher;
+import java.util.Comparator;
+import java.util.List;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -12,7 +17,6 @@ public class AnswerFileStorageService {
 
     private static final Pattern ANSWER_FILE_NAME =
             Pattern.compile("(?i)^.+_ans\\.(java|py|sql)$");
-    private static final Pattern YEAR_FOLDER = Pattern.compile("^(\\d{4})年$");
     private static final Pattern CLASS_ID = Pattern.compile("[A-Za-z0-9_-]{1,32}");
 
     private final Path storageRoot;
@@ -26,10 +30,36 @@ public class AnswerFileStorageService {
             int nendo,
             String classId,
             String answerFileName) {
+        validateNendo(nendo);
         validateClassId(classId);
         validateAnswerFileName(answerFileName);
-        return resolveUnderRoot(
-                nendo + "年", classId, "解答", answerFileName);
+        return resolveAnswerDirectory(nendo, classId).resolve(answerFileName);
+    }
+
+    public Path resolveAnswerDirectory(int nendo, String classId) {
+        validateNendo(nendo);
+        validateClassId(classId);
+        return resolveUnderRoot(nendo + "年", classId, "解答");
+    }
+
+    public List<Path> findAnswerFiles(int nendo, String classId) throws IOException {
+        Path answerDirectory = resolveAnswerDirectory(nendo, classId);
+        if (!Files.isDirectory(answerDirectory, LinkOption.NOFOLLOW_LINKS)) {
+            return List.of();
+        }
+
+        try (Stream<Path> paths = Files.list(answerDirectory)) {
+            return paths
+                    .filter(path -> Files.isRegularFile(
+                            path, LinkOption.NOFOLLOW_LINKS))
+                    .filter(path -> ANSWER_FILE_NAME.matcher(
+                            path.getFileName().toString()).matches())
+                    .sorted(Comparator.comparing(
+                            (Path path) -> path.getFileName().toString(),
+                            String.CASE_INSENSITIVE_ORDER)
+                            .thenComparing(Path::toString))
+                    .toList();
+        }
     }
 
     public Path resolveStudentSubmissionPath(
@@ -38,6 +68,7 @@ public class AnswerFileStorageService {
             String subject,
             String taskName,
             String submissionFileName) {
+        validateNendo(nendo);
         validateClassId(classId);
         validatePathSegment(subject, "科目名");
         validatePathSegment(taskName, "課題名");
@@ -50,45 +81,10 @@ public class AnswerFileStorageService {
             int nendo,
             String classId,
             String answerFileName) {
+        validateNendo(nendo);
         validateClassId(classId);
         validateAnswerFileName(answerFileName);
         return nendo + "年/" + classId + "/解答/" + answerFileName;
-    }
-
-    public AnswerLocation parseUploadedAnswerPath(String relativePath) {
-        if (relativePath == null || relativePath.isBlank()) {
-            throw new IllegalArgumentException("解答ファイルの相対パスがありません。");
-        }
-
-        String normalized = relativePath.replace('\\', '/');
-        if (normalized.startsWith("/") || normalized.matches("^[A-Za-z]:.*")) {
-            throw new IllegalArgumentException("解答ファイルの相対パスが不正です。");
-        }
-
-        String[] segments = normalized.split("/", -1);
-        if (segments.length != 4
-                || segments[0].isBlank()
-                || segments[1].isBlank()
-                || !"解答".equals(segments[2])) {
-            throw new IllegalArgumentException(
-                    "年度/クラスID/解答/模範解答ファイル のフォルダー構成にしてください。");
-        }
-
-        Matcher yearMatcher = YEAR_FOLDER.matcher(segments[0]);
-        if (!yearMatcher.matches()) {
-            throw new IllegalArgumentException(
-                    "年度フォルダー名は「2026年」の形式にしてください。");
-        }
-
-        int nendo;
-        try {
-            nendo = Integer.parseInt(yearMatcher.group(1));
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("年度フォルダー名が正しくありません。", e);
-        }
-        validateClassId(segments[1]);
-        validateAnswerFileName(segments[3]);
-        return new AnswerLocation(nendo, segments[1], segments[3]);
     }
 
     private Path resolveUnderRoot(String... segments) {
@@ -102,6 +98,12 @@ public class AnswerFileStorageService {
             throw new IllegalArgumentException("保存先が許可されたフォルダー外です。");
         }
         return normalized;
+    }
+
+    private void validateNendo(int nendo) {
+        if (nendo < 2000 || nendo > 9999) {
+            throw new IllegalArgumentException("年度が正しくありません。");
+        }
     }
 
     private void validateClassId(String classId) {
@@ -127,8 +129,5 @@ public class AnswerFileStorageService {
                 || segment.contains("\\")) {
             throw new IllegalArgumentException(label + "が正しくありません。");
         }
-    }
-
-    public record AnswerLocation(int nendo, String classId, String fileName) {
     }
 }

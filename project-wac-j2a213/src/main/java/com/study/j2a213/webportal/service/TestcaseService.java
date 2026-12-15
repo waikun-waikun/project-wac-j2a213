@@ -1,17 +1,11 @@
 package com.study.j2a213.webportal.service;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.LinkOption;
-import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
-import java.util.regex.Pattern;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -27,10 +21,6 @@ import com.study.j2a213.webportal.repository.UserRepository;
 @Service
 public class TestcaseService {
 
-    private static final Path TEMP_ROOT =
-            Path.of(System.getProperty("java.io.tmpdir"), "webportal-setting");
-    private static final Pattern ANSWER_FILE_PATTERN =
-            Pattern.compile("(?i)^.+_ans\\.(java|py|sql)$");
     private static final int MAX_TESTCASES = 5;
 
     @Autowired
@@ -72,40 +62,22 @@ public class TestcaseService {
         }, answerFileId);
     }
 
-    public List<AnswerFileSummary> listAnswerFiles(String tempId, String userId) {
-        Path tempDirectory = resolveTempDirectory(tempId);
-        if (!Files.isDirectory(tempDirectory, LinkOption.NOFOLLOW_LINKS)) {
+    public List<AnswerFileSummary> listAnswerFiles(
+            List<Integer> answerFileIds,
+            String userId) {
+        if (answerFileIds == null
+                || answerFileIds.isEmpty()
+                || answerFileIds.stream().anyMatch(
+                        id -> id == null || id < 1)) {
             throw new IllegalArgumentException(
-                    "アップロード情報が見つからないか、有効期限が切れています。");
+                    "登録済みの模範解答ファイルが指定されていません。");
         }
 
-        List<Path> uploadedFiles;
-        try (var paths = Files.walk(tempDirectory)) {
-            uploadedFiles = paths
-                    .filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
-                    .filter(path -> ANSWER_FILE_PATTERN.matcher(
-                            path.getFileName().toString()).matches())
-                    .sorted(Comparator.comparing(path ->
-                            tempDirectory.relativize(path).toString()))
-                    .toList();
-        } catch (IOException e) {
-            throw new IllegalStateException("アップロードファイルを読み込めませんでした。", e);
-        }
-
-        List<AnswerFileRecord> records = findAnswerFiles();
-        List<AnswerFileSummary> answerFiles = new ArrayList<>();
-        for (Path uploadedFile : uploadedFiles) {
-            String relativePath = tempDirectory.relativize(uploadedFile)
-                    .toString()
-                    .replace("\\", "/");
-            for (AnswerFileRecord record : records) {
-                if (relativePath.equals(record.filePath())
-                        && isAuthorized(record, userId)) {
-                    answerFiles.add(record.summary());
-                }
-            }
-        }
-        return List.copyOf(answerFiles);
+        List<Integer> uniqueIds = answerFileIds.stream().distinct().toList();
+        return findAnswerFiles(uniqueIds).stream()
+                .filter(record -> isAuthorized(record, userId))
+                .map(AnswerFileRecord::summary)
+                .toList();
     }
 
     public AnswerFile getAnswerFile(int answerFileId, String userId) {
@@ -203,15 +175,16 @@ public class TestcaseService {
         return List.copyOf(outputs);
     }
 
-    private List<AnswerFileRecord> findAnswerFiles() {
+    private List<AnswerFileRecord> findAnswerFiles(List<Integer> answerFileIds) {
         return namedJdbc.query("""
             SELECT af.answer_file_id, af.file_name, af.file_path, af.source_code,
                    tm.nendo, tm.class_id, tm.kamoku, tm.kadai_name
             FROM task_answer_file af
             JOIN task_m tm ON tm.task_id = af.task_id
             WHERE tm.is_deleted = FALSE
+              AND af.answer_file_id IN (:answer_file_ids)
             ORDER BY af.file_path, af.answer_file_id
-            """, Map.of(), (rs, rowNum) -> new AnswerFileRecord(
+            """, Map.of("answer_file_ids", answerFileIds), (rs, rowNum) -> new AnswerFileRecord(
                 rs.getInt("answer_file_id"),
                 rs.getString("file_name"),
                 rs.getString("file_path"),
@@ -288,28 +261,6 @@ public class TestcaseService {
         } catch (IOException e) {
             throw new IllegalStateException("テストケースの引数を保存できませんでした。", e);
         }
-    }
-
-    private Path resolveTempDirectory(String tempId) {
-        if (tempId == null || tempId.isBlank()) {
-            throw new IllegalArgumentException("アップロード情報が指定されていません。");
-        }
-        String normalizedTempId;
-        try {
-            normalizedTempId = UUID.fromString(tempId).toString();
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("アップロード情報が正しくありません。", e);
-        }
-        if (!normalizedTempId.equalsIgnoreCase(tempId)) {
-            throw new IllegalArgumentException("アップロード情報が正しくありません。");
-        }
-
-        Path tempRoot = TEMP_ROOT.toAbsolutePath().normalize();
-        Path tempDirectory = tempRoot.resolve(normalizedTempId).normalize();
-        if (!tempDirectory.startsWith(tempRoot)) {
-            throw new IllegalArgumentException("アップロード情報が正しくありません。");
-        }
-        return tempDirectory;
     }
 
     private String extensionOf(String fileName) {

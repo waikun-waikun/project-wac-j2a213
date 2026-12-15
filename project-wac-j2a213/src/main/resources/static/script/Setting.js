@@ -1,44 +1,24 @@
-
-const UPLOAD_URL = "http://localhost:8080/Setting/folder-upload";
+const UPLOAD_URL = "http://localhost:8080/Setting/answer-upload";
 const TEACHER_CLASSES_URL = "http://localhost:8080/Setting/teacher-classes";
 const REGISTER_TASK_URL = "http://localhost:8080/Setting/register-task";
+const TARGET_PATTERN = /^.+_ans\.(java|py|sql)$/i;
 
 const dropZone = document.getElementById("dropZone");
-const folderInput = document.getElementById("folderInput");
+const answerFilesInput = document.getElementById("answerFilesInput");
 const uploadSummary = document.getElementById("uploadSummary");
 const targetList = document.getElementById("targetList");
 const resultMessage = document.getElementById("resultMessage");
 const teacherClassSelect = document.getElementById("taskClass");
 const teacherClassMessage = document.getElementById("teacherClassMessage");
-const uploadForm = document.getElementById("uploadForm");
+const registerTasksButton = document.getElementById("registerTasksButton");
 
-// 次画面への移動ボタン
-const nextStepArea = document.getElementById("nextStepArea");
-const nextStepButton = document.getElementById("nextStepButton");
-
-let currentTempId = null;
 let teacherClasses = [];
+let currentTempId = null;
+let isUploading = false;
 
-// 課題ファイルの判定条件
-const TARGET_PATTERN = /^.+_ans\.(java|py|sql)$/i;
-
-
-// 課題ファイルかどうか判定
-function isTargetFile(file) {
-    const relativePath = getRelativePath(file);
-    const fileName = relativePath.split("/").pop();
-
-    return TARGET_PATTERN.test(fileName);
-}
-
-
-// ファイルの相対パスを取得
-function getRelativePath(file) {
-    return (
-        file.relativePath ||
-        file.webkitRelativePath ||
-        file.name
-    ).replace(/\\/g, "/");
+function updateRegisterButton() {
+    registerTasksButton.disabled =
+        teacherClasses.length === 0 || !currentTempId || isUploading;
 }
 
 async function loadTeacherClasses() {
@@ -79,280 +59,174 @@ async function loadTeacherClasses() {
 
         teacherClassSelect.disabled = teacherClasses.length === 0;
         if (teacherClasses.length > 0) {
-            placeholder.selected = false;
             teacherClassSelect.options[1].selected = true;
         } else {
             placeholder.selected = true;
         }
         teacherClassMessage.textContent = teacherClasses.length > 0
-            ? "ログイン中の教師が担当しているクラスから選択してください。"
+            ? "登録先を選択してください。"
             : "登録可能な担当クラスがありません。";
-
+        updateRegisterButton();
     } catch (error) {
         console.error(error);
         teacherClassSelect.disabled = true;
         teacherClassMessage.textContent =
             error.message || "担当クラスを取得できませんでした。";
+        updateRegisterButton();
     }
 }
 
-
-// フォルダー選択
-folderInput.addEventListener("change", function () {
-
-    const files = Array.from(folderInput.files);
-
-    if (files.length > 0) {
-        uploadFolder(files);
-    }
-
-    folderInput.value = "";
-});
-
-
-// ドラッグ中
-dropZone.addEventListener("dragover", function (e) {
-    e.preventDefault();
-    dropZone.classList.add("is-dragover");
-});
-
-
-// ドラッグ領域から離れたとき
-dropZone.addEventListener("dragleave", function (e) {
-    e.preventDefault();
-
-    if (!dropZone.contains(e.relatedTarget)) {
-        dropZone.classList.remove("is-dragover");
-    }
-});
-
-
-// ドロップされたとき
-dropZone.addEventListener("drop", function (e) {
-
-    e.preventDefault();
-    dropZone.classList.remove("is-dragover");
-
-    const items = Array.from(e.dataTransfer.items);
-    const files = [];
-
-    const promises = items.map(function (item) {
-
-        const entry = item.webkitGetAsEntry();
-
-        if (entry) {
-            return readEntry(entry, "").then(function (result) {
-                files.push(...result);
-            });
-        }
-
-        const file = item.getAsFile();
-
-        if (file) {
-            files.push(file);
-        }
-
-        return Promise.resolve();
+function getTargetFiles(files) {
+    return files.filter(function (file) {
+        return TARGET_PATTERN.test(file.name);
     });
+}
 
-    Promise.all(promises)
-        .then(function () {
-
-            if (files.length === 0) {
-                resultMessage.textContent =
-                    "ファイルを取得できませんでした。";
-                return;
-            }
-
-            uploadFolder(files);
-        })
-        .catch(function (error) {
-            console.error(error);
-            resultMessage.textContent =
-                "フォルダー内のファイル取得に失敗しました。";
-        });
-});
-
-
-// フォルダー内のファイルを再帰的に取得
-function readEntry(entry, parentPath) {
-
+function readEntry(entry) {
     return new Promise(function (resolve, reject) {
-
         if (entry.isFile) {
-
             entry.file(function (file) {
-                file.relativePath = parentPath + file.name;
                 resolve([file]);
             }, reject);
-
-        } else if (entry.isDirectory) {
-
-            const reader = entry.createReader();
-            const allEntries = [];
-
-            function readAll() {
-
-                reader.readEntries(function (entries) {
-
-                    if (entries.length === 0) {
-
-                        Promise.all(
-                            allEntries.map(function (child) {
-                                return readEntry(
-                                    child,
-                                    parentPath + entry.name + "/"
-                                );
-                            })
-                        )
-                        .then(function (results) {
-                            resolve(results.flat());
-                        })
-                        .catch(reject);
-
-                    } else {
-
-                        allEntries.push(...entries);
-                        readAll();
-                    }
-
-                }, reject);
-            }
-
-            readAll();
-
-        } else {
-
-            resolve([]);
+            return;
         }
+
+        if (!entry.isDirectory) {
+            resolve([]);
+            return;
+        }
+
+        const reader = entry.createReader();
+        const entries = [];
+        function readAll() {
+            reader.readEntries(function (batch) {
+                if (batch.length > 0) {
+                    entries.push(...batch);
+                    readAll();
+                    return;
+                }
+
+                Promise.all(entries.map(readEntry)).then(function (results) {
+                    resolve(results.flat());
+                }).catch(reject);
+            }, reject);
+        }
+        readAll();
     });
 }
 
+async function filesFromDrop(dataTransfer) {
+    const items = Array.from(dataTransfer.items || []);
+    if (items.length === 0) {
+        return Array.from(dataTransfer.files || []);
+    }
 
-// 課題ファイルだけをサーバーへ送信
-async function uploadFolder(files) {
+    const results = await Promise.all(items.map(function (item) {
+        const entry = item.webkitGetAsEntry && item.webkitGetAsEntry();
+        if (entry) {
+            return readEntry(entry);
+        }
+        const file = item.getAsFile();
+        return Promise.resolve(file ? [file] : []);
+    }));
+    return results.flat();
+}
 
-    targetList.textContent = "";
-    uploadSummary.textContent = "";
-    resultMessage.textContent = "";
-
-    currentTempId = null;
-
-    // 前回のボタンを非表示にする
-    nextStepArea.hidden = true;
-
-    // ブラウザー側で課題ファイルだけ抽出
-    const targetFiles = files.filter(isTargetFile);
-
-    uploadSummary.textContent =
-        "確認したファイル：" + files.length + "件 / " +
-        "抽出された課題ファイル：" + targetFiles.length + "件";
-
-    // 課題ファイルが存在しない場合
-    if (targetFiles.length === 0) {
-
-        resultMessage.textContent =
-            "_ans が付いた課題ファイルは見つかりませんでした。";
-
+async function uploadFiles(files) {
+    if (isUploading) {
         return;
     }
 
-    // 抽出された課題ファイルだけ画面に表示
+    const targetFiles = getTargetFiles(files);
+    currentTempId = null;
+    targetList.textContent = "";
+    uploadSummary.textContent =
+        "選択 " + files.length + " 件 / 対象 " + targetFiles.length + " 件";
+    resultMessage.textContent = "";
+    updateRegisterButton();
+
+    if (targetFiles.length === 0) {
+        resultMessage.textContent =
+            "*_ans.java / *_ans.py / *_ans.sql ファイルを選択してください。";
+        return;
+    }
+
     targetFiles.forEach(function (file) {
-
-        const li = document.createElement("li");
-        li.textContent = getRelativePath(file);
-
-        targetList.appendChild(li);
+        const item = document.createElement("li");
+        item.textContent = file.name;
+        targetList.appendChild(item);
     });
-
-    resultMessage.textContent =
-        "課題ファイルだけをサーバーへ送信しています...";
 
     const formData = new FormData();
-
     targetFiles.forEach(function (file) {
-
-        formData.append("files", file);
-
-        formData.append(
-            "relativePaths",
-            getRelativePath(file)
-        );
+        formData.append("files", file, file.name);
     });
 
-    try {
+    isUploading = true;
+    dropZone.setAttribute("aria-busy", "true");
+    updateRegisterButton();
+    resultMessage.textContent = "ファイルを確認しています...";
 
+    try {
         const response = await fetch(UPLOAD_URL, {
             method: "POST",
+            credentials: "include",
             body: formData
         });
-
         const result = await response.json();
-
         if (!response.ok || !result.success) {
             throw new Error(
-                result.message || "課題ファイルの送信に失敗しました。"
+                result.message || "ファイルをアップロードできませんでした。"
             );
         }
 
         currentTempId = result.tempId;
-
-        // サーバー側の検査結果で一覧を更新
-        targetList.textContent = "";
-
-        result.targets.forEach(function (target) {
-
-            const li = document.createElement("li");
-            li.textContent = target.relativePath;
-
-            targetList.appendChild(li);
-        });
-
         uploadSummary.textContent =
-            "確認したファイル：" + files.length + "件 / " +
-            "送信した課題ファイル：" + result.receivedCount + "件 / " +
-            "サーバーで確認された課題ファイル：" + result.targetCount + "件";
-
-        if (result.targetCount === 0) {
-
-            resultMessage.textContent =
-                "サーバー側で課題ファイルを確認できませんでした。";
-
-        } else {
-
-            resultMessage.textContent =
-                "抽出が完了しました。内容を確認してください。";
-
-            // 次画面へのボタンを表示
-            nextStepArea.hidden = false;
-        }
-
+            "模範解答ファイル " + result.files.length + " 件";
+        resultMessage.textContent = "登録先を確認して「課題を登録」を押してください。";
     } catch (error) {
-
         console.error(error);
-
+        targetList.textContent = "";
+        currentTempId = null;
         resultMessage.textContent =
-            error.message || "通信中にエラーが発生しました。";
-
-        nextStepArea.hidden = true;
+            error.message || "ファイルをアップロードできませんでした。";
+    } finally {
+        isUploading = false;
+        dropZone.removeAttribute("aria-busy");
+        updateRegisterButton();
     }
 }
 
+answerFilesInput.addEventListener("change", function () {
+    uploadFiles(Array.from(answerFilesInput.files));
+    answerFilesInput.value = "";
+});
 
-// 次画面へ移動
-nextStepButton.addEventListener("click", function () {
+dropZone.addEventListener("dragover", function (event) {
+    event.preventDefault();
+    dropZone.classList.add("is-dragover");
+});
 
-    if (!currentTempId) {
-        resultMessage.textContent =
-            "一時保存IDが取得できていません。";
-        return;
+dropZone.addEventListener("dragleave", function (event) {
+    event.preventDefault();
+    if (!dropZone.contains(event.relatedTarget)) {
+        dropZone.classList.remove("is-dragover");
     }
+});
 
-    if (!uploadForm.reportValidity()) {
-        return;
+dropZone.addEventListener("drop", async function (event) {
+    event.preventDefault();
+    dropZone.classList.remove("is-dragover");
+    try {
+        const files = await filesFromDrop(event.dataTransfer);
+        await uploadFiles(files);
+    } catch (error) {
+        console.error(error);
+        resultMessage.textContent = "ドロップしたファイルを読み込めませんでした。";
     }
+});
 
+registerTasksButton.addEventListener("click", async function () {
     const selectedClasses = Array.from(teacherClassSelect.selectedOptions)
         .filter(function (option) {
             return option.value !== "";
@@ -366,48 +240,55 @@ nextStepButton.addEventListener("click", function () {
         resultMessage.textContent = "担当クラスを選択してください。";
         return;
     }
+    if (!currentTempId) {
+        resultMessage.textContent = "先に模範解答ファイルを選択してください。";
+        return;
+    }
 
-    nextStepButton.disabled = true;
-    resultMessage.textContent = "課題情報と模範解答を登録しています...";
+    registerTasksButton.disabled = true;
+    resultMessage.textContent = "課題を登録しています...";
 
-    fetch(REGISTER_TASK_URL, {
-        method: "POST",
-        credentials: "include",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            classes: selectedClasses.map(function (assignedClass) {
-                return {
-                    nendo: assignedClass.nendo,
-                    classId: assignedClass.classId
-                };
-            }),
-            tempId: currentTempId
-        })
-    })
-        .then(async function (response) {
-            const result = await response.json();
-
-            if (!response.ok || !result.success) {
-                throw new Error(
-                    result.message || "課題を登録できませんでした。"
-                );
-            }
-
-            return result;
-        })
-        .then(function (result) {
-            const url = new URL("testcase.html", window.location.href);
-            url.searchParams.set("tempId", currentTempId);
-            window.location.href = url.toString();
-        })
-        .catch(function (error) {
-            console.error(error);
-            resultMessage.textContent =
-                error.message || "課題登録中にエラーが発生しました。";
-            nextStepButton.disabled = false;
+    try {
+        const response = await fetch(REGISTER_TASK_URL, {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                classes: selectedClasses.map(function (assignedClass) {
+                    return {
+                        nendo: assignedClass.nendo,
+                        classId: assignedClass.classId
+                    };
+                }),
+                tempId: currentTempId
+            })
         });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "課題を登録できませんでした。"
+            );
+        }
+        if (
+            !Array.isArray(result.answerFileIds) ||
+            result.answerFileIds.length === 0
+        ) {
+            throw new Error("登録された模範解答ファイルがありません。");
+        }
+
+        const url = new URL("/testcase.html", window.location.origin);
+        result.answerFileIds.forEach(function (answerFileId) {
+            url.searchParams.append("answerFileIds", answerFileId);
+        });
+        window.location.href = url.toString();
+    } catch (error) {
+        console.error(error);
+        resultMessage.textContent =
+            error.message || "課題登録中にエラーが発生しました。";
+        updateRegisterButton();
+    }
 });
 
 loadTeacherClasses();

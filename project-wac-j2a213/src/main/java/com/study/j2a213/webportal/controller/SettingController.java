@@ -23,6 +23,6 @@ public class SettingController {
     @PostMapping("/Setting/upload")
     @ResponseBody
     public String handleLegacyFileUpload() {
-        return "単一ファイルのアップロードは終了しました。年度/クラスID/解答 のフォルダーを課題設定画面からアップロードしてください。";
+        return "課題設定画面で担当クラスを選択し、課題登録を実行してください。";
     }
 }
