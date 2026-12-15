@@ -10,7 +10,29 @@
 <body class="setting-page">
 <header class="setting-header">
     <h1>課題設定</h1>
+    <nav class="setting-header-actions" aria-label="ページ操作">
+        <button type="button" class="secondary-button" data-navigation-path="/submission_teacher">
+            課題管理画面
+        </button>
+        <button type="button" class="secondary-button" data-navigation-path="/logout">
+            ログアウト
+        </button>
+    </nav>
 </header>
+
+<dialog id="discardDialog" class="confirm-dialog" aria-labelledby="discardTitle"
+        aria-describedby="discardMessage">
+    <h2 id="discardTitle">操作の破棄</h2>
+    <p id="discardMessage">現在行っている操作が破棄されます。よろしいですか？</p>
+    <div class="confirm-actions">
+        <button type="button" id="discardCancelButton" class="secondary-button">
+            キャンセル
+        </button>
+        <button type="button" id="discardConfirmButton" class="danger-button">
+            OK
+        </button>
+    </div>
+</dialog>
 
 <main class="setting-main">
     <section class="setting-card" aria-labelledby="filesHeading">
