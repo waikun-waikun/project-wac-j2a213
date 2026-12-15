@@ -24,7 +24,12 @@
         vertical-align: middle; 
         display: inline-block; 
         position: relative; 
-        bottom: 15px;
+        bottom: 20px;
+    }
+
+    .Klinklang {
+        width:35px;
+        margin-right:8px;
     }
 
     .head-btn {
@@ -211,12 +216,6 @@
     .header-logo {
         width: 50px; /* ロゴの幅を50pxに */
         height: 45px; 
-        vertical-align:middle;
-    }
-
-    .settei {
-        width: 45px;
-        height:45px;
         vertical-align:middle;
     }
 
