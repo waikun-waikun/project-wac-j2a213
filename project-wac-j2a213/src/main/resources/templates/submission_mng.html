@@ -28,21 +28,27 @@
 <body>
 
     <header class="site-header">
-    <h1 class="takasa"><img
-        class="header-logo"
-        th:src="@{/img/common/YOSHINO.png}"
-        src="../static/img/common/YOSHINO.png"
-    />課題管理画面</h1>
-    <div align="right">
-        <form method="post" th:action="@{/sub_teisyutu}" class="v-middle">
-            <button type="submit" class="head-btn">課題提出</button>
-        </form>
-        <form method="get" th:action="@{/sub_logout}" class="v-middle">
-            <button type="submit" class="head-btn">ログアウト</button>
-        </form>
-    </div>
+        <h1 class="takasa"><img
+            class="header-logo"
+            th:src="@{/img/common/YOSHINO.png}"
+            src="../static/img/common/YOSHINO.png"
+        />課題管理画面</h1>
+        
+        <div align="right">
+            <form class="v-middle"><img
+                class="Klinklang"
+                th:src="@{/img/common/SETTEI.png}"
+                src="../static/img/common/SETTEI.png"
+            /></form>
+            <form method="post" th:action="@{/sub_teisyutu}" class="v-middle">
+                <button type="submit" class="head-btn">課題提出</button>
+            </form>
+            <form method="get" th:action="@{/sub_logout}" class="v-middle">
+                <button type="submit" class="head-btn">ログアウト</button>
+            </form>
+        </div>
     </header>
-    
+
     <div class="list-container">
         <ul id="subject-list" class="subject-list">
             <li th:each="sub : ${subs}">
