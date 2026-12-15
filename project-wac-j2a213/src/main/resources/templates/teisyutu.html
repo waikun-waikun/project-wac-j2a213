@@ -1,15 +1,26 @@
 <!doctype html> <!--Documents\a\src\main\resources\staticにある-->
 <html lang="ja">
 <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 
-<header class="site-header">
+<body class="haba">
+    
+    <head>
+    <link rel="icon" th:href="@{/img/common/YOSHINO.png}" href="../static/img/common/YOSHINO.png" />
     <link 
         rel="stylesheet" 
         th:href="@{/css/teisyutu.css}" 
         href="../static/css/teisyutu.css"
     />
     <title>課題提出画面</title>
-    <h1>課題提出画面</h1>
+</head>
+
+    <header class="site-header">
+      <h1 class="takasa"><img
+          class="header-logo"
+          th:src="@{/img/common/YOSHINO.png}"
+          src="../static/img/common/YOSHINO.png"
+        />課題提出画面</h1>
     <div align="right">
         <form method="get" th:action="@{/submission_student}" class="v-middle">
             <button type="submit" class="head-btn">課題管理</button>
@@ -19,7 +30,7 @@
         </form>
     </div>
 </header>
-<body class="haba">
+
     
     <form action="http://localhost:8080/upload" method="post" enctype="multipart/form-data" class="example" id="uploadForm">
 

@@ -24,7 +24,14 @@ body.haba {
     width: 120px; 
     height: 35px; 
     position: relative; 
-    bottom: 55px;
+    bottom: 75px;
+}
+
+.takasa {
+    vertical-align: middle; 
+    display: inline-block; 
+    position: relative; 
+    bottom: 15px;
 }
 
 /* ★調整：残りの高さをすべて main が使う */
@@ -137,3 +144,8 @@ body.haba {
     font-weight: bold;
     border-bottom: 1px solid #ffffff;
 }
+
+    .header-logo {
+        width: 50px; /* ロゴの幅を50pxに */
+        height: 45px; /* 高さを自動調整 */
+    }
