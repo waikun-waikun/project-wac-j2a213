@@ -255,7 +255,7 @@ public class ArgumentAnalysisService {
         return sizeInBytes >= 0 && sizeInBytes <= MAX_SOURCE_BYTES;
     }
 
-    String maskNonCode(String source, boolean java) {
+    private String maskNonCode(String source, boolean java) {
         StringBuilder masked = new StringBuilder(source.length());
         int index = 0;
         int state = 0;

@@ -1,21 +1,27 @@
 <!DOCTYPE html>
 <html lang="ja">
-<header class="site-header">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link 
-        rel="stylesheet" 
-        th:href="@{/css/submission_mng_class.css}" 
-        href="../static/css/submission_mng_class.css"
-    />
-    <title>クラス課題管理画面</title>
-
-        <h1>クラス課題管理画面</h1>
-    <div align="right">
-        <button type="button" class="v-middle">課題設定</button>
-        <button type="button" class="v-middle">ログアウト</button>
-    </div>
-</header>
+        <head>
+            <link rel="icon" th:href="@{/img/common/YOSHINO.png}" href="../static/img/common/YOSHINO.png" />
+        <link 
+            rel="stylesheet" 
+            th:href="@{/css/submission_mng_class.css}" 
+            href="../static/css/submission_mng_class.css"
+        />
+        <title>クラス課題管理画面</title>
+    </head>
+    <header class="site-header">
+              <h1 class="takasa"><img
+          class="header-logo"
+          th:src="@{/img/common/YOSHINO.png}"
+          src="../static/img/common/YOSHINO.png"
+        />クラス課題管理画面</h1>
+        <div align="right">
+            <button type="button" class="v-middle">課題設定</button>
+            <button type="button" class="v-middle">ログアウト</button>
+        </div>
+    </header> 
 <body>
     <div class="list-container">
         <ul id="subject-list" class="subject-list">

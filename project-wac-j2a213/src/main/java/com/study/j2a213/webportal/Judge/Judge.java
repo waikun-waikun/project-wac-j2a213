@@ -1,4 +1,3 @@
-
 package com.study.j2a213.webportal.Judge;
 
 import java.io.*;
@@ -8,22 +7,21 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-
 import javax.sql.DataSource;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
 import org.springframework.stereotype.Service;
 
 import com.study.j2a213.webportal.service.LoginService;
 import com.study.j2a213.webportal.service.ProgramExecutionService;
 
-@Service
+@Service 
 public class Judge {
-
+    //DBの出力結果を表形式に丸めるか、Map形式で出すか考えたまま終わったよ
     private final DataSource dataSource;
-    private final LoginService loginService;
+
+private final LoginService loginService;
     private final ProgramExecutionService programExecutionService;
     private final ObjectMapper objectMapper;
 
@@ -32,385 +30,285 @@ public class Judge {
             LoginService loginService,
             ProgramExecutionService programExecutionService,
             ObjectMapper objectMapper) {
-
-        this.dataSource = dataSource;
-        this.loginService = loginService;
+    this.dataSource = dataSource;
+    this.loginService = loginService;
         this.programExecutionService = programExecutionService;
         this.objectMapper = objectMapper;
-    }
+}
 
     public List<Map<String, Object>> ResultTable(ResultSet rs)
-            throws SQLException {
+        throws SQLException {
 
-        List<Map<String, Object>> result = new ArrayList<>();
+    List<Map<String, Object>> result = new ArrayList<>();
 
-        ResultSetMetaData meta = rs.getMetaData();
-        int columnCount = meta.getColumnCount();
+    ResultSetMetaData meta = rs.getMetaData();
+    int columnCount = meta.getColumnCount();
 
-        while (rs.next()) {
+    while (rs.next()) {
 
-            Map<String, Object> row = new LinkedHashMap<>();
+        Map<String, Object> row = new LinkedHashMap<>();
 
-            for (int i = 1; i <= columnCount; i++) {
+        for (int i = 1; i <= columnCount; i++) {
 
-                String columnName = meta.getColumnLabel(i);
-                Object value = rs.getObject(i);
+            String columnName = meta.getColumnLabel(i);
 
-                row.put(columnName, value);
-            }
+            Object value = rs.getObject(i);
 
-            result.add(row);
+            row.put(columnName, value);
         }
 
-        return result;
+        result.add(row);
     }
 
-    public int getDisplayWidth(String text) {
+    return result;
+}
+public int getDisplayWidth(String text) {
 
-        int width = 0;
+    int width = 0;
 
-        for (int i = 0; i < text.length();) {
+    for (int i = 0; i < text.length();) {
 
-            int c = text.codePointAt(i);
-            i += Character.charCount(c);
+        int c = text.codePointAt(i);
+        i += Character.charCount(c);
 
-            int type = Character.getType(c);
+        // 結合文字などは幅0
+        int type = Character.getType(c);
 
-            if (type == Character.NON_SPACING_MARK ||
-                    type == Character.ENCLOSING_MARK ||
-                    type == Character.FORMAT) {
-                continue;
-            }
-
-            if (c <= 0x00FF ||
-                    (c >= 0xFF61 && c <= 0xFF9F)) {
-                width += 1;
-            } else {
-                width += 2;
-            }
+        if (type == Character.NON_SPACING_MARK ||
+            type == Character.ENCLOSING_MARK ||
+            type == Character.FORMAT) {
+            continue;
         }
 
-        return width;
+        // 半角文字
+        if (c <= 0x00FF ||
+            (c >= 0xFF61 && c <= 0xFF9F)) {
+            width += 1;
+        }
+        // 全角文字
+        else {
+            width += 2;
+        }
     }
 
-    public String padLeft(String text, int width) {
+    return width;
+}
+public String padLeft(String text, int width) {
 
-        int space = width - getDisplayWidth(text);
+    int space = width - getDisplayWidth(text);
 
-        return " ".repeat(Math.max(0, space)) + text;
-    }
+    return " ".repeat(Math.max(0, space)) + text;
+}
 
-    public String padRight(String text, int width) {
+public String padRight(String text, int width) {
 
-        int space = width - getDisplayWidth(text);
+    int space = width - getDisplayWidth(text);
 
-        return text + " ".repeat(Math.max(0, space));
-    }
+    return text + " ".repeat(Math.max(0, space));
+}
 
     public String TableToString(List<Map<String, Object>> data) {
 
-        if (data == null || data.isEmpty()) {
-            return "データがありません";
-        }
+    if (data == null || data.isEmpty()) {
+        return "データがありません";
+    }
 
-        StringBuilder sb = new StringBuilder();
+    StringBuilder sb = new StringBuilder();
 
-        List<String> columns =
-                new ArrayList<>(data.get(0).keySet());
+    List<String> columns =
+        new ArrayList<>(data.get(0).keySet());
 
-        int columnCount = columns.size();
+    int columnCount = columns.size();
 
-        int[] widths = new int[columnCount];
-        boolean[] numeric = new boolean[columnCount];
+    int[] widths = new int[columnCount];
 
-        for (int i = 0; i < columnCount; i++) {
-            widths[i] = getDisplayWidth(columns.get(i));
-            numeric[i] = true;
-        }
+    boolean[] numeric = new boolean[columnCount];
 
-        for (Map<String, Object> row : data) {
+    // 初期設定
+    for (int i = 0; i < columnCount; i++) {
+        widths[i] = getDisplayWidth(columns.get(i));
+        numeric[i] = true;
+    }
 
-            for (int i = 0; i < columnCount; i++) {
-
-                Object value = row.get(columns.get(i));
-
-                String text = value == null
-                        ? "NULL"
-                        : value.toString()
-                                .replace("\r", "\\r")
-                                .replace("\n", "\\n")
-                                .replace("\t", "\\t");
-
-                widths[i] = Math.max(
-                        widths[i],
-                        getDisplayWidth(text));
-
-                if (value != null && !(value instanceof Number)) {
-                    numeric[i] = false;
-                }
-            }
-        }
-
-        StringBuilder line = new StringBuilder();
+    // 最大表示幅を計算
+    for (Map<String, Object> row : data) {
 
         for (int i = 0; i < columnCount; i++) {
 
-            line.append("-".repeat(widths[i]));
+            Object value = row.get(columns.get(i));
 
-            if (i < columnCount - 1) {
-                line.append("-+-");
+            String text = value == null
+            ? "NULL"
+            : value.toString()
+            .replace("\r", "\\r")
+            .replace("\n", "\\n")
+            .replace("\t", "\\t");
+            widths[i] = Math.max(
+                widths[i],
+                getDisplayWidth(text)
+            );
+
+            if (value != null && !(value instanceof Number)) {
+                numeric[i] = false;
             }
         }
+    }
 
-        String border = line.toString();
+    // 横線
+    StringBuilder line = new StringBuilder();
 
-        for (int i = 0; i < columnCount; i++) {
+    for (int i = 0; i < columnCount; i++) {
 
-            sb.append(padRight(columns.get(i), widths[i]));
+        line.append("-".repeat(widths[i]));
 
-            if (i < columnCount - 1) {
-                sb.append(" | ");
-            }
+        if (i < columnCount - 1) {
+            line.append("-+-");
+        }
+    }
+
+String border = line.toString();
+// 列名
+for (int i = 0; i < columnCount; i++) {
+    sb.append(padRight(columns.get(i), widths[i]));
+
+    if (i < columnCount - 1) {
+        sb.append(" | ");
+    }
+}
+
+sb.append("\n");
+sb.append(border).append("\n");
+
+// データ
+for (int r = 0; r < data.size(); r++) {
+
+    Map<String, Object> row = data.get(r);
+
+    for (int i = 0; i < columnCount; i++) {
+
+        Object value = row.get(columns.get(i));
+
+        String text = value == null
+        ? "NULL"
+        : value.toString()
+        .replace("\r", "\\r")
+        .replace("\n", "\\n")
+        .replace("\t", "\\t");
+        if (numeric[i]) {
+            sb.append(padLeft(text, widths[i]));
+        } else {
+            sb.append(padRight(text, widths[i]));
         }
 
-        sb.append("\n");
+        if (i < columnCount - 1) {
+            sb.append(" | ");
+        }
+    }
+
+    sb.append("\n");
+
+    if (r < data.size() - 1) {
         sb.append(border).append("\n");
+    }
+    
+}
+System.out.println("TableToStringの出力");
+System.out.print(sb.toString());
+System.out.println("出力終了");
+    return sb.toString();
+}
 
-        for (int r = 0; r < data.size(); r++) {
 
-            Map<String, Object> row = data.get(r);
 
-            for (int i = 0; i < columnCount; i++) {
-
-                Object value = row.get(columns.get(i));
-
-                String text = value == null
-                        ? "NULL"
-                        : value.toString()
-                                .replace("\r", "\\r")
-                                .replace("\n", "\\n")
-                                .replace("\t", "\\t");
-
-                if (numeric[i]) {
-                    sb.append(padLeft(text, widths[i]));
-                } else {
-                    sb.append(padRight(text, widths[i]));
-                }
-
-                if (i < columnCount - 1) {
-                    sb.append(" | ");
-                }
-            }
-
-            sb.append("\n");
-
-            if (r < data.size() - 1) {
-                sb.append(border).append("\n");
-            }
-        }
-
-        System.out.println("TableToStringの出力");
-        System.out.print(sb.toString());
-        System.out.println("出力終了");
-
-        return sb.toString();
+    public void akino(String text,String Result,boolean ok){
+        akino(text, Result, ok, 5);
     }
 
-    /*
-     * 判定結果をDBに登録する
-     *
-     * Ans_Pathからtask_idを取得して、
-     * 対応するタスクに判定結果を登録する。
-     */
-    public void akino(
-            String text,
-            String Result,
-            boolean ok,
-            String Ans_Path) {
-        akino(text, Result, ok, Ans_Path, 0);
-    }
+    public void akino(String text,String Result,boolean ok,int taskId){
+        String SQL = ("INSERT INTO task_k (user_id,task_id,submitted_at,result,text,kekka)" + "VALUES (?,?,now(),?,?,?)");
 
-    public void akino(
-            String text,
-            String Result,
-            boolean ok,
-            String Ans_Path,
-            int knownTaskId) {
+        try (Connection c = dataSource.getConnection();
+            PreparedStatement ps = c.prepareStatement(SQL)){
+            System.out.println("秋野メソッド開始");
 
-        System.out.println("秋野メソッド開始");
-        System.out.println("模範解答ファイル：" + Ans_Path);
-
-        String findTaskSQL = """
-                SELECT task_id
-                FROM task_answer_file
-                WHERE file_path = ?
-                LIMIT 1
-                """;
-
-        String insertSQL = """
-                INSERT INTO task_k
-                    (user_id, task_id, submitted_at, result, text, kekka)
-                VALUES (?, ?, NOW(), ?, ?, ?)
-                """;
-
-        try (Connection c = dataSource.getConnection()) {
-
-            /*
-             * ① 模範解答ファイルのパスからtask_idを取得
-             */
-            int taskId = knownTaskId;
-            if (taskId <= 0) {
-                try (PreparedStatement findPS =
-                        c.prepareStatement(findTaskSQL)) {
-                    findPS.setString(1, Ans_Path);
-                    try (ResultSet rs = findPS.executeQuery()) {
-                        if (!rs.next()) {
-                            throw new SQLException(
-                                    "模範解答ファイルに対応するtask_idが見つかりません。"
-                                            + " file_path: " + Ans_Path);
-                        }
-                        taskId = rs.getInt("task_id");
-                    }
-                }
-            }
-
-            System.out.println("取得したtask_id：" + taskId);
-
-            /*
-             * ② 取得したtask_idを使って判定結果を登録
-             */
-            try (PreparedStatement ps =
-                    c.prepareStatement(insertSQL)) {
-
-                ps.setString(1, loginService.getLoginUserId());
-                ps.setInt(2, taskId);
-                ps.setBoolean(3, ok);
-                ps.setString(4, text);
-                ps.setString(5, Result);
-
-                ps.executeUpdate();
-            }
-
-            System.out.println("判定結果の登録完了");
-
-        } catch (SQLException e) {
-
-            System.out.println("判定結果の登録に失敗しました。");
+            ps.setString(1, loginService.getLoginUserId());
+            ps.setInt(2, taskId);
+            ps.setBoolean(3, ok);
+            ps.setString(4,text);
+            ps.setString(5,Result);
+            ps.executeUpdate();
+        }catch (SQLException e){
+            System.out.println("うゆうゆチャンネル");
             e.printStackTrace();
         }
     }
+    
 
     public void Judge(String Path, String Ans_Dir, String ex) {
-
         System.out.println("Judgeメソッド開始");
         System.out.println("Path：" + Path);
         System.out.println("Ans_Dir：" + Ans_Dir);
         System.out.println("ex：" + ex);
 
         try {
-
             if (".java".equalsIgnoreCase(ex)) {
-
                 Java(Path, Ans_Dir);
-
             } else if (".py".equalsIgnoreCase(ex)) {
-
                 Python(Path, Ans_Dir);
-
             } else if (".sql".equalsIgnoreCase(ex)) {
-
                 String sql = java.nio.file.Files.readString(
-                        java.nio.file.Path.of(Path),
-                        StandardCharsets.UTF_8);
-
+                        java.nio.file.Path.of(Path), StandardCharsets.UTF_8);
                 String[] tokens = sql.stripLeading().split("\\s+", 2);
-
                 if (tokens.length == 0 || tokens[0].isBlank()) {
                     throw new IllegalArgumentException("SQLが空です。");
                 }
 
                 switch (tokens[0].toUpperCase(java.util.Locale.ROOT)) {
-
                     case "SELECT" -> DB_Select(Path, Ans_Dir);
-
                     case "INSERT" -> DB_Insert(Path, Ans_Dir);
-
                     case "DELETE" -> DB_Delete(Path, Ans_Dir);
-
                     default -> System.out.println("未対応のSQL文です。");
                 }
-
             } else {
-
-                throw new IllegalArgumentException(
-                        "対応していないファイル形式です: " + ex);
+                throw new IllegalArgumentException("対応していないファイル形式です: " + ex);
             }
-
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    public void Judge(
-            String path,
-            String answerPath,
-            String extension,
-            int taskId) {
-
+    public void Judge(String path, String answerPath, String extension, int taskId) {
         if (!".java".equalsIgnoreCase(extension)
                 && !".py".equalsIgnoreCase(extension)) {
-            if (taskId > 0 && ".sql".equalsIgnoreCase(extension)) {
-                judgeSql(path, answerPath, taskId);
-                return;
-            }
             Judge(path, answerPath, extension);
             return;
         }
 
         String sourceCode;
-
         try {
-
             sourceCode = java.nio.file.Files.readString(
-                    java.nio.file.Path.of(path),
-                    StandardCharsets.UTF_8);
-
+                    java.nio.file.Path.of(path), StandardCharsets.UTF_8);
         } catch (IOException e) {
-
-            akino(
-                    "",
-                    "提出ファイルを読み込めませんでした: " + e.getMessage(),
-                    false,
-                    answerPath,
-                    taskId);
-
+            akino("", "提出ファイルを読み込めませんでした: " + e.getMessage(), false, taskId);
             return;
         }
 
         try {
-
             String answerCode = loadAnswerSource(taskId, answerPath);
-
             List<StoredTestcase> testcases = loadTestcases(taskId);
-
             List<StoredTestcase> casesToRun = testcases.isEmpty()
                     ? List.of(new StoredTestcase(List.of(), "", null))
                     : testcases;
-
             StringBuilder result = new StringBuilder();
-
             boolean correct = true;
 
             for (int index = 0; index < casesToRun.size(); index++) {
-
                 StoredTestcase testcase = casesToRun.get(index);
-
                 String actual = programExecutionService.execute(
                         sourceCode,
                         extension,
                         testcase.args(),
                         testcase.stdin());
-
                 String expected = testcase.expectedOutput() == null
                         ? programExecutionService.execute(
                                 answerCode,
@@ -422,143 +320,71 @@ public class Judge {
                 if (index > 0) {
                     result.append('\n');
                 }
-
-                result.append("テストケース ")
-                        .append(index + 1)
-                        .append(": ")
-                        .append(actual);
-
+                result.append("テストケース ").append(index + 1)
+                        .append(": ").append(actual);
                 if (!expected.equals(actual)) {
                     correct = false;
                 }
             }
 
-            akino(
-                    sourceCode,
-                    result.toString(),
-                    correct,
-                    answerPath,
-                    taskId);
-
+            akino(sourceCode, result.toString(), correct, taskId);
             System.out.println(correct ? "正解！！" : "不正解！！");
-
         } catch (SQLException | IOException e) {
-
             e.printStackTrace();
-
-            akino(
-                    sourceCode,
-                    "テストケースの読み込みに失敗しました: " + e.getMessage(),
-                    false,
-                    answerPath,
-                    taskId);
-
+            akino(sourceCode, "テストケースの読み込みに失敗しました: " + e.getMessage(),
+                    false, taskId);
         } catch (RuntimeException e) {
-
             e.printStackTrace();
-
-            akino(
-                    sourceCode,
-                    e.getMessage(),
-                    false,
-                    answerPath,
-                    taskId);
-        }
-    }
-
-    private void judgeSql(String path, String answerPath, int taskId) {
-        try {
-            String sql = java.nio.file.Files.readString(
-                    java.nio.file.Path.of(path),
-                    StandardCharsets.UTF_8);
-            String[] tokens = sql.stripLeading().split("\\s+", 2);
-            if (tokens.length == 0 || tokens[0].isBlank()) {
-                throw new IllegalArgumentException("SQLが空です。");
-            }
-
-            switch (tokens[0].toUpperCase(java.util.Locale.ROOT)) {
-                case "SELECT" -> DB_Select(path, answerPath, taskId);
-                case "INSERT" -> DB_Insert(path, answerPath, taskId);
-                case "DELETE" -> DB_Delete(path, answerPath, taskId);
-                default -> throw new IllegalArgumentException(
-                        "未対応のSQL文です: " + tokens[0]);
-            }
-        } catch (IOException e) {
-            akino(
-                    "",
-                    "SQLファイルを読み込めませんでした: " + e.getMessage(),
-                    false,
-                    answerPath,
-                    taskId);
-        } catch (RuntimeException e) {
-            akino("", e.getMessage(), false, answerPath, taskId);
+            akino(sourceCode, e.getMessage(), false, taskId);
         }
     }
 
     private String loadAnswerSource(int taskId, String answerPath)
             throws SQLException, IOException {
-
         String sql = """
-                SELECT source_code
-                FROM task_answer_file
-                WHERE task_id = ?
-                ORDER BY answer_file_id
-                LIMIT 1
-                """;
-
+            SELECT source_code
+            FROM task_answer_file
+            WHERE task_id = ?
+            ORDER BY answer_file_id
+            LIMIT 1
+            """;
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement statement =
-                        connection.prepareStatement(sql)) {
-
+                PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, taskId);
-
             try (ResultSet result = statement.executeQuery()) {
-
                 if (result.next()) {
-
                     String sourceCode = result.getString("source_code");
-
                     if (sourceCode != null && !sourceCode.isBlank()) {
                         return sourceCode;
                     }
                 }
             }
         }
-
         return java.nio.file.Files.readString(
-                java.nio.file.Path.of(answerPath),
-                StandardCharsets.UTF_8);
+                java.nio.file.Path.of(answerPath), StandardCharsets.UTF_8);
     }
 
     private List<StoredTestcase> loadTestcases(int taskId)
             throws SQLException, IOException {
-
         List<StoredTestcase> testcases = new ArrayList<>();
-
         String sql = """
-                SELECT tc.args::text AS args, tc.stdin, tc.expected_output
-                FROM task_testcase tc
-                JOIN task_answer_file af
-                    ON af.answer_file_id = tc.answer_file_id
-                WHERE af.task_id = ?
-                ORDER BY tc.sort_order
-                """;
+            SELECT tc.args::text AS args, tc.stdin, tc.expected_output
+            FROM task_testcase tc
+            JOIN task_answer_file af
+                ON af.answer_file_id = tc.answer_file_id
+            WHERE af.task_id = ?
+            ORDER BY tc.sort_order
+            """;
 
         try (Connection connection = dataSource.getConnection();
-                PreparedStatement statement =
-                        connection.prepareStatement(sql)) {
-
+                PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, taskId);
-
             try (ResultSet rows = statement.executeQuery()) {
-
                 while (rows.next()) {
-
                     List<String> arguments = objectMapper.readValue(
                             rows.getString("args"),
                             new TypeReference<List<String>>() {
                             });
-
                     testcases.add(new StoredTestcase(
                             arguments,
                             rows.getString("stdin"),
@@ -566,7 +392,6 @@ public class Judge {
                 }
             }
         }
-
         return testcases;
     }
 
@@ -576,14 +401,10 @@ public class Judge {
             String expectedOutput) {
     }
 
-    public void DB_Select(String Path, String Ans_Path) {
-        DB_Select(Path, Ans_Path, 0);
-    }
 
-    public void DB_Select(String Path, String Ans_Path, int taskId) {
-
-        List<Map<String, Object>> stu_ans = Selecty(Path);
-        List<Map<String, Object>> ans = Selecty(Ans_Path);
+    public void DB_Select(String Path,String Ans_Path) {
+        List<Map<String,Object>> stu_ans = Selecty(Path);
+        List<Map<String,Object>> ans = Selecty(Ans_Path);
 
         System.out.println("生徒側の回答：" + stu_ans);
         System.out.println("-------------------------");
@@ -593,35 +414,51 @@ public class Judge {
 
         System.out.println(ok ? "正解！" : "不正解！");
 
-        try {
-
-            String sql = java.nio.file.Files.readString(
-                    java.nio.file.Path.of(Path));
-
-            akino(sql, stu_ans.toString(), ok, Ans_Path, taskId);
-
-        } catch (IOException e) {
+        try{
+            String sql = java.nio.file.Files.readString(java.nio.file.Path.of(Path));
+            akino(sql,stu_ans.toString(),ok);
+        }catch (IOException e){
             e.printStackTrace();
         }
     }
 
-    public void DB_Insert(String Path, String Ans_Path) {
-        DB_Insert(Path, Ans_Path, 0);
+
+    public void DB_Insert(String Path,String Ans_Path){
+
+    System.out.println("DB_Insert開始");
+
+    List<Map<String, Object>> stu_ans =
+        Mutationy(Path, "user_m", true);
+
+    System.out.println("生徒側Mutationy終了：" + stu_ans);
+
+    List<Map<String, Object>> ans =
+        Mutationy(Ans_Path, "user_m", true);
+
+    System.out.println("模範側Mutationy終了：" + ans);
+
+    System.out.println("生徒側の回答：" + stu_ans);
+    System.out.println("-------------------------");
+    System.out.println("模範解答：" + ans);
+
+    boolean ok = stu_ans != null && stu_ans.equals(ans);
+
+    System.out.println(ok ? "正解！" : "不正解！");
+
+    try{
+        String sql = java.nio.file.Files.readString(
+            java.nio.file.Path.of(Path)
+        );
+        akino(sql,stu_ans.toString(),ok);
+    }catch (IOException e){
+        e.printStackTrace();
     }
+}
 
-    public void DB_Insert(String Path, String Ans_Path, int taskId) {
+    public void DB_Delete(String Path,String Ans_Path) throws IOException {
+        List<Map<String, Object>>stu_ans = Mutationy(Path, "user_d", false);
+        List<Map<String, Object>>ans = Mutationy(Ans_Path, "user_d", false);
 
-        System.out.println("DB_Insert開始");
-
-        List<Map<String, Object>> stu_ans =
-                Mutationy(Path, "user_m", true);
-
-        System.out.println("生徒側Mutationy終了：" + stu_ans);
-
-        List<Map<String, Object>> ans =
-                Mutationy(Ans_Path, "user_m", true);
-
-        System.out.println("模範側Mutationy終了：" + ans);
 
         System.out.println("生徒側の回答：" + stu_ans);
         System.out.println("-------------------------");
@@ -631,172 +468,140 @@ public class Judge {
 
         System.out.println(ok ? "正解！" : "不正解！");
 
-        try {
-
-            String sql = java.nio.file.Files.readString(
-                    java.nio.file.Path.of(Path));
-
-            akino(sql, stu_ans.toString(), ok, Ans_Path, taskId);
-
-        } catch (IOException e) {
+        try{
+            String sql = java.nio.file.Files.readString(java.nio.file.Path.of(Path));
+            akino(sql,stu_ans.toString(),ok);
+        }catch (IOException e){
             e.printStackTrace();
         }
     }
+    
 
-    public void DB_Delete(String Path, String Ans_Path)
-            throws IOException {
-        DB_Delete(Path, Ans_Path, 0);
-    }
-
-    public void DB_Delete(String Path, String Ans_Path, int taskId)
-            throws IOException {
-
-        List<Map<String, Object>> stu_ans =
-                Mutationy(Path, "user_d", false);
-
-        List<Map<String, Object>> ans =
-                Mutationy(Ans_Path, "user_d", false);
-
-        System.out.println("生徒側の回答：" + stu_ans);
-        System.out.println("-------------------------");
-        System.out.println("模範解答：" + ans);
-
-        boolean ok = stu_ans != null && stu_ans.equals(ans);
-
-        System.out.println(ok ? "正解！" : "不正解！");
-
-        try {
-
-            String sql = java.nio.file.Files.readString(
-                    java.nio.file.Path.of(Path));
-
-            akino(sql, stu_ans.toString(), ok, Ans_Path, taskId);
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
 
     public List<Map<String, Object>> Selecty(String Path) {
-
+        
         String sql = "";
 
-        try {
-
+        try{
             sql = java.nio.file.Files.readString(
-                    java.nio.file.Path.of(Path),
-                    StandardCharsets.UTF_8);
-
-        } catch (IOException e) {
-
+                java.nio.file.Path.of(Path),
+                StandardCharsets.UTF_8
+            );
+        }catch(IOException e){
             e.printStackTrace();
             return new ArrayList<>();
         }
 
-        try (Connection conn = dataSource.getConnection();
-                Statement stmt = conn.createStatement();
-                ResultSet rs = stmt.executeQuery(sql)) {
+        String stu_ans = "";
 
-            return ResultTable(rs);
+        try(Connection conn = dataSource.getConnection();
+    
+            Statement stmt = conn.createStatement();
+        
+            ResultSet rs = stmt.executeQuery(sql)
+        ){
+                return ResultTable(rs);
 
-        } catch (SQLException e) {
-
-            e.printStackTrace();
-            return new ArrayList<>();
-        }
+            }catch(SQLException e){
+                e.printStackTrace();
+                return new ArrayList<>();
+            }
     }
+
+
 
     public List<Map<String, Object>> CompareTable(
-            List<Map<String, Object>> before,
-            List<Map<String, Object>> after,
-            boolean insert) {
+        List<Map<String, Object>> before,
+        List<Map<String, Object>> after,
+        boolean insert) {
 
-        List<Map<String, Object>> difference =
-                new ArrayList<>(insert ? after : before);
+    List<Map<String, Object>> difference =
+            new ArrayList<>(insert ? after : before);
 
-        List<Map<String, Object>> comparison =
-                insert ? before : after;
+    List<Map<String, Object>> comparison =
+            insert ? before : after;
 
-        for (Map<String, Object> row : comparison) {
-            difference.remove(row);
-        }
-
-        return difference;
+    for (Map<String, Object> row : comparison) {
+        difference.remove(row);
     }
+
+    return difference;
+    }
+
 
     public List<Map<String, Object>> Mutationy(
-            String Path,
-            String tableName,
-            boolean insert) {
+        
+        String Path,
+        String tableName,
+        boolean insert) {
 
-        List<Map<String, Object>> result = new ArrayList<>();
+    List<Map<String, Object>> result = new ArrayList<>();
+    System.out.println("Mutationy開始：" + Path);
 
-        System.out.println("Mutationy開始：" + Path);
-
-        if (!tableName.matches(
-                "[a-zA-Z_][a-zA-Z0-9_]*(\\.[a-zA-Z_][a-zA-Z0-9_]*)?")) {
-
-            throw new IllegalArgumentException("不正なテーブル名です");
-        }
-
-        try {
-
-            String sql = java.nio.file.Files.readString(
-                    java.nio.file.Path.of(Path),
-                    StandardCharsets.UTF_8);
-
-            try (Connection conn = dataSource.getConnection()) {
-
-                conn.setAutoCommit(false);
-
-                try {
-
-                    List<Map<String, Object>> before;
-
-                    try (Statement stmt = conn.createStatement();
-                            ResultSet rs = stmt.executeQuery(
-                                    "SELECT * FROM " + tableName)) {
-
-                        before = ResultTable(rs);
-
-                        System.out.println("実行前：" + before.size() + "件");
-                    }
-
-                    try (Statement stmt = conn.createStatement()) {
-
-                        int count = stmt.executeUpdate(sql);
-
-                        System.out.println("INSERT実行件数：" + count);
-                    }
-
-                    List<Map<String, Object>> after;
-
-                    try (Statement stmt = conn.createStatement();
-                            ResultSet rs = stmt.executeQuery(
-                                    "SELECT * FROM " + tableName)) {
-
-                        after = ResultTable(rs);
-
-                        System.out.println("実行後：" + after.size() + "件");
-                    }
-
-                    result = CompareTable(before, after, insert);
-
-                    System.out.println("差分：" + result);
-
-                } finally {
-
-                    conn.rollback();
-                }
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return result;
+    // テーブル名の簡易チェック
+    if (!tableName.matches(
+        "[a-zA-Z_][a-zA-Z0-9_]*(\\.[a-zA-Z_][a-zA-Z0-9_]*)?")) {
+        throw new IllegalArgumentException("不正なテーブル名です");
     }
 
+    try {
+        String sql = java.nio.file.Files.readString(
+            java.nio.file.Path.of(Path),
+            StandardCharsets.UTF_8
+        );
+
+        try (Connection conn = dataSource.getConnection()) {
+
+            conn.setAutoCommit(false);
+            
+
+            try {
+                // 実行前のデータ
+                List<Map<String, Object>> before;
+                
+
+                try (Statement stmt = conn.createStatement();
+                    ResultSet rs = stmt.executeQuery(
+                         "SELECT * FROM " + tableName)) {
+
+                    before = ResultTable(rs);
+                    System.out.println("実行前：" + before.size() + "件");
+                }
+
+                // INSERT・DELETE実行
+                try (Statement stmt = conn.createStatement()) {
+                    int count = stmt.executeUpdate(sql);
+                    System.out.println("INSERT実行件数：" + count);
+                }
+
+                // 実行後のデータ
+                List<Map<String, Object>> after;
+
+                try (Statement stmt = conn.createStatement();
+                    ResultSet rs = stmt.executeQuery(
+                         "SELECT * FROM " + tableName)) {
+                    after = ResultTable(rs);
+                    System.out.println("実行後：" + after.size() + "件");
+                }
+
+                // 差分を取得
+
+                result = CompareTable(before, after, insert);
+                System.out.println("差分：" + result);
+
+            } finally {
+                // DBを実行前の状態に戻す
+                conn.rollback();
+            }
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return result;
+}
+    
     public void Java(String path, String answerPath) {
         compareWithoutTestcases(path, answerPath, ".java");
     }
@@ -807,50 +612,29 @@ public class Judge {
 
     private void compareWithoutTestcases(
             String path,
-            String Ans_Path,
+            String answerPath,
             String extension) {
-
         try {
-
             String studentSource = java.nio.file.Files.readString(
-                    java.nio.file.Path.of(path),
-                    StandardCharsets.UTF_8);
-
+                    java.nio.file.Path.of(path), StandardCharsets.UTF_8);
             String answerSource = java.nio.file.Files.readString(
-                    java.nio.file.Path.of(Ans_Path),
-                    StandardCharsets.UTF_8);
-
+                    java.nio.file.Path.of(answerPath), StandardCharsets.UTF_8);
             String studentOutput = programExecutionService.execute(
-                    studentSource,
-                    extension,
-                    List.of(),
-                    "");
-
+                    studentSource, extension, List.of(), "");
             String answerOutput = programExecutionService.execute(
-                    answerSource,
-                    extension,
-                    List.of(),
-                    "");
-
+                    answerSource, extension, List.of(), "");
             boolean correct = answerOutput.equals(studentOutput);
-
-            akino(
-                    studentSource,
-                    studentOutput,
-                    correct,
-                    Ans_Path);
-
+            akino(studentSource, studentOutput, correct);
             System.out.println(correct ? "正解！！" : "不正解！！");
-
         } catch (IOException | RuntimeException e) {
-
             e.printStackTrace();
-
-            akino(
-                    "",
-                    "プログラムの判定に失敗しました: " + e.getMessage(),
-                    false,
-                    Ans_Path);
+            akino("", "プログラムの判定に失敗しました: " + e.getMessage(), false);
         }
     }
-}
+    
+    }
+    
+    
+
+
+

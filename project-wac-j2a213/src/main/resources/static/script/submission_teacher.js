@@ -22,7 +22,9 @@ document.addEventListener('DOMContentLoaded', () => {
     subListSet(0);
     tasksValueValue = tasksValue[0];
     membersValueValue = membersValue[0];
-    classListItems[0].id = 'active1';
+    if(classListItems.length >= 1) {
+        classListItems[0].id = 'active1';
+    }
 });
 
 const subGrouped = subs.reduce((acc, item) => {
@@ -208,6 +210,7 @@ function renderStudentGrid(studentCount, columnsPerRow = 10) {
                 <span class="student-number">${studentNumber + '_' + name}</span>
                 <div class="cell-content">${content}</div>
                 <p class="userId" hidden>${userId}</p>
+                <p class="studentNumber" hidden>${studentNumber}</p>
             `;
         } else {
             cell.className = 'student-cell empty-cell';
@@ -224,38 +227,36 @@ function cellEventSet() {
 
     studentCellItems.forEach((cell) => {
         cell.onclick = () => {
-            // if(cell.querySelector('.student-number')) {
-            //     const studentNumber = cell.querySelector('.student-number').textContent;
-            //     const useruserIdId = cell.querySelector('.userId').textContent;
-            // }
-            const yearText = "2026";
-            // alert(className);
+            if(cell.querySelector('.studentNumber')) {
+                // const studentNumber = cell.querySelector('.student-number').textContent;
+                // const useruserIdId = cell.querySelector('.userId').textContent;
+                const yearText = "2026";
+                // alert(className);
 
-            // console.log(studentNumber, useruserIdId);
+                // console.log(studentNumber, useruserIdId);
 
-            // console.log(className.trim());
+                // console.log(getResult(
+                //     results,
+                //     'J2A1',
+                //     subjectName,
+                //     taskName,
+                //     useruserIdId
+                // ))
 
-            // console.log(getResult(
-            //     results,
-            //     'J2A1',
-            //     subjectName,
-            //     taskName,
-            //     useruserIdId
-            // ))
+                // const studentData = className + studentNumber + ' / ' + subjectName + ' ' + taskName;
+                // alert('課題結果画面[ ' + studentData + ' ]に遷移');
 
-            const studentData = className + studentNumber + ' / ' + subjectName + ' ' + taskName;
-            // alert('課題結果画面[ ' + studentData + ' ]に遷移');
+                // const taskNum = taskName.replace(/[^0-9]/g, ''); 
+                const formattedTaskNo = subjectName + '_' + taskName;
 
-            // const taskNum = taskName.replace(/[^0-9]/g, ''); 
-            const formattedTaskNo = subjectName + '_' + taskName;
+                // sessionStorage.setItem('studentData', studentData);
+                sessionStorage.setItem('active3Data', className);       // classNo に入る（J1A1）
+                sessionStorage.setItem('studentNumberData', cell.querySelector('.studentNumber').textContent); // studentNo に入る（01）
+                sessionStorage.setItem('active2Data', formattedTaskNo); // taskNo に入る（Python_task1）
+                sessionStorage.setItem('active4Data', yearText);        // yearNo に入る（2026）
 
-            // sessionStorage.setItem('studentData', studentData);
-            sessionStorage.setItem('active3Data', className);       // classNo に入る（J1A1）
-            sessionStorage.setItem('studentNumberData', studentNumber); // studentNo に入る（01）
-            sessionStorage.setItem('active2Data', formattedTaskNo); // taskNo に入る（Python_task1）
-            sessionStorage.setItem('active4Data', yearText);        // yearNo に入る（2026）
-
-            location.href = '/teacherResult';
+                location.href = '/teacherResult';
+            }
         };
     });
 }

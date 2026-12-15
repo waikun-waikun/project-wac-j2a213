@@ -1,3 +1,4 @@
+
 package com.study.j2a213.webportal.controller;
 
 import org.springframework.stereotype.Controller;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @CrossOrigin(origins = "http://127.0.0.1:5501")
 public class SettingController {
 
+    // 課題設定画面を表示
     @GetMapping("/Setting")
     public String index() {
         return "Setting";

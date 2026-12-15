@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.study.j2a213.webportal.Judge.Judge;
-import com.study.j2a213.webportal.service.AnswerFileStorageService;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -32,10 +31,11 @@ public class Teisyutu {
     @Autowired
     private JdbcTemplate jdbcTemplate; 
 
-    @Autowired
-    private AnswerFileStorageService answerFileStorageService;
 
 
+// 保存先フォルダのパス
+private static final String UPLOAD_DIR = "P:/2026_J2/ゼミYY/";
+private static final String ANS_DIR = "P:/2026_J2/ゼミYY/解答/";
 @GetMapping("/teisyutu")
 @ResponseBody
     public String index() {
@@ -66,22 +66,19 @@ public class Teisyutu {
                 if (!List.of(".java", ".py", ".sql").contains(back)) {
                     return "対応していないファイル形式です";
                 }
+                String answerName = front + "_ans" + back;
+                String answerPath = ANS_DIR + answerName;
+
+                if (".sql".equals(back)
+                        && !Files.isRegularFile(Path.of(answerPath))) {
+                    return "解答ファイルが見つかりませんでした";
+                }
+
                 Map<String, Object> student = jdbcTemplate.queryForMap(
                     "SELECT nendo,class_id,syusseki FROM user_d WHERE user_id = ?",
                     studentIdString);
                 String nendo = student.get("nendo").toString();
                 String classId = student.get("class_id").toString();
-                String answerName = front + "_ans" + back;
-                Path answerFile = answerFileStorageService.resolveAnswerFile(
-                        Integer.parseInt(nendo), classId, answerName);
-                String answerPath = answerFile.toString();
-
-                if (".sql".equals(back) && !Files.isRegularFile(answerFile)) {
-                    return "年度・クラス別の解答フォルダーに模範解答が見つかりません: "
-                            + answerPath;
-                }
-
-
                 int attendanceNumber =
                         ((Number) student.get("syusseki")).intValue();
 
@@ -120,37 +117,30 @@ public class Teisyutu {
 
                 String newFileName = String.format(
                         "%02d_%d_%s", attendanceNumber, submitCount, fileName);
-                Path destination = answerFileStorageService.resolveStudentSubmissionPath(
-                        Integer.parseInt(nendo),
-                        classId,
-                        kamoku,
-                        front,
-                        newFileName);
-                while (Files.exists(destination)) {
+                String savePath = UPLOAD_DIR + nendo + "年/" + classId + "/"
+                        + kamoku + "/" + front + "/" + newFileName;
+                while (Files.exists(Path.of(savePath))) {
                     submitCount++;
                     newFileName = String.format(
                             "%02d_%d_%s", attendanceNumber, submitCount, fileName);
-                    destination =
-                            answerFileStorageService.resolveStudentSubmissionPath(
-                                    Integer.parseInt(nendo),
-                                    classId,
-                                    kamoku,
-                                    front,
-                                    newFileName);
+                    savePath = UPLOAD_DIR + nendo + "年/" + classId + "/"
+                            + kamoku + "/" + front + "/" + newFileName;
                 }
 
+                Path destination = Path.of(savePath);
                 Files.createDirectories(destination.getParent());
                 file.transferTo(destination);
 
-                judge.Judge(
-                        destination.toString(), answerPath, back, taskId);
+                if (".java".equals(back) || ".py".equals(back)) {
+                    judge.Judge(savePath, answerPath, back, taskId);
+                } else {
+                    judge.Judge(savePath, answerPath, back);
+                }
 
 
             } catch (IOException e) {
                 e.printStackTrace();
                 return "error";
-            } catch (IllegalArgumentException e) {
-                return e.getMessage();
             }
         }
 

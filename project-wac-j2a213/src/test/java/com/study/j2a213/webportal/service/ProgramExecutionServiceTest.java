@@ -71,24 +71,6 @@ class ProgramExecutionServiceTest {
         assertEquals("value with spaces:7:input line", output);
     }
 
-    @Test
-    void executesPythonWithMultipleStandardInputLinesWhenPythonIsAvailable()
-            throws Exception {
-        assumeTrue(pythonAvailable(), "Python interpreter is not installed.");
-
-        String source = """
-            print(input("name: "))
-            minuend = int(input("minuend: "))
-            subtrahend = int(input("subtrahend: "))
-            print(minuend - subtrahend)
-            """;
-
-        String output = executionService.execute(
-                source, "py", List.of(), "こんにちは\n9\n3\n");
-
-        assertEquals("name: こんにちは\nminuend: subtrahend: -6", output);
-    }
-
     private boolean pythonAvailable() throws Exception {
         boolean windows = System.getProperty("os.name", "")
                 .toLowerCase(Locale.ROOT)

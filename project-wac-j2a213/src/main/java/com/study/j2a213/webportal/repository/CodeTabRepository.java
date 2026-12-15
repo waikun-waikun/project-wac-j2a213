@@ -23,7 +23,7 @@ public class CodeTabRepository {
         rs.getString("target_id"),
         rs.getInt("version"),
         rs.getString("code_content"),
-        rs.getString("execution_result"), // ★追加
+        rs.getString("execution_result"), 
         rs.getString("submitted_at")
     );
 

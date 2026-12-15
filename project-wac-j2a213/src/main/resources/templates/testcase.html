@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
 
+    <link rel="icon" th:href="@{/img/common/YOSHINO.png}" href="../static/img/common/YOSHINO.png" />
     <link
         rel="stylesheet"
         th:href="@{/css/teisyutu.css}"
@@ -120,10 +121,6 @@
             resize: vertical;
         }
 
-        .testcase-input-mapping {
-            color: #435b72;
-        }
-
         .testcase-visibility {
             display: inline-flex;
             align-items: center;
@@ -147,13 +144,25 @@
             gap: 8px;
             margin-top: 16px;
         }
+
+        .takasa {
+            vertical-align: middle; 
+            display: inline-block; 
+            position: relative; 
+            bottom: 20px;
+        }
+
     </style>
 </head>
 
 <body class="haba">
 
 <header class="site-header">
-    <h1>テストケース設定画面</h1>
+          <h1 class="takasa"><img
+          class="header-logo"
+          th:src="@{/img/common/YOSHINO.png}"
+          src="../static/img/common/YOSHINO.png"
+        />テストケース設定画面</h1>
 
     <div align="right">
         <button type="button" class="v-middle"

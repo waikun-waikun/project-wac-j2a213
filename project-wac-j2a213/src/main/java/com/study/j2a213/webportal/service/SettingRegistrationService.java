@@ -234,7 +234,7 @@ public class SettingRegistrationService {
             throw new IllegalArgumentException("ファイル形式を判定できません。");
         }
         return switch (fileName.substring(extensionSeparator + 1)
-                .toLowerCase(java.util.Locale.ROOT)) {
+                .toLowerCase(Locale.ROOT)) {
             case "java" -> "Java";
             case "py" -> "Python";
             case "sql" -> "SQL";
