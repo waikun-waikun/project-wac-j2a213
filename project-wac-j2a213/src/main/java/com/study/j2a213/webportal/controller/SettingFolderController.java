@@ -24,6 +24,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -66,6 +67,10 @@ public class SettingFolderController {
         if (!loginService.isLogin()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(error("ログインしてください。"));
+        }
+        if (!"TEACHER".equalsIgnoreCase(loginService.getLoginUserRole())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(error("教師アカウントでログインしてください。"));
         }
         if (userRepository.findTeacherClasses(loginService.getLoginUserId()).isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
@@ -119,6 +124,7 @@ public class SettingFolderController {
             response.put("success", true);
             response.put("tempId", tempId);
             response.put("files", fileNames);
+            loginService.setPendingUploadTempId(tempId);
             return ResponseEntity.ok(response);
         } catch (IllegalArgumentException e) {
             deleteTemporaryDirectory(tempDirectory);
@@ -128,6 +134,56 @@ public class SettingFolderController {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(error("模範解答ファイルのアップロードに失敗しました。"));
+        }
+    }
+
+    @DeleteMapping("/Setting/answer-upload")
+    public ResponseEntity<Map<String, Object>> discardAnswerFiles(
+            @RequestParam("tempId") String tempId) {
+        if (!loginService.isLogin()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(error("ログインしてください。"));
+        }
+        if (!"TEACHER".equalsIgnoreCase(loginService.getLoginUserRole())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(error("教師アカウントでログインしてください。"));
+        }
+        if (!loginService.isPendingUploadTempId(tempId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(error("この一時保存ファイルは破棄できません。"));
+        }
+
+        try {
+            String normalizedTempId = UUID.fromString(tempId).toString();
+            if (!normalizedTempId.equalsIgnoreCase(tempId)) {
+                throw new IllegalArgumentException(
+                        "一時保存IDの形式が正しくありません。");
+            }
+
+            Path root = TEMP_ROOT.toAbsolutePath().normalize();
+            Path directory = root.resolve(normalizedTempId).normalize();
+            if (!directory.startsWith(root)) {
+                throw new IllegalArgumentException(
+                        "一時保存先が正しくありません。");
+            }
+            if (Files.exists(directory, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                try (var paths = Files.walk(directory)) {
+                    for (Path path : paths.sorted(
+                            java.util.Comparator.reverseOrder()).toList()) {
+                        Files.deleteIfExists(path);
+                    }
+                }
+            }
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            loginService.clearPendingUploadTempId();
+            return ResponseEntity.ok(response);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(error(e.getMessage()));
+        } catch (IOException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(error("一時保存した模範解答ファイルを破棄できませんでした。"));
         }
     }
 
@@ -141,6 +197,18 @@ public class SettingFolderController {
         if (!loginService.isLogin()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(error("ログインしてください。"));
+        }
+        if (!"TEACHER".equalsIgnoreCase(loginService.getLoginUserRole())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(error("教師アカウントでログインしてください。"));
+        }
+        if (!loginService.isPendingUploadTempId(request.tempId())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(error("アップロードした一時保存情報が見つかりません。"));
+        }
+        if (!loginService.getPendingAnswerFileIds().isEmpty()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(error("前回の課題設定を完了または破棄してください。"));
         }
 
         try {
@@ -163,11 +231,12 @@ public class SettingFolderController {
             response.put("success", true);
             response.put("taskCount", result.tasks().size());
             response.put("tasks", result.tasks());
-            response.put(
-                    "answerFileIds",
-                    result.tasks().stream()
-                            .map(SettingRegistrationService.RegisteredTask::answerFileId)
-                            .toList());
+            List<Integer> answerFileIds = result.tasks().stream()
+                    .map(SettingRegistrationService.RegisteredTask::answerFileId)
+                    .toList();
+            loginService.clearPendingUploadTempId();
+            loginService.setPendingAnswerFileIds(answerFileIds);
+            response.put("answerFileIds", answerFileIds);
             return ResponseEntity.ok(response);
 
         } catch (SecurityException e) {

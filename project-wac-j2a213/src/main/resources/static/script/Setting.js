@@ -1,4 +1,5 @@
 const UPLOAD_URL = "http://localhost:8080/Setting/answer-upload";
+const DISCARD_UPLOAD_URL = "http://localhost:8080/Setting/answer-upload";
 const TEACHER_CLASSES_URL = "http://localhost:8080/Setting/teacher-classes";
 const REGISTER_TASK_URL = "http://localhost:8080/Setting/register-task";
 const TARGET_PATTERN = /^.+_ans\.(java|py|sql)$/i;
@@ -11,14 +12,91 @@ const resultMessage = document.getElementById("resultMessage");
 const teacherClassSelect = document.getElementById("taskClass");
 const teacherClassMessage = document.getElementById("teacherClassMessage");
 const registerTasksButton = document.getElementById("registerTasksButton");
+const discardDialog = document.getElementById("discardDialog");
+const discardMessage = document.getElementById("discardMessage");
+const discardCancelButton = document.getElementById("discardCancelButton");
+const discardConfirmButton = document.getElementById("discardConfirmButton");
 
 let teacherClasses = [];
 let currentTempId = null;
 let isUploading = false;
+let isRegistering = false;
 
 function updateRegisterButton() {
     registerTasksButton.disabled =
-        teacherClasses.length === 0 || !currentTempId || isUploading;
+        teacherClasses.length === 0 || !currentTempId ||
+        isUploading || isRegistering;
+    document.querySelectorAll("[data-navigation-path]").forEach(function (button) {
+        button.disabled = isUploading || isRegistering;
+    });
+}
+
+function confirmDiscardOperation(allowUnauthenticated) {
+    discardMessage.textContent =
+        "現在行っている操作が破棄されます。よろしいですか？";
+    discardDialog.showModal();
+
+    return new Promise(function (resolve) {
+        let settled = false;
+        function settle(discarded) {
+            if (settled) {
+                return;
+            }
+            settled = true;
+            discardDialog.removeEventListener("close", onDialogClose);
+            resolve(discarded);
+        }
+        function onDialogClose() {
+            settle(false);
+        }
+
+        discardDialog.addEventListener("close", onDialogClose, { once: true });
+        discardCancelButton.onclick = function () {
+            settle(false);
+            discardDialog.close();
+        };
+        discardConfirmButton.onclick = async function () {
+            discardConfirmButton.disabled = true;
+            discardCancelButton.disabled = true;
+            try {
+                if (currentTempId) {
+                    const response = await fetch(
+                        DISCARD_UPLOAD_URL + "?tempId=" +
+                            encodeURIComponent(currentTempId),
+                        {
+                            method: "DELETE",
+                            credentials: "include"
+                        }
+                    );
+                    const result = await response.json();
+                    if (
+                        allowUnauthenticated &&
+                        (response.status === 401 || response.status === 403)
+                    ) {
+                        currentTempId = null;
+                        settle(true);
+                        discardDialog.close();
+                        return;
+                    }
+                    if (!response.ok || !result.success) {
+                        throw new Error(
+                            result.message || "一時保存ファイルを破棄できませんでした。"
+                        );
+                    }
+                    currentTempId = null;
+                }
+                settle(true);
+                discardDialog.close();
+            } catch (error) {
+                console.error(error);
+                discardMessage.textContent =
+                    error.message || "一時保存ファイルを破棄できませんでした。";
+            } finally {
+                discardConfirmButton.disabled = false;
+                discardCancelButton.disabled = false;
+            }
+        };
+    });
 }
 
 async function loadTeacherClasses() {
@@ -133,23 +211,26 @@ async function filesFromDrop(dataTransfer) {
 }
 
 async function uploadFiles(files) {
-    if (isUploading) {
+    if (isUploading || isRegistering) {
         return;
     }
 
     const targetFiles = getTargetFiles(files);
+    if (targetFiles.length === 0) {
+        resultMessage.textContent =
+            "*_ans.java / *_ans.py / *_ans.sql ファイルを選択してください。";
+        return;
+    }
+    if (currentTempId && !(await confirmDiscardOperation())) {
+        return;
+    }
+
     currentTempId = null;
     targetList.textContent = "";
     uploadSummary.textContent =
         "選択 " + files.length + " 件 / 対象 " + targetFiles.length + " 件";
     resultMessage.textContent = "";
     updateRegisterButton();
-
-    if (targetFiles.length === 0) {
-        resultMessage.textContent =
-            "*_ans.java / *_ans.py / *_ans.sql ファイルを選択してください。";
-        return;
-    }
 
     targetFiles.forEach(function (file) {
         const item = document.createElement("li");
@@ -227,6 +308,10 @@ dropZone.addEventListener("drop", async function (event) {
 });
 
 registerTasksButton.addEventListener("click", async function () {
+    if (isRegistering || isUploading) {
+        return;
+    }
+
     const selectedClasses = Array.from(teacherClassSelect.selectedOptions)
         .filter(function (option) {
             return option.value !== "";
@@ -245,7 +330,8 @@ registerTasksButton.addEventListener("click", async function () {
         return;
     }
 
-    registerTasksButton.disabled = true;
+    isRegistering = true;
+    updateRegisterButton();
     resultMessage.textContent = "課題を登録しています...";
 
     try {
@@ -287,8 +373,24 @@ registerTasksButton.addEventListener("click", async function () {
         console.error(error);
         resultMessage.textContent =
             error.message || "課題登録中にエラーが発生しました。";
+    } finally {
+        isRegistering = false;
         updateRegisterButton();
     }
+});
+
+document.querySelectorAll("[data-navigation-path]").forEach(function (button) {
+    button.addEventListener("click", async function () {
+        if (
+            currentTempId &&
+            !(await confirmDiscardOperation(
+                button.dataset.navigationPath === "/logout"
+            ))
+        ) {
+            return;
+        }
+        window.location.assign(button.dataset.navigationPath);
+    });
 });
 
 loadTeacherClasses();
