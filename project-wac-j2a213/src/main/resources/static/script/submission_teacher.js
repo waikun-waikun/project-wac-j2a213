@@ -11,8 +11,11 @@ const closeModalBtn = document.getElementById('closeModalBtn');
 let tasksValueValue;
 let membersValueValue;
 let subitems;
+let className;
+let subjectName;
+let taskName;
 
-console.log(results);
+// console.log(results);
 
 document.addEventListener('DOMContentLoaded', () => {
     subListSet(0);
@@ -78,30 +81,32 @@ function subListSet(index) {
     subjectList.innerHTML = '';
     taskList.innerHTML = '';
 
-    subitems = subsValue[index];
+    if(subsValue.length >= 1) {
+        subitems = subsValue[index];
 
-    subitems.forEach(item => {
-        const li = document.createElement('li');
-        li.textContent = item.kamoku;
-        subjectList.appendChild(li);
-    });
+        subitems.forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = item.kamoku;
+            subjectList.appendChild(li);
+        });
 
-    const subListItems = document.querySelectorAll('.subject-list li');
+        const subListItems = document.querySelectorAll('.subject-list li');
 
-    subListItems.forEach((li, index) => {
-        li.onclick = () => {
-            if(li.textContent === '未設定'){
-                alert("設定されてないよ");
-            } else {
-                taskListSet(index);
+        subListItems.forEach((li, index) => {
+            li.onclick = () => {
+                if(li.textContent === '未設定'){
+                    alert("設定されてないよ");
+                } else {
+                    taskListSet(index);
 
-                subListItems.forEach((item) => {
-                    item.removeAttribute('id');
-                });
-                li.id = 'active2';
-            }
-        };
-    });
+                    subListItems.forEach((item) => {
+                        item.removeAttribute('id');
+                    });
+                    li.id = 'active2';
+                }
+            };
+        });
+    }
 }
 
 function taskListSet(index) {
@@ -124,6 +129,10 @@ function taskListSet(index) {
             } else {
                 li.id = 'active3';
 
+                className = document.getElementById('active1').textContent.trim();
+                subjectName = document.getElementById('active2').textContent;
+                taskName = document.getElementById('active3').textContent;
+
                 renderStudentGrid(membersValueValue.length, 10);
                 cellEventSet();
 
@@ -140,18 +149,33 @@ function taskListSet(index) {
     });
 
     closeModalBtn.addEventListener('click', () => {
-        document.getElementById('active3').removeAttribute('id');
+        if(document.getElementById('active3')) {
+            document.getElementById('active3').removeAttribute('id');
+        }
         modal.close();
     });
 
     modal.addEventListener('click', (event) => {
         if (event.target === modal) {
-            document.getElementById('active3').removeAttribute('id');
+            if(document.getElementById('active3')) {
+                document.getElementById('active3').removeAttribute('id');
+            }
             modal.close();
         }
     });
 
     taskList.scrollTop = 0;
+}
+
+function getResult(list, classId, kamoku, kadaiName, userId) {
+    const target = list.find(item => 
+        item.class_id === classId &&
+        item.kamoku === kamoku &&
+        item.kadai_name === kadaiName &&
+        item.user_id === userId
+    );
+
+    return target?.result;
 }
 
 function renderStudentGrid(studentCount, columnsPerRow = 10) {
@@ -169,9 +193,15 @@ function renderStudentGrid(studentCount, columnsPerRow = 10) {
             cell.className = 'student-cell';
             const numFormatted = String(i).padStart(2, '0');
             const nameAndNum = String(numFormatted) + "_" + membersValueValue[i - 1].user_name;
-            const content = i;
-
             const userId = membersValueValue[i - 1].user_id;
+            const content = 
+            getResult(
+                results,
+                className,
+                subjectName,
+                taskName,
+                userId
+            );
             cell.innerHTML = `
                 <span class="student-number">${nameAndNum}</span>
                 <div class="cell-content">${content}</div>
@@ -192,15 +222,24 @@ function cellEventSet() {
 
     studentCellItems.forEach((cell) => {
         cell.onclick = () => {
-            const className = document.getElementById('active1').textContent;
-            const subjectName = document.getElementById('active2').textContent;
-            const taskName = document.getElementById('active3').textContent;
-            const studentNumber = cell.querySelector('.student-number').textContent;
-            const useruserIdId = cell.querySelector('.userId').textContent;
+            if(cell.querySelector('.student-number')) {
+                const studentNumber = cell.querySelector('.student-number').textContent;
+                const useruserIdId = cell.querySelector('.userId').textContent;
+            }
             // const yearText = "2026";
-            alert(className);
+            // alert(className);
 
-            console.log(studentNumber, useruserIdId);
+            // console.log(studentNumber, useruserIdId);
+
+            // console.log(className.trim());
+
+            // console.log(getResult(
+            //     results,
+            //     'J2A1',
+            //     subjectName,
+            //     taskName,
+            //     useruserIdId
+            // ))
 
             // const studentData = className + studentNumber + ' / ' + subjectName + ' ' + taskName;
             // alert('課題結果画面[ ' + studentData + ' ]に遷移');
