@@ -67,11 +67,29 @@
     height: 45px; /* 高さを自動調整 */
 }
 
+.header-logo:hover {
+    width: 1000px;
+    height: 45px;
+    transition: 1000ms;
+}
+
+.Klinklang {
+    width: 35px;
+    margin-right: 25px;
+}
+
+.pulldown {
+    width: 120px;
+    height: 30px;
+    margin-top: 40px;
+    margin-left: 200px;
+}
+
 .list-container {
     display: flex;
     justify-content: space-between;
     margin: auto;
-    margin-top: 45px;
+    margin-top: 20px;
     width: 80%;
     height: 500px;
     border: 1px solid black;

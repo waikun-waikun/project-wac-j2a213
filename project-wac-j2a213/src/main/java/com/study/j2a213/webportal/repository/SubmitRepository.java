@@ -223,4 +223,19 @@ public class SubmitRepository {
 
         return resultList;
     }
+
+    public List<Map<String, Object>> getNendoList(String user_id) {
+        final String SQL = 
+        "SELECT DISTINCT nendo " +
+        "FROM user_d " +
+        "WHERE user_id = :user_id " +
+        "ORDER BY nendo DESC";
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("user_id", user_id);
+
+        List<Map<String, Object>> resultList = jdbc.queryForList(SQL, params);
+
+        return resultList;
+    }
 }
