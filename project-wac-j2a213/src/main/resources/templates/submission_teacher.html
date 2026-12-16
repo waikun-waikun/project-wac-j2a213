@@ -16,8 +16,7 @@
     <title>クラス課題管理画面</title>
 
 </head>
-<body>
-
+<body class="haba">
     <header class="site-header">
         <h1 class="takasa"><img
             class="header-logo"
@@ -25,6 +24,26 @@
             src="../static/img/common/YOSHINO.png"
         />課題管理画面</h1>
         <div align="right">
+                <form method="get" th:action="@{/Setting}" class="v-middle">
+            <button type="submit" class="head-btn">課題設定</button>
+        </form>
+        <form method="get" th:action="@{/settings}" class="v-middle"><img
+          class="Klinklang"
+          th:src="@{/img/common/SETTEI.png}"
+          src="../static/img/common/SETTEI.png"
+          onclick="this.closest('form').submit();"
+        /></form>
+        <form method="get" th:action="@{/sub_logout}" class="v-middle">
+        <img
+          class="Klinklang"
+          th:src="@{/img/common/logout.png}"
+          src="../static/img/common/logout.png"
+          onclick="this.closest('form').submit();"
+        />
+        </form>
+    </div>
+</header>
+        <!-- 
             <a class="v-middle" th:href="@{/Setting}" href="/Setting">
                 <img
                     class="Klinklang"
@@ -40,7 +59,7 @@
                 <button type="submit" class="head-btn">ログアウト</button>
             </form>
         </div>
-    </header>
+    </header> -->
 
     <div class="nendo-container">
         <p th:text="${current_nendo}" class="current-nendo" id="current-nendo">閲覧中の年度が出るよ</p>
