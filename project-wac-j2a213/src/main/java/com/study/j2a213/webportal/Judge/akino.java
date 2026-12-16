@@ -10,7 +10,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 public class akino {
 
-    public static void main(String[] args) {
+    public static void akino() {
 
         // DB接続設定
         DriverManagerDataSource dataSource =
