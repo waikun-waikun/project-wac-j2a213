@@ -20,6 +20,14 @@
           src="../../static/img/common/YOSHINO.png"
         />設定</h1>
     <div align="right">
+      <form method="get" th:action="@{/teisyutu}" th:if="${role == 'STUDENT'}" class="v-middle">
+        <button type="submit" class="head-btn">トップへ戻る</button>
+      </form>
+      <form method="get" th:action="@{/submission_teacher}"
+        th:if="${role == 'TEACHER' or role == 'ADMIN'}" class="v-middle">
+        <button type="submit" class="head-btn">トップへ戻る</button>
+      </form>
+
         <form method="get" th:action="@{/settings}" class="v-middle"><img
           class="Klinklang"
           th:src="@{/img/common/SETTEI.png}"

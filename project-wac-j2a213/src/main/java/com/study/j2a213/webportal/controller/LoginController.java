@@ -35,8 +35,8 @@ public class LoginController {
             @RequestParam(name = "password") String password,
             HttpSession session,
             Model model) {
-            akino akino = new akino();
-            akino.akino();
+        akino akino = new akino();
+        akino.akino();
 
         // ログイン処理
         if (!loginService.login(user_id, password)) {
@@ -49,7 +49,7 @@ public class LoginController {
         session.setAttribute("userId", user_id);
 
         String role = loginService.getLoginUserRole();
-        if ("TEACHER".equalsIgnoreCase(role)) {
+        if ("TEACHER".equalsIgnoreCase(role) || "ADMIN".equalsIgnoreCase(role)) {
             return "redirect:/submission_teacher";
         }
 

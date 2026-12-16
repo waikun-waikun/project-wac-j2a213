@@ -25,7 +25,7 @@
         </form>
     </div> -->
 </head>
-<body>
+<body class="haba">
 
     <header class="site-header">
         <h1 class="takasa"><img
@@ -35,7 +35,24 @@
         />課題管理画面</h1>
         
         <div align="right">
-            <form class="v-middle"><img
+            <form method="get" th:action="@{/sub_teisyutu}" class="v-middle">
+            <button type="submit" class="head-btn">課題提出</button>
+        </form>
+        <form method="get" th:action="@{/settings}" class="v-middle"><img
+          class="Klinklang"
+          th:src="@{/img/common/SETTEI.png}"
+          src="../static/img/common/SETTEI.png"
+          onclick="this.closest('form').submit();"
+        /></form>
+        <form method="get" th:action="@{/sub_logout}" class="v-middle">
+        <img
+          class="Klinklang"
+          th:src="@{/img/common/logout.png}"
+          src="../static/img/common/logout.png"
+          onclick="this.closest('form').submit();"
+        />
+        </form>
+            <!-- <form class="v-middle"><img
                 class="Klinklang"
                 th:src="@{/img/common/SETTEI.png}"
                 src="../static/img/common/SETTEI.png"
@@ -45,7 +62,7 @@
             </form>
             <form method="get" th:action="@{/sub_logout}" class="v-middle">
                 <button type="submit" class="head-btn">ログアウト</button>
-            </form>
+            </form> -->
         </div>
     </header>
 
