@@ -131,6 +131,10 @@ public class SubmitController {
             return "submission_teacher";
         }
 
+        String user_id = "text";
+        int nendo = 0;
+        int selectedNendo = 0;
+
         model.addAttribute("current_nendo", nendo);
 
         List<Map<String, Object>> classList = submitRepository.getClassList(user_id, nendo);
