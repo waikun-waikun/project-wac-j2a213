@@ -90,7 +90,8 @@ VALUES (
         'deleted-s00000007@invalid',
         'STUDENT',
         FALSE
-    );
+    )
+ON CONFLICT DO NOTHING;
 
 /* =========================================
 年度別ユーザーダミーデータ
@@ -194,7 +195,8 @@ VALUES (
         'J2A1',
         NULL,
         FALSE
-    );
+    )
+ON CONFLICT DO NOTHING;
 
 /* =========================================
 課題ダミーデータ
@@ -249,7 +251,8 @@ VALUES (
         'Java',
         1,
         'Practice1'
-    );
+    )
+ON CONFLICT DO NOTHING;
 
 /* =========================================
 提出履歴ダミーデータ
@@ -333,7 +336,8 @@ VALUES (
         6,
         '2025-04-18 11:00:00',
         TRUE
-    );
+    )
+ON CONFLICT DO NOTHING;
 
 INSERT INTO
     task_k (
@@ -358,7 +362,8 @@ VALUES (
   ま
   つ',
         'ちょーすけ！'
-    );
+    )
+ON CONFLICT DO NOTHING;
 
 /* =========================================
 模範解答ファイル
@@ -461,7 +466,17 @@ public class Practice1_ans {
         System.out.println(a - b);
     }
 }'
-    );
+    )
+ON CONFLICT DO NOTHING;
+
+INSERT INTO
+    task_testcase_set (answer_file_id, version)
+VALUES (1, 1),
+    (2, 1),
+    (3, 1),
+    (4, 1),
+    (6, 1)
+ON CONFLICT (answer_file_id, version) DO NOTHING;
 
 /* =========================================
 模範解答ファイルIDのシーケンス調整
@@ -484,15 +499,37 @@ SELECT setval(
 INSERT INTO
     task_testcase (
         answer_file_id,
+        testcase_set_id,
         args,
         stdin,
         expected_output,
         is_public,
         sort_order
     )
-VALUES (1, '[]', '3 5', '8', TRUE, 1),
+VALUES (
+        1,
+        (
+            SELECT testcase_set_id
+            FROM task_testcase_set
+            WHERE
+                answer_file_id = 1
+                AND version = 1
+        ),
+        '[]',
+        '3 5',
+        '8',
+        TRUE,
+        1
+    ),
     (
         1,
+        (
+            SELECT testcase_set_id
+            FROM task_testcase_set
+            WHERE
+                answer_file_id = 1
+                AND version = 1
+        ),
         '[]',
         '10 20',
         '30',
@@ -501,17 +538,26 @@ VALUES (1, '[]', '3 5', '8', TRUE, 1),
     ),
     (
         1,
+        (
+            SELECT testcase_set_id
+            FROM task_testcase_set
+            WHERE
+                answer_file_id = 1
+                AND version = 1
+        ),
         '[]',
         '-5 3',
         '-2',
         FALSE,
         3
-    );
+    )
+ON CONFLICT DO NOTHING;
 
 /* answer_file_id = 2：3つの整数の最大値 */
 INSERT INTO
     task_testcase (
         answer_file_id,
+        testcase_set_id,
         args,
         stdin,
         expected_output,
@@ -520,6 +566,13 @@ INSERT INTO
     )
 VALUES (
         2,
+        (
+            SELECT testcase_set_id
+            FROM task_testcase_set
+            WHERE
+                answer_file_id = 2
+                AND version = 1
+        ),
         '[]',
         '3 8 5',
         '8',
@@ -528,6 +581,13 @@ VALUES (
     ),
     (
         2,
+        (
+            SELECT testcase_set_id
+            FROM task_testcase_set
+            WHERE
+                answer_file_id = 2
+                AND version = 1
+        ),
         '[]',
         '10 2 7',
         '10',
@@ -536,55 +596,26 @@ VALUES (
     ),
     (
         2,
+        (
+            SELECT testcase_set_id
+            FROM task_testcase_set
+            WHERE
+                answer_file_id = 2
+                AND version = 1
+        ),
         '[]',
         '-3 -1 -5',
         '-1',
         FALSE,
         3
-    );
+    )
+ON CONFLICT DO NOTHING;
 
 /* answer_file_id = 3：Python・掛け算 */
 INSERT INTO
     task_testcase (
         answer_file_id,
-        args,
-        stdin,
-        expected_output,
-        is_public,
-        sort_order
-    )
-VALUES (3, '[]', '3
-4', '12', TRUE, 1),
-    (3, '[]', '5
-0', '0', TRUE, 2),
-    (
-        3,
-        '[]',
-        '-2
-6',
-        '-12',
-        FALSE,
-        3
-    );
-
-/* answer_file_id = 4：偶数・奇数判定 */
-INSERT INTO
-    task_testcase (
-        answer_file_id,
-        args,
-        stdin,
-        expected_output,
-        is_public,
-        sort_order
-    )
-VALUES (4, '[]', '4', '偶数', TRUE, 1),
-    (4, '[]', '7', '奇数', TRUE, 2),
-    (4, '[]', '0', '偶数', FALSE, 3);
-
-/* answer_file_id = 5：SQL・社員情報の抽出 */
-INSERT INTO
-    task_testcase (
-        answer_file_id,
+        testcase_set_id,
         args,
         stdin,
         expected_output,
@@ -592,53 +623,193 @@ INSERT INTO
         sort_order
     )
 VALUES (
-        5,
+        3,
+        (
+            SELECT testcase_set_id
+            FROM task_testcase_set
+            WHERE
+                answer_file_id = 3
+                AND version = 1
+        ),
         '[]',
-        '',
-        '1|山田 太郎
-3|佐藤 花子',
+        '3
+4',
+        '12',
         TRUE,
         1
     ),
     (
-        5,
+        3,
+        (
+            SELECT testcase_set_id
+            FROM task_testcase_set
+            WHERE
+                answer_file_id = 3
+                AND version = 1
+        ),
         '[]',
-        '',
-        '2|鈴木 一郎
-4|田中 美咲',
+        '5
+0',
+        '0',
         TRUE,
         2
     ),
     (
-        5,
+        3,
+        (
+            SELECT testcase_set_id
+            FROM task_testcase_set
+            WHERE
+                answer_file_id = 3
+                AND version = 1
+        ),
         '[]',
-        '',
-        '1|山田 太郎
-3|佐藤 花子',
+        '-2
+6',
+        '-12',
         FALSE,
         3
-    );
+    )
+ON CONFLICT DO NOTHING;
 
-/* answer_file_id = 6：2025年度・引き算 */
+/* answer_file_id = 4：偶数・奇数判定 */
 INSERT INTO
     task_testcase (
         answer_file_id,
+        testcase_set_id,
         args,
         stdin,
         expected_output,
         is_public,
         sort_order
     )
-VALUES (6, '[]', '10 3', '7', TRUE, 1),
+VALUES (
+        4,
+        (
+            SELECT testcase_set_id
+            FROM task_testcase_set
+            WHERE
+                answer_file_id = 4
+                AND version = 1
+        ),
+        '[]',
+        '4',
+        '偶数',
+        TRUE,
+        1
+    ),
+    (
+        4,
+        (
+            SELECT testcase_set_id
+            FROM task_testcase_set
+            WHERE
+                answer_file_id = 4
+                AND version = 1
+        ),
+        '[]',
+        '7',
+        '奇数',
+        TRUE,
+        2
+    ),
+    (
+        4,
+        (
+            SELECT testcase_set_id
+            FROM task_testcase_set
+            WHERE
+                answer_file_id = 4
+                AND version = 1
+        ),
+        '[]',
+        '0',
+        '偶数',
+        FALSE,
+        3
+    )
+ON CONFLICT DO NOTHING;
+
+/* answer_file_id = 6：2025年度・引き算 */
+INSERT INTO
+    task_testcase (
+        answer_file_id,
+        testcase_set_id,
+        args,
+        stdin,
+        expected_output,
+        is_public,
+        sort_order
+    )
+VALUES (
+        6,
+        (
+            SELECT testcase_set_id
+            FROM task_testcase_set
+            WHERE
+                answer_file_id = 6
+                AND version = 1
+        ),
+        '[]',
+        '10 3',
+        '7',
+        TRUE,
+        1
+    ),
     (
         6,
+        (
+            SELECT testcase_set_id
+            FROM task_testcase_set
+            WHERE
+                answer_file_id = 6
+                AND version = 1
+        ),
         '[]',
         '5 10',
         '-5',
         TRUE,
         2
     ),
-    (6, '[]', '0 0', '0', FALSE, 3);
+    (
+        6,
+        (
+            SELECT testcase_set_id
+            FROM task_testcase_set
+            WHERE
+                answer_file_id = 6
+                AND version = 1
+        ),
+        '[]',
+        '0 0',
+        '0',
+        FALSE,
+        3
+    )
+ON CONFLICT DO NOTHING;
+
+UPDATE task_k tk
+SET
+    testcase_set_id = (
+        SELECT ts.testcase_set_id
+        FROM
+            task_testcase_set ts
+            JOIN task_answer_file af ON af.answer_file_id = ts.answer_file_id
+        WHERE
+            af.task_id = tk.task_id
+        ORDER BY ts.version DESC, ts.testcase_set_id DESC
+        LIMIT 1
+    )
+WHERE
+    tk.testcase_set_id IS NULL
+    AND EXISTS (
+        SELECT 1
+        FROM
+            task_testcase_set ts
+            JOIN task_answer_file af ON af.answer_file_id = ts.answer_file_id
+        WHERE
+            af.task_id = tk.task_id
+    );
 
 insert into
     user_m
@@ -649,7 +820,8 @@ values (
         '20252049-yamazumiyusuke@hcs.ac.jp',
         'STUDENT',
         TRUE
-    );
+    )
+ON CONFLICT DO NOTHING;
 
 INSERT INTO
     code_tab (
@@ -665,7 +837,8 @@ VALUES (
 b = int(input())
 print(a + b)',
         '["7", "5", "4"]'
-    );
+    )
+ON CONFLICT (target_id, version) DO NOTHING;
 
 INSERT INTO
     code_tab (
@@ -681,4 +854,5 @@ VALUES (
 b = int(input())
 print(a * b)',
         '["12", "0", "-12"]'
-    );
+    )
+ON CONFLICT (target_id, version) DO NOTHING;

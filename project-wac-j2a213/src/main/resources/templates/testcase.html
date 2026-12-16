@@ -3,178 +3,107 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
+    <link rel="icon" th:href="@{/img/common/YOSHINO.png}" href="../static/img/common/YOSHINO.png" />
     <link
         rel="stylesheet"
         th:href="@{/css/teisyutu.css}"
         href="../static/css/teisyutu.css"
     >
+    <link
+        rel="stylesheet"
+        th:href="@{/css/testcase.css}"
+        href="../static/css/testcase.css"
+    >
 
     <title>テストケース設定画面</title>
-    <style>
-        .answer-file-table-wrap {
-            overflow-x: auto;
-        }
-
-        .answer-file-table {
-            width: 100%;
-            border-collapse: collapse;
-            background: #ffffff;
-        }
-
-        .answer-file-table th,
-        .answer-file-table td {
-            border: 1px solid #676363;
-            padding: 8px 12px;
-            text-align: left;
-        }
-
-        .answer-file-table th {
-            background: #f3f3f3;
-        }
-
-        .answer-file-row.is-selected {
-            background: #e8f1ff;
-        }
-
-        .answer-file-button {
-            width: 100%;
-            padding: 6px;
-            text-align: left;
-        }
-
-        #answerFileTable:focus {
-            outline: 2px solid #2764a5;
-            outline-offset: 2px;
-        }
-
-        .testcase-editor {
-            margin: 12px 0;
-            padding: 12px;
-            border: 1px solid #676363;
-            background: #ffffff;
-        }
-
-        .testcase-input-section,
-        .testcase-output-section {
-            margin-top: 12px;
-            padding: 12px;
-            border: 1px solid #b8c5d1;
-            border-radius: 4px;
-        }
-
-        .testcase-input-section {
-            background: #f5f9fd;
-        }
-
-        .testcase-output-section {
-            background: #fffaf0;
-        }
-
-        .testcase-input-group + .testcase-input-group {
-            margin-top: 16px;
-        }
-
-        .testcase-input-group h5,
-        .testcase-input-section h4,
-        .testcase-output-section h4 {
-            margin: 0 0 8px;
-        }
-
-        .testcase-help {
-            margin: 0 0 10px;
-        }
-
-        .testcase-input-row {
-            display: flex;
-            align-items: flex-end;
-            gap: 8px;
-            margin-bottom: 8px;
-        }
-
-        .testcase-input-row .testcase-field {
-            flex: 1;
-        }
-
-        .testcase-fields {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 12px;
-        }
-
-        .testcase-field {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .testcase-field input,
-        .testcase-field textarea {
-            box-sizing: border-box;
-            width: 100%;
-            padding: 8px;
-        }
-
-        .testcase-field textarea {
-            min-height: 90px;
-            resize: vertical;
-        }
-
-        .testcase-visibility {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin-top: 12px;
-        }
-
-        .testcase-actions {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 10px;
-        }
-
-        .testcase-list-actions {
-            margin-top: 12px;
-        }
-
-        .testcase-toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 16px;
-        }
-    </style>
 </head>
 
 <body class="haba">
-
-<header class="site-header">
-          <h1><img
+    <header class="site-header">
+      <h1 class="takasa"><img
           class="header-logo"
           th:src="@{/img/common/YOSHINO.png}"
           src="../static/img/common/YOSHINO.png"
-        />テストケース設定画面</h1>
-
+        />テストケース設定</h1>
     <div align="right">
-        <button type="button" class="v-middle"
-                onclick="location.href='/Setting'">
-            課題設定に戻る
-        </button>
-
-        <button type="button" class="v-middle">
-            ログアウト
-        </button>
+        <form method="get" th:action="@{/Setting}" class="v-middle">
+            <button type="submit" class="head-btn">課題設定</button>
+        </form>
+        <form method="get" th:action="@{/submission_teacher}" class="v-middle">
+            <button type="submit" class="head-btn">課題管理</button>
+        </form>
+        <form method="get" th:action="@{/settings}" class="v-middle"><img
+          class="Klinklang"
+          th:src="@{/img/common/SETTEI.png}"
+          src="../static/img/common/SETTEI.png"
+        /></form>
+        <form method="get" th:action="@{/sub_logout}" class="v-middle">
+        <img
+          class="Klinklang"
+          th:src="@{/img/common/logout.png}"
+          src="../static/img/common/logout.png"
+          onclick="this.closest('form').submit();"
+        />
+        </form>
     </div>
 </header>
 
+<!-- <body class="testcase-page">
+
+<header class="testcase-header">
+    <h1>
+        <img
+            class="header-logo"
+            th:src="@{/img/common/YOSHINO.png}"
+            src="../static/img/common/YOSHINO.png"
+            alt=""
+        >
+        テストケース設定
+    </h1>
+
+    <nav class="testcase-header-actions" aria-label="ページ操作">
+        <button type="button" class="testcase-nav-button"
+                data-navigation-path="/Setting">
+            課題設定に戻る
+        </button>
+
+        <button type="button" class="testcase-nav-button"
+                data-navigation-path="/submission_teacher">
+            課題管理画面
+        </button>
+
+        <button type="button" class="testcase-nav-button"
+                data-navigation-path="/logout">
+            ログアウト
+        </button>
+    </nav>
+</header> -->
+
+
+<dialog id="discardDialog" class="testcase-confirm-dialog"
+        aria-labelledby="discardTitle" aria-describedby="discardMessage">
+    <h2 id="discardTitle">操作の破棄</h2>
+    <p id="discardMessage">現在行っている操作が破棄されます。よろしいですか？</p>
+    <div class="testcase-confirm-actions">
+        <button type="button" id="discardCancelButton" class="testcase-nav-button">
+            キャンセル
+        </button>
+        <button type="button" id="discardConfirmButton" class="testcase-danger-button">
+            OK
+        </button>
+    </div>
+</dialog>
+
 <main class="example">
 
-    <!-- アップロード情報 -->
+    <!-- 課題登録情報 -->
     <section>
-        <h2>アップロード情報</h2>
+        <h2>課題登録情報</h2>
 
         <p id="uploadInfo">
-            アップロード情報を確認しています...
+            登録した模範解答ファイルを確認しています...
         </p>
     </section>
 
@@ -228,10 +157,9 @@
 
         <p>
             選択した模範解答ファイルに対して、
-            テストケースを最大5件設定できます。Java・Pythonは複数のコマンドライン引数と、
-            行ごとに追加できる標準入力、
-            SQLはテスト用データ（初期化SQL）を設定します。Java・Pythonは模範解答を実行して
-            期待出力を生成できます。設定はファイルごとに保存されます。
+            Java・Pythonはテストケースを最大5件設定できます。引数は1つずつ、
+            標準入力は改行区切りで入力し、模範解答の実行で期待出力を生成できます。
+            完了時には全ての模範解答を確認します。SQL課題はテストケース不要です。
         </p>
 
         <div id="testcaseList">
@@ -243,6 +171,9 @@
             </button>
             <button type="button" id="saveTestcasesButton" disabled>
                 テストケースを保存
+            </button>
+            <button type="button" id="finishTestcasesButton" disabled>
+                すべて確認して完了
             </button>
         </div>
     </section>

@@ -35,6 +35,22 @@ class ProgramExecutionServiceTest {
     }
 
     @Test
+    void executesJavaWithThreeArguments() {
+        String source = """
+            public class Main {
+                public static void main(String[] args) {
+                    System.out.print(args[0] + args[1] + args[2]);
+                }
+            }
+            """;
+
+        String output = executionService.execute(
+                source, "java", List.of("こんにちは", "9", "3"), "");
+
+        assertEquals("こんにちは93", output);
+    }
+
+    @Test
     void executesJavaStatementSnippet() {
         String output = executionService.execute(
                 "System.out.println(\"snippet\");", "java", List.of(), "");
@@ -69,6 +85,26 @@ class ProgramExecutionServiceTest {
                 source, "py", List.of("value with spaces", "7"), "input line\n");
 
         assertEquals("value with spaces:7:input line", output);
+    }
+
+    @Test
+    void executesPythonWithThreeLinesOfStandardInputWhenPythonIsAvailable()
+            throws Exception {
+        assumeTrue(pythonAvailable(), "Python interpreter is not installed.");
+
+        String source = """
+            print(input("表示する文字を入力"))
+            i = int(input("引かれる数を入力＞"))
+            j = int(input("引く数を入力"))
+            print(i - j)
+            """;
+
+        String output = executionService.execute(
+                source, "py", List.of(), "りんご\n9\n3\n");
+
+        assertEquals(
+                "表示する文字を入力りんご\n引かれる数を入力＞引く数を入力6",
+                output);
     }
 
     private boolean pythonAvailable() throws Exception {

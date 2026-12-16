@@ -1,5 +1,7 @@
 package com.study.j2a213.webportal.service;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +18,10 @@ import jakarta.servlet.http.HttpSession;
 public class LoginService {
 
   private final String SESSION_USER_DATA_KEY = "userData";
+  private static final String PENDING_ANSWER_FILE_IDS_KEY =
+      "pendingAnswerFileIds";
+  private static final String PENDING_UPLOAD_TEMP_ID_KEY =
+      "pendingUploadTempId";
 
   /** セッションオブジェクト */
   @Autowired
@@ -70,6 +76,51 @@ public class LoginService {
       return "Unknown User";
     }
     return userData.user_id();
+  }
+
+  /**
+   * ログイン中のユーザーの権限を取得します。
+   *
+   * @return ログイン中のユーザーの権限。未ログインの場合はnull
+   */
+  public String getLoginUserRole() {
+    UserData userData = (UserData) session.getAttribute(SESSION_USER_DATA_KEY);
+    return userData == null ? null : userData.role();
+  }
+
+  public void setPendingAnswerFileIds(List<Integer> answerFileIds) {
+    session.setAttribute(
+        PENDING_ANSWER_FILE_IDS_KEY,
+        List.copyOf(answerFileIds));
+  }
+
+  public List<Integer> getPendingAnswerFileIds() {
+    Object answerFileIds = session.getAttribute(PENDING_ANSWER_FILE_IDS_KEY);
+    if (answerFileIds == null) {
+      return List.of();
+    }
+    if (!(answerFileIds instanceof List<?> values)
+        || values.stream().anyMatch(value -> !(value instanceof Integer))) {
+      throw new IllegalStateException("保留中の課題登録情報が正しくありません。");
+    }
+    return values.stream().map(Integer.class::cast).toList();
+  }
+
+  public void clearPendingAnswerFileIds() {
+    session.removeAttribute(PENDING_ANSWER_FILE_IDS_KEY);
+  }
+
+  public void setPendingUploadTempId(String tempId) {
+    session.setAttribute(PENDING_UPLOAD_TEMP_ID_KEY, tempId);
+  }
+
+  public boolean isPendingUploadTempId(String tempId) {
+    return tempId != null && tempId.equals(
+        session.getAttribute(PENDING_UPLOAD_TEMP_ID_KEY));
+  }
+
+  public void clearPendingUploadTempId() {
+    session.removeAttribute(PENDING_UPLOAD_TEMP_ID_KEY);
   }
 
   /**

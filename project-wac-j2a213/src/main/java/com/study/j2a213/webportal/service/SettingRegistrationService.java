@@ -1,15 +1,17 @@
 package com.study.j2a213.webportal.service;
 
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -27,16 +29,16 @@ public class SettingRegistrationService {
             Path.of(System.getProperty("java.io.tmpdir"), "webportal-setting");
 
     private final NamedParameterJdbcTemplate jdbc;
-    private final SettingService settingService;
     private final UserRepository userRepository;
+    private final AnswerFileStorageService answerFileStorageService;
 
     public SettingRegistrationService(
             NamedParameterJdbcTemplate jdbc,
-            SettingService settingService,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            AnswerFileStorageService answerFileStorageService) {
         this.jdbc = jdbc;
-        this.settingService = settingService;
         this.userRepository = userRepository;
+        this.answerFileStorageService = answerFileStorageService;
     }
 
     @Transactional
@@ -44,6 +46,15 @@ public class SettingRegistrationService {
             String userId,
             List<ClassSelection> classes,
             String tempId) throws IOException {
+        return registerTasks(userId, classes, tempId, Map.of());
+    }
+
+    @Transactional
+    public RegistrationResult registerTasks(
+            String userId,
+            List<ClassSelection> classes,
+            String tempId,
+            Map<String, String> fileSubjects) throws IOException {
 
         if (classes == null || classes.isEmpty()) {
             throw new IllegalArgumentException("担当クラスを1つ以上選択してください。");
@@ -77,82 +88,156 @@ public class SettingRegistrationService {
             normalizedClasses.add(normalizedClass);
         }
 
-        String normalizedTempId = normalizeTempId(tempId);
-        Path tempRoot = TEMP_ROOT.toAbsolutePath().normalize();
-        Path tempDirectory = tempRoot.resolve(normalizedTempId).normalize();
-
-        if (!tempDirectory.startsWith(tempRoot)
-                || !Files.isDirectory(tempRoot, LinkOption.NOFOLLOW_LINKS)
-                || !Files.isDirectory(tempDirectory, LinkOption.NOFOLLOW_LINKS)) {
-            throw new IllegalArgumentException("アップロード情報が見つからないか、有効期限が切れています。");
+        List<StagedAnswerFile> stagedAnswerFiles =
+                readStagedAnswerFiles(tempId, fileSubjects);
+        if (stagedAnswerFiles.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "登録する模範解答ファイルをドロップしてください。");
         }
 
-        List<AnswerFile> answerFiles = readAnswerFiles(tempDirectory);
-        if (answerFiles.isEmpty()) {
-            throw new IllegalArgumentException("登録できる模範解答ファイルがありません。");
+        List<PlannedAnswerFile> plannedFiles = new ArrayList<>();
+        for (ClassSelection selectedClass : normalizedClasses) {
+            for (StagedAnswerFile stagedFile : stagedAnswerFiles) {
+                Path destination = answerFileStorageService.resolveAnswerFile(
+                        selectedClass.nendo(),
+                        selectedClass.classId(),
+                        stagedFile.fileName());
+                Map<String, Object> duplicateParams = new HashMap<>();
+                duplicateParams.put("nendo", selectedClass.nendo());
+                duplicateParams.put("class_id", selectedClass.classId());
+                duplicateParams.put("file_name", stagedFile.fileName());
+                Integer duplicateCount = jdbc.queryForObject("""
+                    SELECT COUNT(*)
+                    FROM task_answer_file af
+                    JOIN task_m tm ON tm.task_id = af.task_id
+                    WHERE tm.nendo = :nendo
+                      AND tm.class_id = :class_id
+                      AND LOWER(af.file_name) = LOWER(:file_name)
+                    """, duplicateParams, Integer.class);
+                if (duplicateCount != null && duplicateCount > 0) {
+                    throw new IllegalArgumentException(
+                            "このクラスには同じファイル名の課題が登録済みです: "
+                                    + stagedFile.fileName());
+                }
+                Path taskDirectory =
+                        answerFileStorageService.resolveTaskDirectory(
+                                selectedClass.nendo(),
+                                selectedClass.classId(),
+                                stagedFile.subjectName(),
+                                taskName(stagedFile.fileName()));
+                plannedFiles.add(new PlannedAnswerFile(
+                        stagedFile,
+                        destination,
+                        taskDirectory));
+            }
+        }
+
+        Set<String> selectedFileNames = new HashSet<>();
+        Map<String, String> subjectNames = new HashMap<>();
+        for (StagedAnswerFile stagedFile : stagedAnswerFiles) {
+            selectedFileNames.add(stagedFile.fileName());
+            subjectNames.put(stagedFile.fileName(), stagedFile.subjectName());
         }
 
         Map<SequenceKey, Integer> nextNumbers = new HashMap<>();
         List<RegisteredTask> registeredTasks = new ArrayList<>();
+        List<Path> createdFiles = new ArrayList<>();
 
-        for (ClassSelection selectedClass : normalizedClasses) {
-            for (AnswerFile answerFile : answerFiles) {
-                String subjectName = subjectName(answerFile.relativePath());
-                String taskName = taskName(answerFile.fileName());
-                SequenceKey sequenceKey = new SequenceKey(
-                        selectedClass.nendo(),
-                        selectedClass.classId(),
-                        subjectName);
+        try {
+            for (PlannedAnswerFile plannedFile : plannedFiles) {
+                Files.createDirectories(plannedFile.destination().getParent());
+                Files.createDirectories(plannedFile.taskDirectory());
+                try (OutputStream output = Files.newOutputStream(
+                        plannedFile.destination(),
+                        StandardOpenOption.CREATE_NEW,
+                        StandardOpenOption.WRITE)) {
+                    createdFiles.add(plannedFile.destination());
+                    Files.copy(plannedFile.stagedFile().path(), output);
+                }
+            }
 
-                int taskNumber = nextNumbers.computeIfAbsent(
-                        sequenceKey,
-                        key -> findNextTaskNumber(key));
+            for (ClassSelection selectedClass : normalizedClasses) {
+                List<AnswerFile> classAnswerFiles =
+                        readAnswerFiles(
+                                selectedClass,
+                                selectedFileNames,
+                                subjectNames);
 
-                Map<String, Object> taskParams = new HashMap<>();
-                taskParams.put("nendo", selectedClass.nendo());
-                taskParams.put("class_id", selectedClass.classId());
-                taskParams.put("kamoku", subjectName);
-                taskParams.put("kadai_no", taskNumber);
-                taskParams.put("kadai_name", taskName);
-
-                Integer taskId = jdbc.queryForObject("""
-                    INSERT INTO task_m
-                        (nendo, class_id, kamoku, kadai_no, kadai_name)
-                    VALUES
-                        (:nendo, :class_id, :kamoku, :kadai_no, :kadai_name)
-                    RETURNING task_id
-                    """, taskParams, Integer.class);
-
-                if (taskId == null) {
-                    throw new IllegalStateException("課題IDを取得できませんでした。");
+                if (classAnswerFiles.size() != stagedAnswerFiles.size()) {
+                    throw new IllegalStateException(
+                            "保存した模範解答ファイルを検索できませんでした。");
                 }
 
-                Map<String, Object> answerParams = new HashMap<>();
-                answerParams.put("task_id", taskId);
-                answerParams.put("file_name", answerFile.fileName());
-                answerParams.put("file_path", answerFile.relativePath());
-                answerParams.put("source_code", answerFile.sourceCode());
+                for (AnswerFile answerFile : classAnswerFiles) {
+                    String subjectName = answerFile.subjectName();
+                    String taskName = taskName(answerFile.fileName());
+                    SequenceKey sequenceKey = new SequenceKey(
+                            selectedClass.nendo(),
+                            selectedClass.classId(),
+                            subjectName);
 
-                jdbc.update("""
-                    INSERT INTO task_answer_file
-                        (task_id, file_name, file_path, source_code)
-                    VALUES
-                        (:task_id, :file_name, :file_path, :source_code)
-                    """, answerParams);
+                    int taskNumber = nextNumbers.computeIfAbsent(
+                            sequenceKey,
+                            key -> findNextTaskNumber(key));
 
-                registeredTasks.add(new RegisteredTask(
-                        taskId,
-                        selectedClass.nendo(),
-                        selectedClass.classId(),
-                        subjectName,
-                        taskNumber,
-                        taskName,
-                        answerFile.relativePath()));
-                nextNumbers.put(sequenceKey, taskNumber + 1);
+                    Map<String, Object> taskParams = new HashMap<>();
+                    taskParams.put("nendo", selectedClass.nendo());
+                    taskParams.put("class_id", selectedClass.classId());
+                    taskParams.put("kamoku", subjectName);
+                    taskParams.put("kadai_no", taskNumber);
+                    taskParams.put("kadai_name", taskName);
+
+                    Integer taskId = jdbc.queryForObject("""
+                        INSERT INTO task_m
+                            (nendo, class_id, kamoku, kadai_no, kadai_name)
+                        VALUES
+                            (:nendo, :class_id, :kamoku, :kadai_no, :kadai_name)
+                        RETURNING task_id
+                        """, taskParams, Integer.class);
+
+                    if (taskId == null) {
+                        throw new IllegalStateException("課題IDを取得できませんでした。");
+                    }
+
+                    Map<String, Object> answerParams = new HashMap<>();
+                    answerParams.put("task_id", taskId);
+                    answerParams.put("file_name", answerFile.fileName());
+                    answerParams.put(
+                            "file_path",
+                            answerFile.relativePath());
+                    answerParams.put("source_code", answerFile.sourceCode());
+
+                    Integer answerFileId = jdbc.queryForObject("""
+                        INSERT INTO task_answer_file
+                            (task_id, file_name, file_path, source_code)
+                        VALUES
+                            (:task_id, :file_name, :file_path, :source_code)
+                        RETURNING answer_file_id
+                        """, answerParams, Integer.class);
+
+                    if (answerFileId == null) {
+                        throw new IllegalStateException(
+                                "模範解答ファイルIDを取得できませんでした。");
+                    }
+
+                    registeredTasks.add(new RegisteredTask(
+                            answerFileId,
+                            taskId,
+                            selectedClass.nendo(),
+                            selectedClass.classId(),
+                            subjectName,
+                            taskNumber,
+                            taskName,
+                            answerFile.relativePath()));
+                    nextNumbers.put(sequenceKey, taskNumber + 1);
+                }
             }
-        }
 
-        return new RegistrationResult(List.copyOf(registeredTasks));
+            return new RegistrationResult(List.copyOf(registeredTasks));
+        } catch (IOException | RuntimeException e) {
+            removeCreatedFiles(createdFiles, e);
+            throw e;
+        }
     }
 
     private int findNextTaskNumber(SequenceKey key) {
@@ -176,19 +261,32 @@ public class SettingRegistrationService {
         return nextNumber;
     }
 
-    private String subjectName(String relativePath) {
-        String[] segments = relativePath.split("/");
-        if (segments.length < 2 || segments[0].isBlank()) {
-            throw new IllegalArgumentException(
-                    "科目フォルダー内の模範解答ファイルを選択してください。");
+    private String defaultSubjectName(String fileName) {
+        int extensionSeparator = fileName.lastIndexOf('.');
+        if (extensionSeparator < 0) {
+            throw new IllegalArgumentException("ファイル形式を判定できません。");
         }
+        return switch (fileName.substring(extensionSeparator + 1)
+                .toLowerCase(Locale.ROOT)) {
+            case "java" -> "Java";
+            case "py" -> "Python";
+            case "sql" -> "SQL";
+            default -> throw new IllegalArgumentException(
+                    "対応していない模範解答ファイルです: " + fileName);
+        };
+    }
 
-        String subjectName = segments[0].trim();
-        if (subjectName.length() > 50) {
+    private String validateSubjectName(String subjectName) {
+        String normalized = subjectName.trim();
+        if (normalized.isBlank()
+                || normalized.length() > 50
+                || normalized.contains("/")
+                || normalized.contains("\\")
+                || normalized.chars().anyMatch(Character::isISOControl)) {
             throw new IllegalArgumentException(
-                    "科目フォルダー名は50文字以内にしてください。");
+                    "科目名は1～50文字で設定してください。");
         }
-        return subjectName;
+        return normalized;
     }
 
     private String taskName(String fileName) {
@@ -203,73 +301,121 @@ public class SettingRegistrationService {
         return taskName;
     }
 
-    private List<AnswerFile> readAnswerFiles(Path tempDirectory) throws IOException {
-        List<Path> paths = settingService.Setting(tempDirectory.toString());
-        List<AnswerFile> answerFiles = new ArrayList<>();
-        Set<String> relativePaths = new HashSet<>();
-
-        for (Path path : paths) {
-            Path normalizedPath = path.toAbsolutePath().normalize();
-
-            if (!normalizedPath.startsWith(tempDirectory)
-                    || !Files.isRegularFile(normalizedPath, LinkOption.NOFOLLOW_LINKS)
-                    || !hasSafeParentDirectories(tempDirectory, normalizedPath)) {
-                throw new IllegalArgumentException("不正なアップロードファイルが含まれています。");
-            }
-
-            String fileName = normalizedPath.getFileName().toString();
-            if (!fileName.matches("(?i)^.+_ans\\.(java|py|sql)$")) {
-                throw new IllegalArgumentException("対象外のファイルが含まれています。");
-            }
-
-            String relativePath = tempDirectory.relativize(normalizedPath)
-                    .toString()
-                    .replace("\\", "/");
-            if (!relativePaths.add(relativePath)) {
-                throw new IllegalArgumentException(
-                        "同じパスのファイルが複数あります。");
-            }
-            subjectName(relativePath);
-            taskName(fileName);
-            String sourceCode = Files.readString(normalizedPath, StandardCharsets.UTF_8);
-            answerFiles.add(new AnswerFile(fileName, relativePath, sourceCode));
+    private List<StagedAnswerFile> readStagedAnswerFiles(
+            String tempId,
+            Map<String, String> fileSubjects)
+            throws IOException {
+        String normalizedTempId = normalizeTempId(tempId);
+        Path tempRoot = TEMP_ROOT.toAbsolutePath().normalize();
+        Path tempDirectory = tempRoot.resolve(normalizedTempId).normalize();
+        if (!tempDirectory.startsWith(tempRoot)
+                || !Files.isDirectory(tempDirectory, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IllegalArgumentException(
+                    "アップロード情報が見つからないか、有効期限が切れています。");
         }
 
-        answerFiles.sort(Comparator.comparing(AnswerFile::relativePath));
-        return answerFiles;
+        List<StagedAnswerFile> stagedFiles = new ArrayList<>();
+        Set<String> fileNames = new HashSet<>();
+        Map<String, String> requestedSubjects = fileSubjects == null
+                ? Map.of()
+                : fileSubjects;
+        try (var paths = Files.list(tempDirectory)) {
+            for (Path path : paths.toList()) {
+                if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) {
+                    throw new IllegalArgumentException(
+                            "アップロード情報に不正なファイルが含まれています。");
+                }
+                String fileName = path.getFileName().toString();
+                if (!fileName.matches("(?i)^.+_ans\\.(java|py|sql)$")) {
+                    throw new IllegalArgumentException(
+                            "対象外のファイルがアップロードされています。");
+                }
+                if (!fileNames.add(fileName.toLowerCase(Locale.ROOT))) {
+                    throw new IllegalArgumentException(
+                            "同じ名前の模範解答ファイルが複数あります。");
+                }
+                taskName(fileName);
+                String subjectName = requestedSubjects.get(fileName);
+                if (!requestedSubjects.isEmpty() && subjectName == null) {
+                    throw new IllegalArgumentException(
+                            "模範解答ファイルの科目名が指定されていません: "
+                                    + fileName);
+                }
+                stagedFiles.add(new StagedAnswerFile(
+                        fileName,
+                        path,
+                        subjectName == null
+                                ? defaultSubjectName(fileName)
+                                : validateSubjectName(subjectName)));
+            }
+        }
+        if (!requestedSubjects.isEmpty()
+                && requestedSubjects.size() != stagedFiles.size()) {
+            throw new IllegalArgumentException(
+                    "科目名の指定と模範解答ファイルの件数が一致しません。");
+        }
+        stagedFiles.sort((left, right) ->
+                left.fileName().compareToIgnoreCase(right.fileName()));
+        return stagedFiles;
     }
 
-    private boolean hasSafeParentDirectories(Path root, Path file) {
-        Path current = root;
-        Path relativeParent = root.relativize(file).getParent();
+    private List<AnswerFile> readAnswerFiles(
+            ClassSelection selectedClass,
+            Set<String> selectedFileNames,
+            Map<String, String> subjectNames) throws IOException {
+        List<Path> paths = answerFileStorageService.findAnswerFiles(
+                selectedClass.nendo(),
+                selectedClass.classId());
+        List<AnswerFile> answerFiles = new ArrayList<>();
 
-        if (relativeParent == null) {
-            return true;
-        }
-
-        for (Path segment : relativeParent) {
-            current = current.resolve(segment);
-            if (!Files.isDirectory(current, LinkOption.NOFOLLOW_LINKS)) {
-                return false;
+        for (Path path : paths) {
+            String fileName = path.getFileName().toString();
+            if (!selectedFileNames.contains(fileName)) {
+                continue;
             }
+            String storedRelativePath =
+                    answerFileStorageService.relativeAnswerFilePath(
+                            selectedClass.nendo(),
+                            selectedClass.classId(),
+                            fileName);
+            taskName(fileName);
+            String sourceCode = Files.readString(path, StandardCharsets.UTF_8);
+            answerFiles.add(new AnswerFile(
+                    selectedClass.nendo(),
+                    selectedClass.classId(),
+                    fileName,
+                    storedRelativePath,
+                    subjectNames.get(fileName),
+                    sourceCode));
         }
 
-        return true;
+        return answerFiles;
     }
 
     private String normalizeTempId(String tempId) {
         if (tempId == null) {
             throw new IllegalArgumentException("一時保存IDが指定されていません。");
         }
-
         try {
             String normalizedTempId = UUID.fromString(tempId).toString();
             if (!normalizedTempId.equalsIgnoreCase(tempId)) {
-                throw new IllegalArgumentException("一時保存IDの形式が正しくありません。");
+                throw new IllegalArgumentException(
+                        "一時保存IDの形式が正しくありません。");
             }
             return normalizedTempId;
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("一時保存IDの形式が正しくありません。", e);
+            throw new IllegalArgumentException(
+                    "一時保存IDの形式が正しくありません。", e);
+        }
+    }
+
+    private void removeCreatedFiles(List<Path> paths, Exception cause) {
+        for (Path path : paths) {
+            try {
+                Files.deleteIfExists(path);
+            } catch (IOException cleanupError) {
+                cause.addSuppressed(cleanupError);
+            }
         }
     }
 
@@ -277,6 +423,7 @@ public class SettingRegistrationService {
     }
 
     public record RegisteredTask(
+            int answerFileId,
             int taskId,
             int nendo,
             String classId,
@@ -296,8 +443,23 @@ public class SettingRegistrationService {
     }
 
     private record AnswerFile(
+            int nendo,
+            String classId,
             String fileName,
             String relativePath,
+            String subjectName,
             String sourceCode) {
+    }
+
+    private record StagedAnswerFile(
+            String fileName,
+            Path path,
+            String subjectName) {
+    }
+
+    private record PlannedAnswerFile(
+            StagedAnswerFile stagedFile,
+            Path destination,
+            Path taskDirectory) {
     }
 }

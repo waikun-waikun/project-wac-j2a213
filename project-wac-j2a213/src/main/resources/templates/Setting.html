@@ -2,97 +2,113 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8" />
-
-    <link
-        rel="stylesheet"
-        th:href="@{/css/teisyutu.css}"
-        href="../static/css/teisyutu.css"
-    />
-
-    <title>課題設定画面</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" th:href="@{/css/setting.css}" href="../static/css/setting.css" />
+        <link rel="stylesheet" th:href="@{/css/teisyutu.css}" href="../static/css/teisyutu.css" />
+    <link rel="icon" th:href="@{/img/common/YOSHINO.png}" href="../static/img/common/YOSHINO.png" />
+    <title>課題設定</title>
 </head>
 
-<body class="haba">
-
-<header class="site-header">
-          <h1><img
+<body class="setting-page">
+    <header class="site-header">
+<!-- <header class="setting-header"> -->
+          <h1 class="takasa"><img
           class="header-logo"
           th:src="@{/img/common/YOSHINO.png}"
           src="../static/img/common/YOSHINO.png"
-        />課題設定画面</h1>
-
+        />課題提出画面</h1>
     <div align="right">
-        <button type="button" class="v-middle">課題管理</button>
-        <button type="button" class="v-middle">ログアウト</button>
+            <form method="get" th:action="@{/submission_teacher}" class="v-middle">
+            <button type="submit" class="head-btn">課題管理画面</button>
+        </form>
+        <form method="get" th:action="@{/settings}" class="v-middle"><img
+          class="Klinklang"
+          th:src="@{/img/common/SETTEI.png}"
+          src="../static/img/common/SETTEI.png"
+        /></form>
+        <form method="get" th:action="@{/sub_logout}" class="v-middle">
+        <img
+          class="Klinklang"
+          th:src="@{/img/common/logout.png}"
+          src="../static/img/common/logout.png"
+          onclick="this.closest('form').submit();"
+        />
+        </form>
     </div>
+    <!-- <h1>課題設定</h1>
+    <nav class="setting-header-actions" aria-label="ページ操作">
+        <button type="button" class="secondary-button" data-navigation-path="/submission_teacher">
+            課題管理画面
+        </button>
+        <button type="button" class="secondary-button" data-navigation-path="/logout">
+            ログアウト
+        </button>
+    </nav> -->
 </header>
 
-<form
-    action="Setting/upload"
-    method="post"
-    enctype="multipart/form-data"
-    class="example"
-    id="uploadForm"
->
-
-    <div class="uploader" id="dropZone">
-
-        <p>科目フォルダーをここにドラッグ＆ドロップ</p>
-        <p>または</p>
-
-        <label for="folderInput" class="folder-select">
-            科目フォルダーを選択
-        </label>
-
-        <input
-            type="file"
-            id="folderInput"
-            webkitdirectory
-            directory
-            multiple
-            hidden
-        />
+<dialog id="discardDialog" class="confirm-dialog" aria-labelledby="discardTitle"
+        aria-describedby="discardMessage">
+    <h2 id="discardTitle">操作の破棄</h2>
+    <p id="discardMessage">現在行っている操作が破棄されます。よろしいですか？</p>
+    <div class="confirm-actions">
+        <button type="button" id="discardCancelButton" class="secondary-button">
+            キャンセル
+        </button>
+        <button type="button" id="discardConfirmButton" class="danger-button">
+            OK
+        </button>
     </div>
+</dialog>
 
-    <div id="uploadSummary"></div>
+<main class="setting-main">
+    <section class="setting-card" aria-labelledby="filesHeading">
+        <h2 id="filesHeading">模範解答ファイル</h2>
+        <div id="dropZone" class="drop-zone">
+            <p class="drop-title">ファイルをここにドロップ</p>
+            <p class="drop-or">または</p>
+            <label for="answerFoldersInput" class="folder-picker">
+                フォルダーを選択
+            </label>
+            <input
+                type="file"
+                id="answerFoldersInput"
+                webkitdirectory
+                directory
+                multiple
+                hidden
+            />
+        </div>
+        <p class="supporting-text">
+            対象: *_ans.java / *_ans.py / *_ans.sql。フォルダーを指定すると、
+            最上位フォルダー名を科目名に使用します。
+        </p>
+        <p class="supporting-text">
+            解答ファイルはクラスの「解答」フォルダーに保存し、科目フォルダーの下に
+            課題名の提出用フォルダーを作成します。
+        </p>
+        <p id="uploadSummary" class="upload-summary" aria-live="polite"></p>
+        <ul id="targetList" class="file-list" aria-label="選択した模範解答ファイル"></ul>
+    </section>
 
-    <section aria-labelledby="taskInfoHeading">
-        <h2 id="taskInfoHeading">課題情報</h2>
-        <p id="teacherClassMessage" role="status">
+    <section class="setting-card" aria-labelledby="classHeading">
+        <h2 id="classHeading">担当クラス</h2>
+        <p id="teacherClassMessage" class="supporting-text" role="status">
             担当クラスを取得しています...
         </p>
-
-        <label for="taskClass">年度・クラス（複数選択可）</label>
+        <label class="field-label" for="taskClass">登録先（複数選択可）</label>
         <select id="taskClass" multiple size="5" required disabled>
             <option value="">担当クラスを選択してください</option>
         </select>
-        <p>科目名はアップロードしたフォルダー名、課題名はファイル名から「_ans」と拡張子を除いて自動設定します。</p>
-        <p>複数のクラスを選ぶ場合は Ctrl キー（Mac は Command キー）を押しながら選択してください。</p>
     </section>
 
-    <!-- テストケース設定画面への移動ボタン -->
-    <div id="nextStepArea" hidden>
-        <button
-            type="button"
-            id="nextStepButton"
-            class="v-middle"
-        >
-            課題を登録してテストケース設定へ
+    <div class="setting-actions">
+        <button type="button" id="registerTasksButton" class="primary-button" disabled>
+            課題を登録
         </button>
     </div>
+    <p id="resultMessage" class="result-message" role="status" aria-live="polite"></p>
+</main>
 
-    <h2>抽出された課題ファイル</h2>
-
-    <ul id="targetList"></ul>
-
-    <div id="resultMessage" role="status"></div>
-</form>
-
-<script
-    th:src="@{/script/Setting.js}"
-    src="../static/script/Setting.js"
-    defer>
-</script>
-
+<script th:src="@{/script/Setting.js}" src="../static/script/Setting.js" defer></script>
 </body>
 </html>

@@ -1,8 +1,5 @@
 package com.study.j2a213.webportal.controller;
-import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -17,7 +14,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.study.j2a213.webportal.Judge.Judge;
+import com.study.j2a213.webportal.service.AnswerFileStorageService;
+import com.study.j2a213.webportal.service.JudgeService;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -26,16 +24,13 @@ import jakarta.servlet.http.HttpSession;
 @CrossOrigin(origins = "http://127.0.0.1:5501")
 public class Teisyutu {
     @Autowired
-    private Judge judge;
+    private JudgeService judge;
 
     @Autowired
     private JdbcTemplate jdbcTemplate; 
 
-
-
-// 保存先フォルダのパス
-private static final String UPLOAD_DIR = "P:/2026_J2/ゼミYY/";
-private static final String ANS_DIR = "P:/2026_J2/ゼミYY/解答/";
+    @Autowired
+    private AnswerFileStorageService answerFileStorageService;
 @GetMapping("/teisyutu")
 @ResponseBody
     public String index() {
@@ -56,7 +51,8 @@ private static final String ANS_DIR = "P:/2026_J2/ゼミYY/解答/";
                 if (originalName == null) {
                     return "ファイル名を取得できませんでした";
                 }
-                String fileName = new File(originalName).getName();
+                String fileName = originalName.replace('\\', '/');
+                fileName = fileName.substring(fileName.lastIndexOf('/') + 1);
                 int extensionIndex = fileName.lastIndexOf('.');
                 if (extensionIndex <= 0) {
                     return "対応していないファイル形式です";
@@ -67,20 +63,16 @@ private static final String ANS_DIR = "P:/2026_J2/ゼミYY/解答/";
                     return "対応していないファイル形式です";
                 }
                 String answerName = front + "_ans" + back;
-                String answerPath = ANS_DIR + answerName;
-
-                if (".sql".equals(back)
-                        && !Files.isRegularFile(Path.of(answerPath))) {
-                    return "解答ファイルが見つかりませんでした";
-                }
 
                 Map<String, Object> student = jdbcTemplate.queryForMap(
                     "SELECT nendo,class_id,syusseki FROM user_d WHERE user_id = ?",
                     studentIdString);
-                String nendo = student.get("nendo").toString();
+                int nendo = ((Number) student.get("nendo")).intValue();
                 String classId = student.get("class_id").toString();
                 int attendanceNumber =
                         ((Number) student.get("syusseki")).intValue();
+                String answerPath = answerFileStorageService.resolveAnswerFile(
+                        nendo, classId, answerName).toString();
 
                 List<Map<String, Object>> taskRows = jdbcTemplate.queryForList(
                     "SELECT tm.task_id, tm.kamoku FROM task_m tm " +
@@ -88,7 +80,7 @@ private static final String ANS_DIR = "P:/2026_J2/ゼミYY/解答/";
                     "WHERE tm.nendo = ? AND tm.class_id = ? " +
                     "AND tm.kadai_name = ? AND tm.is_deleted = FALSE " +
                     "AND LOWER(af.file_name) = LOWER(?)",
-                    Integer.parseInt(nendo), classId, front, answerName);
+                    nendo, classId, front, answerName);
 
                 if (taskRows.isEmpty()) {
                     String legacySubject = ".java".equals(back)
@@ -98,7 +90,7 @@ private static final String ANS_DIR = "P:/2026_J2/ゼミYY/解答/";
                         "SELECT task_id, kamoku FROM task_m " +
                         "WHERE nendo = ? AND class_id = ? AND kadai_name = ? " +
                         "AND kamoku = ? AND is_deleted = FALSE",
-                        Integer.parseInt(nendo), classId, front, legacySubject);
+                        nendo, classId, front, legacySubject);
                 }
                 if (taskRows.size() != 1) {
                     return taskRows.isEmpty()
@@ -117,25 +109,22 @@ private static final String ANS_DIR = "P:/2026_J2/ゼミYY/解答/";
 
                 String newFileName = String.format(
                         "%02d_%d_%s", attendanceNumber, submitCount, fileName);
-                String savePath = UPLOAD_DIR + nendo + "年/" + classId + "/"
-                        + kamoku + "/" + front + "/" + newFileName;
-                while (Files.exists(Path.of(savePath))) {
+                java.nio.file.Path destination =
+                        answerFileStorageService.resolveStudentSubmissionPath(
+                                nendo, classId, kamoku, front, newFileName);
+                while (java.nio.file.Files.exists(destination)) {
                     submitCount++;
                     newFileName = String.format(
                             "%02d_%d_%s", attendanceNumber, submitCount, fileName);
-                    savePath = UPLOAD_DIR + nendo + "年/" + classId + "/"
-                            + kamoku + "/" + front + "/" + newFileName;
+                    destination =
+                            answerFileStorageService.resolveStudentSubmissionPath(
+                                    nendo, classId, kamoku, front, newFileName);
                 }
 
-                Path destination = Path.of(savePath);
-                Files.createDirectories(destination.getParent());
+                java.nio.file.Files.createDirectories(destination.getParent());
                 file.transferTo(destination);
 
-                if (".java".equals(back) || ".py".equals(back)) {
-                    judge.Judge(savePath, answerPath, back, taskId);
-                } else {
-                    judge.Judge(savePath, answerPath, back);
-                }
+                judge.Judge(destination.toString(), answerPath, back, taskId);
 
 
             } catch (IOException e) {

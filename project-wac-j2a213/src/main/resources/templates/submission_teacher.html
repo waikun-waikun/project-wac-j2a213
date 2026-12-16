@@ -1,8 +1,13 @@
 <!DOCTYPE html>
 <html lang="ja">
-<header class="site-header">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link 
+        rel="icon" 
+        th:href="@{/img/common/YOSHINO.png}" 
+        href="../static/img/common/YOSHINO.png" 
+    />
     <link 
         rel="stylesheet" 
         th:href="@{/css/submission_teacher.css}" 
@@ -10,22 +15,47 @@
     />
     <title>クラス課題管理画面</title>
 
-    <h1 class="head-text">クラス課題管理画面</h1>
-    <div align="right">
-        <form method="post" th:action="@{/sub_teisyutu}" class="v-middle">
-            <button type="submit" class="head-btn">課題提出</button>
-        </form>
-        <!--
-        <form method="get" th:action="" class="v-middle">
-            <button type="submit" class="head-btn">戻る</button>
-        </form>
-        -->
-        <form method="get" th:action="@{/sub_logout}" class="v-middle">
-            <button type="submit" class="head-btn">ログアウト</button>
+</head>
+<body>
+
+    <header class="site-header">
+        <h1 class="takasa"><img
+            class="header-logo"
+            th:src="@{/img/common/YOSHINO.png}"
+            src="../static/img/common/YOSHINO.png"
+        />課題管理画面</h1>
+        <div align="right">
+            <a class="v-middle" th:href="@{/Setting}" href="/Setting">
+                <img
+                    class="Klinklang"
+                    th:src="@{/img/common/SETTEI.png}"
+                    src="../static/img/common/SETTEI.png"
+                    alt="課題設定"
+                />
+            </a>
+            <form method="get" th:action="@{/Setting}" class="v-middle">
+                <button type="submit" class="head-btn">課題設定</button>
+            </form>
+            <form method="get" th:action="@{/sub_logout}" class="v-middle">
+                <button type="submit" class="head-btn">ログアウト</button>
+            </form>
+        </div>
+    </header>
+
+    <div class="nendo-container">
+        <p th:text="${current_nendo}" class="current-nendo" id="current-nendo">閲覧中の年度が出るよ</p>
+        <form th:action="@{/submission_teacher}" method="post">
+            <select class="pulldown" name="nendoIdx" onchange="this.form.submit()">
+                <option value="" disabled selected>年度を選択</option>
+                <option 
+                    th:each="nendo : ${nendos}" 
+                    th:value="${nendoStat.index}" 
+                    th:text="${nendo.nendo}">
+                </option>
+            </select>
         </form>
     </div>
-</header>
-<body>
+
     <div class="list-container">
         <ul id="class-list" class="class-list">
             <li th:each="class : ${classes}">
@@ -45,58 +75,15 @@
     <dialog id="Modal">
         <h2 id="modalTitle">[クラス名が入ります]</h2>
 
-        <!-- 以下テストデータ -->
         <div id="student-grid" class="student-grid">
-            <div class="student-cell"><span class="student-number">01_吉野</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">02_吉野</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">03_吉野</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">04_吉野</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">05_吉野</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">06_吉野</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">07_吉野</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">08_吉野</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">09_吉野</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">10_吉野</span><div class="cell-content">ー</div></div>
-
-            <div class="student-cell"><span class="student-number">11</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">12</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">13</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">14</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">15</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">16</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">17</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">18</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">19</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">20</span><div class="cell-content">ー</div></div>
-
-            <div class="student-cell"><span class="student-number">21</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">22</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">23</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">24</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">25</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">26</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">27</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">28</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">29</span><div class="cell-content">ー</div></div>
-            <div class="student-cell"><span class="student-number">30</span><div class="cell-content">ー</div></div>
-
-            <div class="student-cell empty-cell"></div>
-            <div class="student-cell empty-cell"></div>
-            <div class="student-cell empty-cell"></div>
-            <div class="student-cell empty-cell"></div>
-            <div class="student-cell empty-cell"></div>
-            <div class="student-cell empty-cell"></div>
-            <div class="student-cell empty-cell"></div>
-            <div class="student-cell empty-cell"></div>
-            <div class="student-cell empty-cell"></div>
-            <div class="student-cell empty-cell"></div>
+            <p>ここに生徒が入るぜ</p>
         </div>
-        <!-- テストデータ終わり -->
 
         <button id="closeModalBtn" class="close-btn">閉じる</button>
     </dialog>
 
     <script th:inline="javascript">
+        const selectedNendo = /*[[${selectedNendo}]]*/ null;
         const subs = /*[[${subs}]]*/ [];
         const tasks = /*[[${tasks}]]*/ [];
         const members = /*[[${members}]]*/ [];

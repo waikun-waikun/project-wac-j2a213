@@ -11,7 +11,7 @@ public record CodeTab(
     String codeContent,
     String executionResult,
     String submittedAt,
-    List<CaseResultDto> caseResults // ← ここに追加！
+    List<CaseResultDto> caseResults
 ) {
     // 既存の6引数コンストラクタを呼び出している箇所があってもエラーにならないようにする補助コンストラクタ
     public CodeTab(Long id, String targetId, int version, String codeContent, String executionResult, String submittedAt) {

@@ -3,7 +3,6 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-<body class="haba">
     
     <head>
     <link rel="icon" th:href="@{/img/common/YOSHINO.png}" href="../static/img/common/YOSHINO.png" />
@@ -15,6 +14,7 @@
     <title>課題提出画面</title>
 </head>
 
+<body class="haba">
     <header class="site-header">
       <h1 class="takasa"><img
           class="header-logo"
@@ -25,8 +25,18 @@
         <form method="get" th:action="@{/submission_student}" class="v-middle">
             <button type="submit" class="head-btn">課題管理</button>
         </form>
+        <form method="get" th:action="@{/settings}" class="v-middle"><img
+          class="Klinklang"
+          th:src="@{/img/common/SETTEI.png}"
+          src="../static/img/common/SETTEI.png"
+        /></form>
         <form method="get" th:action="@{/sub_logout}" class="v-middle">
-            <button type="submit" class="head-btn">ログアウト</button>
+        <img
+          class="Klinklang"
+          th:src="@{/img/common/logout.png}"
+          src="../static/img/common/logout.png"
+          onclick="this.closest('form').submit();"
+        />
         </form>
     </div>
 </header>
