@@ -40,10 +40,16 @@
                   <!-- トークンと遷移元を維持 -->
                   <input type="hidden" name="token" th:value="${token}" />
                   <input type="hidden" name="from" th:value="${from}" />
+                  <input
+                    th:if="${from == 'management'}"
+                    type="hidden"
+                    name="_csrf"
+                    th:value="${settings_csrf_token}"
+                  />
 
                   <div th:if="${from == 'management'}">
                     <label for="now">現在のパスワード</label>
-                    <input id="now" type="password" name="now" />
+                    <input id="now" type="password" name="now" required />
                   </div>
                   <label for="new">新しいパスワード</label>
                   <input id="new" type="password" name="new" minlength="4" required />

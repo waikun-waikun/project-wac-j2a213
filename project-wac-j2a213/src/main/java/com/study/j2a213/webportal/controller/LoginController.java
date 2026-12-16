@@ -36,9 +36,8 @@ public class LoginController {
         // ログイン処理
         if (!loginService.login(user_id, password)) {
             model.addAttribute(
-                "errormessage",
-                "ユーザー名またはパスワードが違います。"
-            );
+                    "errormessage",
+                    "ユーザー名またはパスワードが違います。");
             return "/index";
         }
 
@@ -58,6 +57,7 @@ public class LoginController {
      */
     @GetMapping("/logout")
     public String logout(HttpSession session) {
+        // セッションを無効化してログアウト
         session.invalidate();
         loginService.logout();
 

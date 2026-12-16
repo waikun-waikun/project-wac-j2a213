@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>設定</title>
+  </head>
+  <body>
+    <h1>設定</h1>
+    <ul>
+      <li><a th:href="@{/pass(from='management')}">パスワード変更</a></li>
+      <li th:if="${role == 'TEACHER' or role == 'ADMIN'}">
+        <a th:href="@{/settings/teacher/classes}">担当クラス・生徒管理</a>
+      </li>
+      <li th:if="${role == 'ADMIN'}">
+        <a th:href="@{/admin/users}">管理者ユーザー管理</a>
+      </li>
+    </ul>
+  </body>
+</html>
