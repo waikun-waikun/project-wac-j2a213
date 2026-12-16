@@ -240,7 +240,7 @@ class SettingRegistrationServiceTest {
     }
 
     @Test
-    void doesNotOverwriteAnExistingAnswerFile() throws IOException {
+    void rejectsAnswerFilenameAlreadyRegisteredInDatabase() throws IOException {
         NamedParameterJdbcTemplate jdbc = mock(NamedParameterJdbcTemplate.class);
         UserRepository userRepository = mock(UserRepository.class);
         when(userRepository.isTeacherAssignedToClass(
@@ -248,6 +248,11 @@ class SettingRegistrationServiceTest {
                 2026,
                 "J2A"))
                 .thenReturn(true);
+        when(jdbc.queryForObject(
+                contains("SELECT COUNT(*)"),
+                anyMap(),
+                eq(Integer.class)))
+                .thenReturn(1);
 
         Path existingFile = storageRoot.resolve(
                 Path.of("2026年", "J2A", "解答", "A_ans.py"));
@@ -267,6 +272,9 @@ class SettingRegistrationServiceTest {
                                 2026, "J2A")),
                         tempId));
         assertEquals("existing\n", Files.readString(existingFile));
-        verifyNoInteractions(jdbc);
+        verify(jdbc).queryForObject(
+                contains("SELECT COUNT(*)"),
+                anyMap(),
+                eq(Integer.class));
     }
 }
