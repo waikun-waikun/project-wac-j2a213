@@ -26,7 +26,7 @@ public class SubmitController {
     @GetMapping("/submission_student")
     public String submission_student(Model model) {
         // テストデータなのですっ
-        String user_id = "s00000001";
+        String user_id = "s00000002";
         int nendo = 2026;
 
         List<Map<String, Object>> subjectList = submitRepository.getSubjectList(user_id, nendo);
@@ -75,6 +75,8 @@ public class SubmitController {
 
         int nendo = Integer.parseInt(String.valueOf(nendoList.get(0)).substring(7, 11));
 
+        model.addAttribute("current_nendo", nendo);
+
         List<Map<String, Object>> classList = submitRepository.getClassList(user_id, nendo);
 
         model.addAttribute("classes", classList);
@@ -108,6 +110,8 @@ public class SubmitController {
         model.addAttribute("nendos", nendoList);
 
         int nendo = Integer.parseInt(String.valueOf(nendoList.get(nendoIdx)).substring(7, 11));
+
+        model.addAttribute("current_nendo", nendo);
 
         List<Map<String, Object>> classList = submitRepository.getClassList(user_id, nendo);
 
