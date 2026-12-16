@@ -1,4 +1,5 @@
 package com.study.j2a213.webportal.controller;
+
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
@@ -19,7 +20,6 @@ import com.study.j2a213.webportal.service.JudgeService;
 
 import jakarta.servlet.http.HttpSession;
 
-
 @Controller
 @CrossOrigin(origins = "http://127.0.0.1:5501")
 public class Teisyutu {
@@ -27,22 +27,22 @@ public class Teisyutu {
     private JudgeService judge;
 
     @Autowired
-    private JdbcTemplate jdbcTemplate; 
+    private JdbcTemplate jdbcTemplate;
 
     @Autowired
     private AnswerFileStorageService answerFileStorageService;
-@GetMapping("/teisyutu")
-@ResponseBody
+
+    @GetMapping("/teisyutu")
+    // @ResponseBody
     public String index() {
-    // return "forward:/sample01.html";
+        // return "forward:/sample01.html";
         return "teisyutu";
     }
 
     @PostMapping("/upload")
     @ResponseBody
     public String handleFileUpload(@RequestParam("uploadFile") MultipartFile file,
-                                    HttpSession session
-    ) {
+            HttpSession session) {
         String studentIdString = (String) session.getAttribute("userId");
 
         if (!file.isEmpty()) {
@@ -65,32 +65,31 @@ public class Teisyutu {
                 String answerName = front + "_ans" + back;
 
                 Map<String, Object> student = jdbcTemplate.queryForMap(
-                    "SELECT nendo,class_id,syusseki FROM user_d WHERE user_id = ?",
-                    studentIdString);
+                        "SELECT nendo,class_id,syusseki FROM user_d WHERE user_id = ?",
+                        studentIdString);
                 int nendo = ((Number) student.get("nendo")).intValue();
                 String classId = student.get("class_id").toString();
-                int attendanceNumber =
-                        ((Number) student.get("syusseki")).intValue();
+                int attendanceNumber = ((Number) student.get("syusseki")).intValue();
                 String answerPath = answerFileStorageService.resolveAnswerFile(
                         nendo, classId, answerName).toString();
 
                 List<Map<String, Object>> taskRows = jdbcTemplate.queryForList(
-                    "SELECT tm.task_id, tm.kamoku FROM task_m tm " +
-                    "JOIN task_answer_file af ON af.task_id = tm.task_id " +
-                    "WHERE tm.nendo = ? AND tm.class_id = ? " +
-                    "AND tm.kadai_name = ? AND tm.is_deleted = FALSE " +
-                    "AND LOWER(af.file_name) = LOWER(?)",
-                    nendo, classId, front, answerName);
+                        "SELECT tm.task_id, tm.kamoku FROM task_m tm " +
+                                "JOIN task_answer_file af ON af.task_id = tm.task_id " +
+                                "WHERE tm.nendo = ? AND tm.class_id = ? " +
+                                "AND tm.kadai_name = ? AND tm.is_deleted = FALSE " +
+                                "AND LOWER(af.file_name) = LOWER(?)",
+                        nendo, classId, front, answerName);
 
                 if (taskRows.isEmpty()) {
                     String legacySubject = ".java".equals(back)
                             ? "Java"
                             : ".py".equals(back) ? "Python" : "SQL";
                     taskRows = jdbcTemplate.queryForList(
-                        "SELECT task_id, kamoku FROM task_m " +
-                        "WHERE nendo = ? AND class_id = ? AND kadai_name = ? " +
-                        "AND kamoku = ? AND is_deleted = FALSE",
-                        nendo, classId, front, legacySubject);
+                            "SELECT task_id, kamoku FROM task_m " +
+                                    "WHERE nendo = ? AND class_id = ? AND kadai_name = ? " +
+                                    "AND kamoku = ? AND is_deleted = FALSE",
+                            nendo, classId, front, legacySubject);
                 }
                 if (taskRows.size() != 1) {
                     return taskRows.isEmpty()
@@ -103,29 +102,26 @@ public class Teisyutu {
                 String kamoku = task.get("kamoku").toString();
 
                 Integer count = jdbcTemplate.queryForObject(
-                    "SELECT COUNT(*) FROM task_k WHERE user_id = ? AND task_id = ?",
-                    Integer.class, studentIdString, taskId);
+                        "SELECT COUNT(*) FROM task_k WHERE user_id = ? AND task_id = ?",
+                        Integer.class, studentIdString, taskId);
                 int submitCount = (count != null ? count : 0) + 1;
 
                 String newFileName = String.format(
                         "%02d_%d_%s", attendanceNumber, submitCount, fileName);
-                java.nio.file.Path destination =
-                        answerFileStorageService.resolveStudentSubmissionPath(
-                                nendo, classId, kamoku, front, newFileName);
+                java.nio.file.Path destination = answerFileStorageService.resolveStudentSubmissionPath(
+                        nendo, classId, kamoku, front, newFileName);
                 while (java.nio.file.Files.exists(destination)) {
                     submitCount++;
                     newFileName = String.format(
                             "%02d_%d_%s", attendanceNumber, submitCount, fileName);
-                    destination =
-                            answerFileStorageService.resolveStudentSubmissionPath(
-                                    nendo, classId, kamoku, front, newFileName);
+                    destination = answerFileStorageService.resolveStudentSubmissionPath(
+                            nendo, classId, kamoku, front, newFileName);
                 }
 
                 java.nio.file.Files.createDirectories(destination.getParent());
                 file.transferTo(destination);
 
                 judge.Judge(destination.toString(), answerPath, back, taskId);
-
 
             } catch (IOException e) {
                 e.printStackTrace();
@@ -134,7 +130,7 @@ public class Teisyutu {
         }
 
         return "success";
-        // return "error"; 
+        // return "error";
     }
 
     @GetMapping("/studentResult.html")
@@ -147,4 +143,3 @@ public class Teisyutu {
         return "teisyutu";
     }
 }
-
