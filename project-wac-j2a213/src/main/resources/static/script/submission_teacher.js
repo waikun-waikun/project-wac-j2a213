@@ -187,7 +187,7 @@ function renderStudentGrid(studentCount, columnsPerRow = 10) {
             const name = membersValueValue[i - 1].user_name;
             studentNumber = String(numFormatted);
             const userId = membersValueValue[i - 1].user_id;
-            const content = 
+            const resultman = 
             getResult(
                 results,
                 className,
@@ -195,6 +195,14 @@ function renderStudentGrid(studentCount, columnsPerRow = 10) {
                 taskName,
                 userId
             );
+            let content = "未提出";
+            if(resultman === null) {
+                content = "判定待ち";
+            } else if(resultman === true) {
+                content = "○";
+            } else if(resultman === false){
+                content = "×";
+            }
             cell.innerHTML = `
                 <span class="student-number">${studentNumber + '_' + name}</span>
                 <div class="cell-content">${content}</div>
