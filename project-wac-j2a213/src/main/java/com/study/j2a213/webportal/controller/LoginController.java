@@ -54,7 +54,7 @@ public class LoginController {
         }
 
         if ("STUDENT".equalsIgnoreCase(role)) {
-            return "teisyutu";
+            return "redirect:/teisyutu";
         }
 
         model.addAttribute("errormessage", "このアカウントの遷移先を判定できません。");
