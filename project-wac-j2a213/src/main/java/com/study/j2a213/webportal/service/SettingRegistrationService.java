@@ -102,13 +102,6 @@ public class SettingRegistrationService {
                         selectedClass.nendo(),
                         selectedClass.classId(),
                         stagedFile.fileName());
-                if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) {
-                    throw new IllegalArgumentException(
-                            selectedClass.nendo() + "年/"
-                                    + selectedClass.classId()
-                                    + "/解答 に同名のファイルがあります: "
-                                    + stagedFile.fileName());
-                }
                 Map<String, Object> duplicateParams = new HashMap<>();
                 duplicateParams.put("nendo", selectedClass.nendo());
                 duplicateParams.put("class_id", selectedClass.classId());
