@@ -1,4 +1,4 @@
-package com.study.j2a213.webportal.Judge;
+package com.study.j2a213.webportal.service;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -11,13 +11,12 @@ import javax.sql.DataSource;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.study.j2a213.webportal.Judge.SqlDdlGrader;
+
 import org.springframework.stereotype.Service;
 
-import com.study.j2a213.webportal.service.LoginService;
-import com.study.j2a213.webportal.service.ProgramExecutionService;
-
 @Service 
-public class Judge {
+public class JudgeService {
     //DBの出力結果を表形式に丸めるか、Map形式で出すか考えたまま終わったよ
     private final DataSource dataSource;
 
@@ -26,7 +25,7 @@ private final LoginService loginService;
     private final ObjectMapper objectMapper;
     private final SqlDdlGrader sqlDdlGrader;
 
-    public Judge(
+    public JudgeService(
             DataSource dataSource,
             LoginService loginService,
             ProgramExecutionService programExecutionService,
@@ -240,7 +239,7 @@ System.out.println("出力終了");
         String SQL = """
             INSERT INTO task_k
                 (user_id, task_id, submitted_at, result, text, kekka,
-                 testcase_set_id)
+                testcase_set_id)
             VALUES (?, ?, now(), ?, ?, ?, ?)
             """;
 
