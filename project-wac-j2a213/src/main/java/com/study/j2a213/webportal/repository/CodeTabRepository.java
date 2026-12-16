@@ -27,6 +27,7 @@ public class CodeTabRepository {
         rs.getString("submitted_at")
     );
 
+    // 自動採番
     @Transactional
     public void saveNewVersion(String targetId, String codeContent, String executionResult) {
         String sql = """

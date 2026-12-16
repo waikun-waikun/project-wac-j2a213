@@ -110,7 +110,8 @@ public class SubmitRepository {
         "SELECT class_id " +
         "FROM user_d " +
         "WHERE user_id = :user_id " +
-        "AND nendo = :nendo";
+        "AND nendo = :nendo " +
+        "ORDER BY class_id";
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);
@@ -129,7 +130,8 @@ public class SubmitRepository {
         "(SELECT class_id " +
         "FROM user_d " +
         "WHERE user_id = :user_id " +
-        "AND nendo = :nendo)";
+        "AND nendo = :nendo) " +
+        "ORDER BY class_id, kamoku";
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);
@@ -148,7 +150,8 @@ public class SubmitRepository {
         "(SELECT class_id " +
         "FROM user_d " +
         "WHERE user_id = :user_id " +
-        "AND nendo = :nendo)";
+        "AND nendo = :nendo) " +
+        "ORDER BY class_id, kamoku, kadai_name";
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);
@@ -172,7 +175,7 @@ public class SubmitRepository {
         "AND nendo = :nendo)" +
         "AND nendo = :nendo " +
         "AND role = 'STUDENT'" +
-        "ORDER BY syusseki";
+        "ORDER BY class_id, syusseki";
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);

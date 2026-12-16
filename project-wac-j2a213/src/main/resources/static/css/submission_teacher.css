@@ -78,18 +78,29 @@
     margin-right: 8px;
 }
 
+.nendo-container {
+    margin-top: 20px;
+    margin-left: 200px;
+    display: flex;
+    align-items: center;
+    gap: 50px;
+}
+
+.current-nendo {
+    font-size: larger;
+    font-weight: bold;
+}
+
 .pulldown {
     width: 120px;
     height: 30px;
-    margin-top: 40px;
-    margin-left: 200px;
 }
 
 .list-container {
     display: flex;
     justify-content: space-between;
     margin: auto;
-    margin-top: 20px;
+
     width: 80%;
     height: 500px;
     border: 1px solid black;

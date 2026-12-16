@@ -3,6 +3,20 @@
    テーブル作成
    ========================================= */
 
+/* 起動時に既存データを破棄し、全テーブルを初期状態から作り直す */
+DROP VIEW IF EXISTS task_k_latest CASCADE;
+DROP TABLE IF EXISTS
+    code_tab,
+    password_reset_token,
+    task_k,
+    task_testcase,
+    task_testcase_set,
+    task_answer_file,
+    task_m,
+    user_d,
+    user_m
+CASCADE;
+
 /* ユーザーマスタ */
 CREATE TABLE IF NOT EXISTS user_m (
     user_id VARCHAR(9) PRIMARY KEY,
