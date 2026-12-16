@@ -13,20 +13,40 @@ body.haba {
     border-bottom: 2px solid #676363;
     padding-bottom: 3px;
     width: 100%;
-    height: 65px;
-    flex-shrink: 0;
-    position: relative;
+    height: 60px;
+    /* flex-shrink: 0;
+    position: relative; */
 }
 
 
 .v-middle {
-    vertical-align: middle; 
+    vertical-align:top;
+    /* vertical-align: middle;  */
     display: inline-block; 
-    width: 120px; 
+    /* width: 120px;  */
     height: 35px; 
     position: relative; 
-    bottom: 55px;
+    bottom: 80px;
 }
+
+    .takasa {
+        vertical-align: middle; 
+        display: inline-block; 
+        position: relative; 
+        bottom: 20px;
+    }
+
+    .Klinklang {
+        width:40px;
+        margin-right:10px;
+    }
+
+    .head-btn {
+        width:120px;
+        height:35px;
+        bottom:60px;
+        margin-right:15px;
+    }
 
 .main {
     width: 100%;
@@ -124,3 +144,9 @@ body.haba {
     font-weight: bold;
     border-bottom: 1px solid #ffffff;
 }
+
+    .header-logo {
+        width: 50px; /* ロゴの幅を50pxに */
+        height: 45px; 
+        vertical-align:middle;
+    }

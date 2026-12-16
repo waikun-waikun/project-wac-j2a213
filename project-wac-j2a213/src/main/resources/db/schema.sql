@@ -188,6 +188,8 @@ CREATE TABLE IF NOT EXISTS password_reset_token (
         REFERENCES user_m(user_id) ON DELETE CASCADE,
     token_hash VARCHAR(64) NOT NULL,
     expires_at TIMESTAMP NOT NULL,
+    purpose VARCHAR(20) NOT NULL DEFAULT 'login'
+        CHECK (purpose IN ('login', 'management')),
     used BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );

@@ -24,23 +24,36 @@
     <main>
       <div class="card text-center">
         <div class="card-content">
-          <h1>パスワードを忘れた場合</h1>
+          <h1 th:if="${from == 'management'}">パスワード変更</h1>
+          <h1 th:unless="${from == 'management'}">パスワードを忘れた場合</h1>
           <div>
             <p class="errormessage" th:if="${errormessage}" th:text="${errormessage}"></p>
             <p th:if="${message}" th:text="${message}"></p>
-            <h4>
+            <h4 th:if="${from == 'management'}">
+              登録されているメールアドレスに確認用URLを送信します
+            </h4>
+            <h4 th:unless="${from == 'management'}">
               再設定するユーザーのユーザーIDを入力してください<br />
               登録されているメールアドレスに再設定用URLを送信します
             </h4>
             <form method="post" th:action="@{/pass}">
               <input type="hidden" name="from" th:value="${from}" />
+              <input
+                th:if="${from == 'management'}"
+                type="hidden"
+                name="_csrf"
+                th:value="${settings_csrf_token}"
+              />
 
-              <label for="user_id">ユーザーID(学籍番号)</label>
-              <input id="user_id" type="text" name="user_id" required />
+              <div th:unless="${from == 'management'}">
+                <label for="user_id">ユーザーID(学籍番号)</label>
+                <input id="user_id" type="text" name="user_id" required />
+              </div>
               <button type="submit">確定</button>
             </form>
             <p class="mt-3">
-              <a th:href="@{/index}">ログイン画面へ戻る</a>
+              <a th:if="${from == 'management'}" th:href="@{/settings}">設定画面へ戻る</a>
+              <a th:unless="${from == 'management'}" th:href="@{/index}">ログイン画面へ戻る</a>
             </p>
           </div>
         </div>

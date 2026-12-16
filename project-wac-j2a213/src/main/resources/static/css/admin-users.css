@@ -1,0 +1,92 @@
+body {
+        max-width: 1000px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        font-family: sans-serif;
+      }
+      form {
+        margin: 0;
+      }
+      .create-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 0.75rem;
+        align-items: end;
+      }
+      label {
+        display: grid;
+        gap: 0.25rem;
+      }
+      input,
+      select,
+      button {
+        padding: 0.5rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+      }
+      th,
+      td {
+        padding: 0.6rem;
+        border: 1px solid #ccc;
+        text-align: left;
+      }
+      .message {
+        padding: 0.75rem;
+        background: #e8f5e9;
+      }
+      .error {
+        padding: 0.75rem;
+        background: #ffebee;
+      }
+      .status {
+        white-space: nowrap;
+      }
+
+      .site-header {
+        border-bottom:2px solid #676363;
+        padding-bottom:3px;
+        width:100%;
+        height:60px; /*ヘッダーの線を上にあげる*/
+    }
+
+    .head-text {
+        padding-top: 2px;
+        padding-left: 100px;
+        margin:0;
+    }
+    
+    .v-middle {
+        vertical-align: top; 
+        display: inline-block; 
+        height:35px;
+        position: relative; 
+        bottom: 80px;
+    }
+
+    .takasa {
+        vertical-align: middle; 
+        display: inline-block; 
+        position: relative; 
+        bottom: 20px;
+    }
+
+    .Klinklang {
+        width:40px;
+        margin-right:10px;
+    }
+
+    .head-btn {
+        width:120px;
+        height:35px;
+        bottom:60px;
+        margin-right:15px;
+    }
+
+        .header-logo {
+        width: 50px; /* ロゴの幅を50pxに */
+        height: 45px; 
+        vertical-align:middle;
+    }

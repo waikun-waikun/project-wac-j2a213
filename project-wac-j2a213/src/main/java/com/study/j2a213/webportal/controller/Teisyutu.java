@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.study.j2a213.webportal.Judge.Judge;
 import com.study.j2a213.webportal.service.AnswerFileStorageService;
+import com.study.j2a213.webportal.service.JudgeService;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -24,7 +24,7 @@ import jakarta.servlet.http.HttpSession;
 @CrossOrigin(origins = "http://127.0.0.1:5501")
 public class Teisyutu {
     @Autowired
-    private Judge judge;
+    private JudgeService judge;
 
     @Autowired
     private JdbcTemplate jdbcTemplate; 
