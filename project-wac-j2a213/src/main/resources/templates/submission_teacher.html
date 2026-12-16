@@ -25,13 +25,16 @@
             src="../static/img/common/YOSHINO.png"
         />課題管理画面</h1>
         <div align="right">
-            <form class="v-middle"><img
-                class="Klinklang"
-                th:src="@{/img/common/SETTEI.png}"
-                src="../static/img/common/SETTEI.png"
-            /></form>
-            <form method="post" th:action="@{/sub_teisyutu}" class="v-middle">
-                <button type="submit" class="head-btn">課題提出</button>
+            <a class="v-middle" th:href="@{/Setting}" href="/Setting">
+                <img
+                    class="Klinklang"
+                    th:src="@{/img/common/SETTEI.png}"
+                    src="../static/img/common/SETTEI.png"
+                    alt="課題設定"
+                />
+            </a>
+            <form method="get" th:action="@{/Setting}" class="v-middle">
+                <button type="submit" class="head-btn">課題設定</button>
             </form>
             <form method="get" th:action="@{/sub_logout}" class="v-middle">
                 <button type="submit" class="head-btn">ログアウト</button>
@@ -80,6 +83,7 @@
     </dialog>
 
     <script th:inline="javascript">
+        const selectedNendo = /*[[${selectedNendo}]]*/ null;
         const subs = /*[[${subs}]]*/ [];
         const tasks = /*[[${tasks}]]*/ [];
         const members = /*[[${members}]]*/ [];

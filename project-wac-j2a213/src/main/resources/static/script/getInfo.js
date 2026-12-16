@@ -10,6 +10,7 @@ async function loadStudentSubmission() {
   const headers = { 'Content-Type': 'application/json' };
 
   try {
+    // 通信が両方完了するまで待機する
     const [orderRes, historyRes] = await Promise.all([
       fetch('/api/search-orders', { method: 'POST', headers, body: payload }),
       fetch('/api/history', { method: 'POST', headers, body: payload })
@@ -33,12 +34,17 @@ async function loadStudentSubmission() {
     const codeTabContainer = document.getElementById('version-tabs');
     const resultTabContainer = document.getElementById('result-version-tabs');
 
+    // 履歴の番号
     let currentVersionIndex = historyList.length > 0 ? historyList.length - 1 : 0;
+    // 最新の提出を最初に表示する
     let currentCaseIndex = 0;
 
+    // resData にデータがあれば先頭を取り出す / なければnullを入れる
     const taskInfo = resData.length > 0 ? resData[0] : null;
+    // フォールバック
     const testCases = taskInfo && Array.isArray(taskInfo.testCases) ? taskInfo.testCases : [];
 
+    // taskInfo.model_code に中身があればそのまま表示し、データが存在しない場合は終了する
     if (taskInfo) {
       if (sourcecode) {
         sourcecode.textContent = `年度: ${taskInfo.nendo} / 生徒番号: ${taskInfo.user_id} / 科目: ${taskInfo.kamoku} / 課題番号: ${taskInfo.kadai_no}`;
@@ -68,14 +74,17 @@ async function loadStudentSubmission() {
         }
       }
 
+      //選択中のテストケースに対応する出力結果（caseRes.output）を取り出して表示する
       if (resultArea) {
         if (selectedHistory && Array.isArray(selectedHistory.caseResults)) {
           const caseRes = selectedHistory.caseResults[currentCaseIndex];
           resultArea.textContent = caseRes && caseRes.output != null
             ? caseRes.output
             : '（このケースの実行結果なし）';
+      // 結果はないが、履歴データに executionResult があればそれを出す
         } else if (selectedHistory && selectedHistory.executionResult != null) {
           resultArea.textContent = selectedHistory.executionResult;
+      // DBのメイン情報にある結果（taskInfo.kekka）を表示
         } else {
           resultArea.textContent = taskInfo.kekka || '（実行結果なし）';
         }
@@ -105,6 +114,7 @@ async function loadStudentSubmission() {
     };
 
     if (codeTabContainer) {
+      // 古いタブをリセットする
       codeTabContainer.innerHTML = '';
       if (historyList.length > 0) {
         historyList.forEach((item, index) => {

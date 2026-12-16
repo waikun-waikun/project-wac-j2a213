@@ -8,9 +8,8 @@ const modal = document.getElementById('Modal');
 const modalTitle = document.getElementById('modalTitle');
 const closeModalBtn = document.getElementById('closeModalBtn');
 
-let tasksValueValue;
-let membersValueValue;
-let subitems;
+let tasksValueValue = {};
+let membersValueValue = [];
 let className;
 let subjectName;
 let taskName;
@@ -19,11 +18,9 @@ let studentNumber;
 // console.log(results);
 
 document.addEventListener('DOMContentLoaded', () => {
-    subListSet(0);
-    tasksValueValue = tasksValue[0];
-    membersValueValue = membersValue[0];
     if(classListItems.length >= 1) {
         classListItems[0].id = 'active1';
+        selectClass(classListItems[0]);
     }
 });
 
@@ -35,8 +32,6 @@ const subGrouped = subs.reduce((acc, item) => {
     acc[key].push(item);
     return acc;
 }, {});
-
-const subsValue = Object.values(subGrouped);
 
 const taskGrouped = tasks.reduce((acc, item) => {
     const key1 = item.class_id;
@@ -51,8 +46,6 @@ const taskGrouped = tasks.reduce((acc, item) => {
     return acc;
 }, {});
 
-const tasksValue = Object.values(taskGrouped);
-
 const memberGrouped = members.reduce((acc, item) => {
     const key = item.class_id;
     if (!acc[key]) {
@@ -62,60 +55,56 @@ const memberGrouped = members.reduce((acc, item) => {
     return acc;
 }, {});
 
-const membersValue = Object.values(memberGrouped);
-
-classListItems.forEach((li, index) => {
+classListItems.forEach((li) => {
     li.onclick = () => {
-        subListSet(index);
-
-        tasksValueValue = tasksValue[index];
-
-        membersValueValue = membersValue[index];
-
-        classListItems.forEach((item) => {
-            item.removeAttribute('id');
-        });
-        li.id = 'active1';
+        selectClass(li);
     };
 });
 
-function subListSet(index) {
+function selectClass(selectedClass) {
+    classListItems.forEach((item) => {
+        item.removeAttribute('id');
+    });
+    selectedClass.id = 'active1';
+    className = selectedClass.textContent.trim();
+    tasksValueValue = taskGrouped[className] || {};
+    membersValueValue = memberGrouped[className] || [];
+    subListSet(className);
+}
+
+function subListSet(classId) {
 
     subjectList.innerHTML = '';
     taskList.innerHTML = '';
 
-    if(subsValue.length >= 1) {
-        subitems = subsValue[index];
+    const subjects = subGrouped[classId] || [];
+    subjects.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item.kamoku;
+        subjectList.appendChild(li);
+    });
 
-        subitems.forEach(item => {
-            const li = document.createElement('li');
-            li.textContent = item.kamoku;
-            subjectList.appendChild(li);
-        });
+    const subListItems = document.querySelectorAll('.subject-list li');
+    subListItems.forEach((li) => {
+        li.onclick = () => {
+            if(li.textContent === '未設定'){
+                alert("設定されてないよ");
+            } else {
+                taskListSet(li.textContent);
 
-        const subListItems = document.querySelectorAll('.subject-list li');
-
-        subListItems.forEach((li, index) => {
-            li.onclick = () => {
-                if(li.textContent === '未設定'){
-                    alert("設定されてないよ");
-                } else {
-                    taskListSet(index);
-
-                    subListItems.forEach((item) => {
-                        item.removeAttribute('id');
-                    });
-                    li.id = 'active2';
-                }
-            };
-        });
-    }
+                subListItems.forEach((item) => {
+                    item.removeAttribute('id');
+                });
+                li.id = 'active2';
+            }
+        };
+    });
 }
 
-function taskListSet(index) {
+function taskListSet(selectedSubject) {
     taskList.innerHTML = '';
 
-    const taskitems = (tasksValueValue[subitems[index].kamoku]);
+    const taskitems = tasksValueValue[selectedSubject] || [];
 
     taskitems.forEach(item => {
         const li = document.createElement('li');
