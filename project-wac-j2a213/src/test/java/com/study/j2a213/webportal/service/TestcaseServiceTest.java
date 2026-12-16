@@ -157,6 +157,29 @@ class TestcaseServiceTest {
     }
 
     @Test
+    void passesEveryLineOfStandardInputWhenGeneratingExpectedOutput()
+            throws Exception {
+        String source = """
+            print(input())
+            print(int(input()) - int(input()))
+            """;
+        String standardInput = "りんご\n9\n3\n";
+        stubAnswerFiles(List.of(new AnswerFileRow(
+                18, 108, "ThreeInputs_ans.py", source)));
+        when(executionService.execute(source, "py", List.of(), standardInput))
+                .thenReturn("りんご\n6");
+
+        List<String> outputs = service.generateExpectedOutputs(
+                18,
+                "teacher1",
+                List.of(new TestcaseService.TestcaseInput(
+                        List.of(), standardInput, "", true)));
+
+        assertEquals(List.of("りんご\n6"), outputs);
+        verify(executionService).execute(source, "py", List.of(), standardInput);
+    }
+
+    @Test
     void attemptsEveryFileEvenWhenOneNeedsArguments() throws Exception {
         String argumentSource = "import sys\nprint(sys.argv[1])";
         String noArgumentSource = "print('ready')";

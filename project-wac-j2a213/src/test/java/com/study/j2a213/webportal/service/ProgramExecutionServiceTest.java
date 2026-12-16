@@ -87,6 +87,26 @@ class ProgramExecutionServiceTest {
         assertEquals("value with spaces:7:input line", output);
     }
 
+    @Test
+    void executesPythonWithThreeLinesOfStandardInputWhenPythonIsAvailable()
+            throws Exception {
+        assumeTrue(pythonAvailable(), "Python interpreter is not installed.");
+
+        String source = """
+            print(input("表示する文字を入力"))
+            i = int(input("引かれる数を入力＞"))
+            j = int(input("引く数を入力"))
+            print(i - j)
+            """;
+
+        String output = executionService.execute(
+                source, "py", List.of(), "りんご\n9\n3\n");
+
+        assertEquals(
+                "表示する文字を入力りんご\n引かれる数を入力＞引く数を入力6",
+                output);
+    }
+
     private boolean pythonAvailable() throws Exception {
         boolean windows = System.getProperty("os.name", "")
                 .toLowerCase(Locale.ROOT)
