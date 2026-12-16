@@ -29,7 +29,7 @@ public class SubmitController {
     @GetMapping("/submission_student")
     public String submission_student(Model model) {
         // テストデータなのですっ
-        String user_id = "s00000001";
+        String user_id = "s00000002";
         int nendo = 2026;
 
         List<Map<String, Object>> subjectList = submitRepository.getSubjectList(user_id, nendo);
@@ -69,7 +69,38 @@ public class SubmitController {
 
     @GetMapping("/submission_teacher")
     public String submission_teacher(Model model) {
-        return showTeacherDashboard(null, model);
+        // テストデータなのですっ
+        String user_id = "t00000002";
+
+        List<Map<String, Object>> nendoList = submitRepository.getNendoList(user_id);
+
+        model.addAttribute("nendos", nendoList);
+
+        int nendo = Integer.parseInt(String.valueOf(nendoList.get(0)).substring(7, 11));
+
+        model.addAttribute("current_nendo", nendo);
+
+        List<Map<String, Object>> classList = submitRepository.getClassList(user_id, nendo);
+
+        model.addAttribute("classes", classList);
+
+        List<Map<String, Object>> subjectList = submitRepository.getSubjectList2(user_id, nendo);
+
+        model.addAttribute("subs", subjectList);
+
+        List<Map<String, Object>> taskList = submitRepository.getTaskList2(user_id, nendo);
+
+        model.addAttribute("tasks", taskList);
+
+        List<Map<String, Object>> memberList = submitRepository.getMemberList(user_id, nendo);
+
+        model.addAttribute("members", memberList);
+
+        List<Map<String, Object>> resultList = submitRepository.getResultList(user_id, nendo);
+
+        model.addAttribute("results", resultList);
+
+        return "submission_teacher";
     }
 
     @PostMapping("/submission_teacher")
@@ -100,13 +131,9 @@ public class SubmitController {
             return "submission_teacher";
         }
 
-        int selectedNendo = nendoList.stream()
-                .map(row -> ((Number) row.get("nendo")).intValue())
-                .filter(year ->
-                        requestedNendo != null && year == requestedNendo.intValue())
-                .findFirst()
-                .orElseGet(() -> ((Number) nendoList.get(0).get("nendo")).intValue());
-        model.addAttribute("selectedNendo", selectedNendo);
+        model.addAttribute("current_nendo", nendo);
+
+        List<Map<String, Object>> classList = submitRepository.getClassList(user_id, nendo);
 
         model.addAttribute(
                 "classes",

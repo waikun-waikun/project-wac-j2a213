@@ -4,12 +4,38 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" th:href="@{/css/setting.css}" href="../static/css/setting.css" />
+        <link rel="stylesheet" th:href="@{/css/teisyutu.css}" href="../static/css/teisyutu.css" />
+    <link rel="icon" th:href="@{/img/common/YOSHINO.png}" href="../static/img/common/YOSHINO.png" />
     <title>課題設定</title>
 </head>
 
 <body class="setting-page">
-<header class="setting-header">
-    <h1>課題設定</h1>
+    <header class="site-header">
+<!-- <header class="setting-header"> -->
+          <h1 class="takasa"><img
+          class="header-logo"
+          th:src="@{/img/common/YOSHINO.png}"
+          src="../static/img/common/YOSHINO.png"
+        />課題提出画面</h1>
+    <div align="right">
+            <form method="get" th:action="@{/submission_teacher}" class="v-middle">
+            <button type="submit" class="head-btn">課題管理画面</button>
+        </form>
+        <form method="get" th:action="@{/settings}" class="v-middle"><img
+          class="Klinklang"
+          th:src="@{/img/common/SETTEI.png}"
+          src="../static/img/common/SETTEI.png"
+        /></form>
+        <form method="get" th:action="@{/sub_logout}" class="v-middle">
+        <img
+          class="Klinklang"
+          th:src="@{/img/common/logout.png}"
+          src="../static/img/common/logout.png"
+          onclick="this.closest('form').submit();"
+        />
+        </form>
+    </div>
+    <!-- <h1>課題設定</h1>
     <nav class="setting-header-actions" aria-label="ページ操作">
         <button type="button" class="secondary-button" data-navigation-path="/submission_teacher">
             課題管理画面
@@ -17,7 +43,7 @@
         <button type="button" class="secondary-button" data-navigation-path="/logout">
             ログアウト
         </button>
-    </nav>
+    </nav> -->
 </header>
 
 <dialog id="discardDialog" class="confirm-dialog" aria-labelledby="discardTitle"

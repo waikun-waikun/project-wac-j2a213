@@ -219,7 +219,7 @@ function cellEventSet() {
             if(cell.querySelector('.studentNumber')) {
                 // const studentNumber = cell.querySelector('.student-number').textContent;
                 // const useruserIdId = cell.querySelector('.userId').textContent;
-                const yearText = String(selectedNendo);
+                const yearText = document.getElementById('current-nendo').textContent;
                 // alert(className);
 
                 // console.log(studentNumber, useruserIdId);
