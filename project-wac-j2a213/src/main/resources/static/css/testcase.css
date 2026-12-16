@@ -237,3 +237,136 @@
         flex-direction: column;
     }
 }
+
+
+        .answer-file-table-wrap {
+            overflow-x: auto;
+        }
+
+        .answer-file-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+        }
+
+        .answer-file-table th,
+        .answer-file-table td {
+            border: 1px solid #676363;
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .answer-file-table th {
+            background: #f3f3f3;
+        }
+
+        .answer-file-row.is-selected {
+            background: #e8f1ff;
+        }
+
+        .answer-file-button {
+            width: 100%;
+            padding: 6px;
+            text-align: left;
+        }
+
+        #answerFileTable:focus {
+            outline: 2px solid #2764a5;
+            outline-offset: 2px;
+        }
+
+        .testcase-editor {
+            margin: 12px 0;
+            padding: 12px;
+            border: 1px solid #676363;
+            background: #ffffff;
+        }
+
+        .testcase-input-section,
+        .testcase-output-section {
+            margin-top: 12px;
+            padding: 12px;
+            border: 1px solid #b8c5d1;
+            border-radius: 4px;
+        }
+
+        .testcase-input-section {
+            background: #f5f9fd;
+        }
+
+        .testcase-output-section {
+            background: #fffaf0;
+        }
+
+        .testcase-input-group + .testcase-input-group {
+            margin-top: 16px;
+        }
+
+        .testcase-input-group h5,
+        .testcase-input-section h4,
+        .testcase-output-section h4 {
+            margin: 0 0 8px;
+        }
+
+        .testcase-help {
+            margin: 0 0 10px;
+        }
+
+        .testcase-input-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .testcase-input-row .testcase-field {
+            flex: 1;
+        }
+
+        .testcase-fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+        }
+
+        .testcase-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .testcase-field input,
+        .testcase-field textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 8px;
+        }
+
+        .testcase-field textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .testcase-visibility {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .testcase-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+
+        .testcase-list-actions {
+            margin-top: 12px;
+        }
+
+        .testcase-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }

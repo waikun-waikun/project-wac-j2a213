@@ -15,11 +15,12 @@ body.haba {
     border-bottom: 2px solid #676363;
     padding-bottom: 3px;
     width: 100%;
-    height: 65px;
+    height:60px;
+    /* height: 65px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: space-between; */
 }
 
 .header-left {
@@ -36,10 +37,10 @@ body.haba {
     flex-shrink: 0;
 }
 
-.site-header h1 {
+/* .site-header h1 {
     margin: 0;
     font-size: 24px;
-}
+} */
 
 .task-no {
     font-size: 22px;
@@ -51,19 +52,26 @@ body.haba {
     gap: 8px;
 }
 
-.v-middle {
-    width: 120px; 
-    height: 35px; 
-    position: relative; 
-    bottom: 75px;
-}
+    .v-middle {
+        vertical-align: top; 
+        display: inline-block; 
+        height:35px;
+        position: relative; 
+        bottom: 80px;
+    }
 
-.takasa {
-    vertical-align: middle; 
-    display: inline-block; 
-    position: relative; 
-    bottom: 15px;
-}
+    .Klinklang {
+        width:40px;
+        margin-right:10px;
+    }
+
+    .takasa {
+        vertical-align: middle; 
+        display: inline-block; 
+        position: relative; 
+        bottom: 20px;
+    }
+
 
 /* 残りの高さをすべて main が使う */
 .main {
@@ -186,5 +194,13 @@ body.haba {
 
     .header-logo {
         width: 50px; /* ロゴの幅を50pxに */
-        height: 45px; /* 高さを自動調整 */
+        height: 45px; 
+        vertical-align:middle;
+    }
+
+    .head-btn {
+        width:120px;
+        height:35px;
+        bottom:60px;
+        margin-right:15px;
     }
