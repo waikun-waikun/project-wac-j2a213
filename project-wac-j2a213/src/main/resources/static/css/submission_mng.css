@@ -148,3 +148,11 @@ dialog::backdrop {
 #active {
     background: rgba(160, 216, 239, 0.3);
 }
+
+.haba {
+    width:100%;
+    border-collapse: collapse;
+    margin:0;
+    padding:0 12px 24px;
+    box-sizing:border-box;
+}
