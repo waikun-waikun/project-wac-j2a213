@@ -1,6 +1,7 @@
 package com.study.j2a213.webportal.service;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,8 @@ public class LoginService {
   private final String SESSION_USER_DATA_KEY = "userData";
   private static final String PENDING_ANSWER_FILE_IDS_KEY = "pendingAnswerFileIds";
   private static final String PENDING_UPLOAD_TEMP_ID_KEY = "pendingUploadTempId";
+  private static final String PENDING_TASK_REGISTRATION_KEY =
+      "pendingTaskRegistration";
 
   /** セッションオブジェクト */
   @Autowired
@@ -123,6 +126,29 @@ public class LoginService {
     session.removeAttribute(PENDING_UPLOAD_TEMP_ID_KEY);
   }
 
+  public void setPendingTaskRegistration(
+      String tempId,
+      List<PendingTaskClass> classes,
+      Map<String, String> fileSubjects) {
+    session.setAttribute(
+        PENDING_TASK_REGISTRATION_KEY,
+        new PendingTaskRegistration(
+            tempId,
+            List.copyOf(classes),
+            Map.copyOf(fileSubjects)));
+  }
+
+  public PendingTaskRegistration getPendingTaskRegistration() {
+    Object value = session.getAttribute(PENDING_TASK_REGISTRATION_KEY);
+    return value instanceof PendingTaskRegistration registration
+        ? registration
+        : null;
+  }
+
+  public void clearPendingTaskRegistration() {
+    session.removeAttribute(PENDING_TASK_REGISTRATION_KEY);
+  }
+
   /**
    * ログイン中かどうかを確認します。
    *
@@ -152,6 +178,15 @@ public class LoginService {
     }
 
     return result;
+  }
+
+  public record PendingTaskClass(int nendo, String classId) {
+  }
+
+  public record PendingTaskRegistration(
+      String tempId,
+      List<PendingTaskClass> classes,
+      Map<String, String> fileSubjects) {
   }
 
 }

@@ -41,6 +41,78 @@ public class SettingRegistrationService {
         this.answerFileStorageService = answerFileStorageService;
     }
 
+    public List<StagedAnswerFileData> inspectStagedTasks(
+            String userId,
+            List<ClassSelection> classes,
+            String tempId,
+            Map<String, String> fileSubjects) throws IOException {
+        if (classes == null || classes.isEmpty()) {
+            throw new IllegalArgumentException("担当クラスを1つ以上選択してください。");
+        }
+
+        List<ClassSelection> normalizedClasses = new ArrayList<>();
+        Set<ClassSelection> selectedClasses = new HashSet<>();
+        for (ClassSelection selectedClass : classes) {
+            if (selectedClass == null
+                    || selectedClass.classId() == null
+                    || selectedClass.classId().isBlank()) {
+                throw new IllegalArgumentException("クラス情報が正しくありません。");
+            }
+            ClassSelection normalizedClass = new ClassSelection(
+                    selectedClass.nendo(),
+                    selectedClass.classId().trim());
+            if (!selectedClasses.add(normalizedClass)) {
+                throw new IllegalArgumentException("同じクラスが複数選択されています。");
+            }
+            if (!userRepository.isTeacherAssignedToClass(
+                    userId,
+                    normalizedClass.nendo(),
+                    normalizedClass.classId())) {
+                throw new SecurityException("担当していないクラスには課題を登録できません。");
+            }
+            normalizedClasses.add(normalizedClass);
+        }
+
+        List<StagedAnswerFile> stagedAnswerFiles =
+                readStagedAnswerFiles(tempId, fileSubjects);
+        if (stagedAnswerFiles.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "登録する模範解答ファイルをドロップしてください。");
+        }
+
+        List<StagedAnswerFileData> stagedData = new ArrayList<>();
+        for (StagedAnswerFile stagedFile : stagedAnswerFiles) {
+            for (ClassSelection selectedClass : normalizedClasses) {
+                Map<String, Object> duplicateParams = new HashMap<>();
+                duplicateParams.put("nendo", selectedClass.nendo());
+                duplicateParams.put("class_id", selectedClass.classId());
+                duplicateParams.put("file_name", stagedFile.fileName());
+                Integer duplicateCount = jdbc.queryForObject("""
+                    SELECT COUNT(*)
+                    FROM task_answer_file af
+                    JOIN task_m tm ON tm.task_id = af.task_id
+                    WHERE tm.nendo = :nendo
+                      AND tm.class_id = :class_id
+                      AND LOWER(af.file_name) = LOWER(:file_name)
+                    """, duplicateParams, Integer.class);
+                if (duplicateCount != null && duplicateCount > 0) {
+                    throw new IllegalArgumentException(
+                            "このクラスには同じファイル名の課題が登録済みです: "
+                                    + stagedFile.fileName());
+                }
+            }
+            stagedData.add(new StagedAnswerFileData(
+                    stagedFile.fileName(),
+                    stagedFile.subjectName(),
+                    normalizedClasses.get(0).nendo(),
+                    normalizedClasses.get(0).classId(),
+                    Files.readString(
+                            stagedFile.path(),
+                            StandardCharsets.UTF_8)));
+        }
+        return List.copyOf(stagedData);
+    }
+
     @Transactional
     public RegistrationResult registerTasks(
             String userId,
@@ -434,6 +506,14 @@ public class SettingRegistrationService {
     }
 
     public record RegistrationResult(List<RegisteredTask> tasks) {
+    }
+
+    public record StagedAnswerFileData(
+            String fileName,
+            String subjectName,
+            int nendo,
+            String classId,
+            String sourceCode) {
     }
 
     private record SequenceKey(

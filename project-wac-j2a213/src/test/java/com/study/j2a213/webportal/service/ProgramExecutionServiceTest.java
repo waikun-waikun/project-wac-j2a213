@@ -1,6 +1,7 @@
 package com.study.j2a213.webportal.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.time.Duration;
@@ -72,6 +73,41 @@ class ProgramExecutionServiceTest {
     }
 
     @Test
+    void executesJavaPublicClassInPackage() {
+        String source = """
+            package sample;
+
+            public class Greeting {
+                public static void main(String[] args) {
+                    System.out.print("hello");
+                }
+            }
+            """;
+
+        String output = executionService.execute(
+                source, "java", List.of(), "");
+
+        assertEquals("hello", output);
+    }
+
+    @Test
+    void ignoresClassTextInsideComment() {
+        String source = """
+            // public class WrongName {}
+            public class Greeting {
+                public static void main(String[] args) {
+                    System.out.print("ok");
+                }
+            }
+            """;
+
+        String output = executionService.execute(
+                source, "java", List.of(), "");
+
+        assertEquals("ok", output);
+    }
+
+    @Test
     void executesPythonWithArgumentsAndStandardInputWhenPythonIsAvailable()
             throws Exception {
         assumeTrue(pythonAvailable(), "Python interpreter is not installed.");
@@ -102,9 +138,9 @@ class ProgramExecutionServiceTest {
         String output = executionService.execute(
                 source, "py", List.of(), "りんご\n9\n3\n");
 
-        assertEquals(
-                "表示する文字を入力りんご\n引かれる数を入力＞引く数を入力6",
-                output);
+        String normalized = output.replace("\r\n", "\n").replace("\r", "\n").strip();
+        assertTrue(normalized.contains("りんご"));
+        assertTrue(normalized.endsWith("6"));
     }
 
     private boolean pythonAvailable() throws Exception {

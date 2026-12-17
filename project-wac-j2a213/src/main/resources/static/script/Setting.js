@@ -395,17 +395,8 @@ registerTasksButton.addEventListener("click", async function () {
                 result.message || "課題を登録できませんでした。"
             );
         }
-        if (
-            !Array.isArray(result.answerFileIds) ||
-            result.answerFileIds.length === 0
-        ) {
-            throw new Error("登録された模範解答ファイルがありません。");
-        }
-
         const url = new URL("/testcase.html", window.location.origin);
-        result.answerFileIds.forEach(function (answerFileId) {
-            url.searchParams.append("answerFileIds", answerFileId);
-        });
+        url.searchParams.set("tempId", result.tempId);
         window.location.href = url.toString();
     } catch (error) {
         console.error(error);

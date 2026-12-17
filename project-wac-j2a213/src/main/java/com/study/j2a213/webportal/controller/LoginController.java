@@ -35,8 +35,6 @@ public class LoginController {
             @RequestParam(name = "password") String password,
             HttpSession session,
             Model model) {
-            yamazumi syo = new yamazumi();
-            syo.yamazumi();
 
         // ログイン処理
         if (!loginService.login(user_id, password)) {

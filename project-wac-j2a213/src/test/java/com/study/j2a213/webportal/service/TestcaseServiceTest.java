@@ -239,8 +239,12 @@ class TestcaseServiceTest {
                 ArgumentMatchers.<RowMapper<Object>>any()))
                 .thenAnswer(invocation -> {
                     Map<?, ?> parameters = invocation.getArgument(1);
-                    List<?> requestedIds =
-                            (List<?>) parameters.get("answer_file_ids");
+                    Object answerFileIds = parameters.get("answer_file_ids");
+                    List<?> requestedIds = answerFileIds instanceof List<?> ids
+                            ? ids
+                            : (parameters.get("answer_file_id") == null
+                                    ? List.of()
+                                    : List.of(parameters.get("answer_file_id")));
                     RowMapper<Object> rowMapper = invocation.getArgument(2);
                     List<Object> records = new ArrayList<>();
                     for (AnswerFileRow row : rows) {

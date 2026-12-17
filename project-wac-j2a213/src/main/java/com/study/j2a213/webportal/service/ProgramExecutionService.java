@@ -34,7 +34,7 @@ public class ProgramExecutionService {
     private static final Pattern PACKAGE_PATTERN =
             Pattern.compile("\\bpackage\\s+([\\w.]+)\\s*;");
     private static final Pattern CLASS_PATTERN =
-            Pattern.compile("\\b(?:public\\s+)?(?:final\\s+|abstract\\s+)?class\\s+([\\w$]+)");
+            Pattern.compile("(?m)^[\\t ]*(?:public\\s+)?(?:final\\s+|abstract\\s+|sealed\\s+|non-sealed\\s+)*(?:class|record|enum)\\s+([A-Za-z_$][\\w$]*)");
     private static final Pattern PACKAGE_OR_IMPORT_PATTERN =
             Pattern.compile("(?m)^[\\t ]*(package\\s+[\\w.]+\\s*;|import\\s+(?:static\\s+)?[\\w.*]+\\s*;)[\\t ]*(?:\\R|$)");
 
@@ -87,7 +87,7 @@ public class ProgramExecutionService {
             String sourceCode,
             List<String> arguments,
             String standardInput) throws IOException, InterruptedException {
-        Matcher classMatcher = CLASS_PATTERN.matcher(sourceCode);
+        Matcher classMatcher = CLASS_PATTERN.matcher(maskJavaCommentsAndStrings(sourceCode));
         String javaSource = sourceCode;
         String className;
         if (classMatcher.find()) {
@@ -110,13 +110,19 @@ public class ProgramExecutionService {
 
         Matcher packageMatcher = PACKAGE_PATTERN.matcher(javaSource);
         String packageName = packageMatcher.find() ? packageMatcher.group(1) : "";
-        Path sourceFile = workDirectory.resolve(className + ".java");
+        Path packageDirectory = packageName.isBlank()
+                ? workDirectory
+                : workDirectory.resolve(packageName.replace('.', '/'));
+        Files.createDirectories(packageDirectory);
+        Path sourceFile = packageDirectory.resolve(className + ".java");
         Files.writeString(sourceFile, javaSource, StandardCharsets.UTF_8);
 
         List<String> compileCommand = new ArrayList<>();
         compileCommand.add(resolveJavaTool("javac"));
         compileCommand.add("-encoding");
         compileCommand.add("UTF-8");
+        compileCommand.add("-d");
+        compileCommand.add(workDirectory.toString());
         compileCommand.add(sourceFile.toString());
         ProcessResult compilation = runProcess(
                 compileCommand, workDirectory, "", COMPILE_TIMEOUT);
@@ -185,6 +191,62 @@ public class ProgramExecutionService {
             command.add("-3");
         }
         return command;
+    }
+
+    private String maskJavaCommentsAndStrings(String sourceCode) {
+        StringBuilder masked = new StringBuilder(sourceCode.length());
+        int state = 0;
+        char quote = 0;
+        for (int index = 0; index < sourceCode.length(); index++) {
+            char current = sourceCode.charAt(index);
+            char next = index + 1 < sourceCode.length()
+                    ? sourceCode.charAt(index + 1)
+                    : '\0';
+
+            if (state == 0) {
+                if (current == '/' && next == '/') {
+                    masked.append("  ");
+                    index++;
+                    state = 1;
+                } else if (current == '/' && next == '*') {
+                    masked.append("  ");
+                    index++;
+                    state = 2;
+                } else if (current == '"' || current == '\'') {
+                    quote = current;
+                    masked.append(' ');
+                    state = 3;
+                } else {
+                    masked.append(current);
+                }
+            } else if (state == 1) {
+                if (current == '\n') {
+                    masked.append('\n');
+                    state = 0;
+                } else {
+                    masked.append(' ');
+                }
+            } else if (state == 2) {
+                if (current == '*' && next == '/') {
+                    masked.append("  ");
+                    index++;
+                    state = 0;
+                } else {
+                    masked.append(current == '\n' ? '\n' : ' ');
+                }
+            } else {
+                if (current == '\\' && index + 1 < sourceCode.length()) {
+                    masked.append("  ");
+                    index++;
+                } else if (current == quote) {
+                    masked.append(' ');
+                    state = 0;
+                } else {
+                    masked.append(current == '\n' ? '\n' : ' ');
+                }
+            }
+        }
+        return masked.toString();
     }
 
     private String resolveJavaTool(String toolName) {

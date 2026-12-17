@@ -20,7 +20,9 @@ const discardDialog = document.getElementById("discardDialog");
 const discardMessage = document.getElementById("discardMessage");
 const discardCancelButton = document.getElementById("discardCancelButton");
 const discardConfirmButton = document.getElementById("discardConfirmButton");
-const answerFileIds = new URLSearchParams(window.location.search)
+const pageParameters = new URLSearchParams(window.location.search);
+const tempId = pageParameters.get("tempId");
+const answerFileIds = pageParameters
     .getAll("answerFileIds")
     .map(Number)
     .filter(function (answerFileId) {
@@ -180,7 +182,7 @@ function renderTestcases(file) {
             argumentHeading.textContent = "コマンドライン引数";
             argumentHelp.className = "testcase-help";
             argumentHelp.textContent =
-                "引数1はJavaの args[0] / Pythonの sys.argv[1] に渡ります。引数番号順に対応します。";
+                "改行で複数の引数を区切ってください。1行目がJavaの args[0] / Pythonの sys.argv[1]、2行目以降も同じ順で渡ります。";
             stdinGroup.className = "testcase-input-group";
             stdinHeading.textContent = "標準入力";
             stdinHelp.className = "testcase-help";
@@ -191,48 +193,24 @@ function renderTestcases(file) {
             argumentGroup.appendChild(argumentHelp);
 
             const args = Array.isArray(testcase.args) ? testcase.args : [];
-            args.forEach(function (argument, argumentIndex) {
-                const argumentInput = document.createElement("input");
-                const argumentField = document.createElement("div");
-                const argumentLabel = document.createElement("span");
-                const argumentMapping = document.createElement("small");
-                const removeArgument = document.createElement("button");
-
-                argumentField.className = "testcase-field";
-                argumentLabel.textContent =
-                    "コマンドライン引数 " + (argumentIndex + 1);
-                argumentMapping.textContent = argumentIndex === 0
-                    ? "Java: args[0] / Python: sys.argv[1]"
-                    : "Java: args[" + argumentIndex + "] / Python: sys.argv[" +
-                        (argumentIndex + 1) + "]";
-                argumentInput.type = "text";
-                argumentInput.value = argument;
-                argumentInput.addEventListener("input", function () {
-                    testcase.args[argumentIndex] = argumentInput.value;
-                });
-                removeArgument.type = "button";
-                removeArgument.textContent = "引数を削除";
-                removeArgument.addEventListener("click", function () {
-                    testcase.args.splice(argumentIndex, 1);
-                    markCurrentFileDirty();
-                    renderTestcases(file);
-                });
-                argumentField.appendChild(argumentLabel);
-                argumentField.appendChild(argumentMapping);
-                argumentField.appendChild(argumentInput);
-                argumentField.appendChild(removeArgument);
-                argumentGroup.appendChild(argumentField);
-            });
-
-            const addArgument = document.createElement("button");
-            addArgument.type = "button";
-            addArgument.textContent = "引数を追加";
-            addArgument.addEventListener("click", function () {
-                testcase.args.push("");
-                markCurrentFileDirty();
-                renderTestcases(file);
-            });
-            argumentGroup.appendChild(addArgument);
+            const argumentTextarea = createTextarea(
+                args.join("\n"),
+                function (value) {
+                    const lines = value.replace(/\r/g, "").split("\n");
+                    while (lines.length > 1 && lines[lines.length - 1] === "") {
+                        lines.pop();
+                    }
+                    testcase.args = lines.length === 1 && lines[0] === ""
+                        ? []
+                        : lines;
+                },
+                "引数1\n引数2\n引数3"
+            );
+            argumentTextarea.rows = 4;
+            argumentGroup.appendChild(createField(
+                "改行区切りの引数",
+                argumentTextarea
+            ));
 
             stdinGroup.appendChild(stdinHeading);
             stdinGroup.appendChild(stdinHelp);
@@ -351,6 +329,9 @@ async function selectFile(index, moveFocus) {
     try {
         const url = new URL(TESTCASES_URL);
         url.searchParams.set("answerFileId", String(fileId));
+        if (tempId) {
+            url.searchParams.set("tempId", tempId);
+        }
         const response = await fetch(url, { credentials: "include" });
         const result = await response.json();
         if (!response.ok || !result.success) {
@@ -425,7 +406,8 @@ function toRequestBody() {
     const file = answerFiles[selectedFileIndex];
     return {
         answerFileId: file.answerFileId,
-        testcases: mapTestcasesToRequest(file, currentTestcases())
+        testcases: mapTestcasesToRequest(file, currentTestcases()),
+        tempId: tempId
     };
 }
 
@@ -551,6 +533,9 @@ async function loadAllTestcaseDrafts() {
         }
         const url = new URL(TESTCASES_URL);
         url.searchParams.set("answerFileId", String(file.answerFileId));
+        if (tempId) {
+            url.searchParams.set("tempId", tempId);
+        }
         const response = await fetch(url, { credentials: "include" });
         const result = await response.json();
         if (!response.ok || !result.success) {
@@ -621,7 +606,8 @@ async function completeTestcases() {
                         testcaseDrafts.get(file.answerFileId) || []
                     )
                 };
-            })
+            }),
+            tempId: tempId
         };
         const response = await fetch(COMPLETE_URL, {
             method: "POST",
@@ -747,7 +733,7 @@ runAnswerButton.addEventListener("click", generateExpectedOutputs);
 finishTestcasesButton.addEventListener("click", completeTestcases);
 
 async function loadFiles() {
-    if (answerFileIds.length === 0) {
+    if (!tempId && answerFileIds.length === 0) {
         uploadInfo.textContent = "課題登録情報が指定されていません。";
         resultMessage.textContent =
             "課題設定画面から課題を登録してください。";
@@ -758,9 +744,13 @@ async function loadFiles() {
     uploadInfo.textContent = "登録した模範解答ファイルを取得しています...";
     try {
         const url = new URL(FILE_LIST_URL);
-        answerFileIds.forEach(function (answerFileId) {
-            url.searchParams.append("answerFileIds", answerFileId);
-        });
+        if (tempId) {
+            url.searchParams.set("tempId", tempId);
+        } else {
+            answerFileIds.forEach(function (answerFileId) {
+                url.searchParams.append("answerFileIds", answerFileId);
+            });
+        }
         const response = await fetch(url, { credentials: "include" });
         const result = await response.json();
         if (!response.ok || !result.success) {

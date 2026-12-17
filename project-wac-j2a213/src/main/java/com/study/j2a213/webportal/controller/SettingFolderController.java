@@ -236,24 +236,27 @@ public class SettingFolderController {
                                             selectedClass.classId()))
                             .toList();
 
-            SettingRegistrationService.RegistrationResult result =
-                    registrationService.registerTasks(
+            List<SettingRegistrationService.StagedAnswerFileData> stagedFiles =
+                    registrationService.inspectStagedTasks(
                             loginService.getLoginUserId(),
                             classes,
                             request.tempId(),
                             request.fileSubjects());
-            deleteUploadedDirectory(request.tempId());
+            loginService.setPendingTaskRegistration(
+                    request.tempId(),
+                    classes.stream()
+                            .map(selectedClass ->
+                                    new LoginService.PendingTaskClass(
+                                            selectedClass.nendo(),
+                                            selectedClass.classId()))
+                            .toList(),
+                    request.fileSubjects());
 
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
-            response.put("taskCount", result.tasks().size());
-            response.put("tasks", result.tasks());
-            List<Integer> answerFileIds = result.tasks().stream()
-                    .map(SettingRegistrationService.RegisteredTask::answerFileId)
-                    .toList();
-            loginService.clearPendingUploadTempId();
-            loginService.setPendingAnswerFileIds(answerFileIds);
-            response.put("answerFileIds", answerFileIds);
+            response.put("taskCount", stagedFiles.size() * classes.size());
+            response.put("tempId", request.tempId());
+            response.put("fileCount", stagedFiles.size());
             return ResponseEntity.ok(response);
 
         } catch (SecurityException e) {
