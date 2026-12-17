@@ -56,7 +56,7 @@ dropZone.addEventListener('click',function(e) {
         return;
     }
     fileInput.click();
-})
+});
 
 function addFiles(files) {
     Array.prototype.forEach.call(files, function (file) {
@@ -200,7 +200,24 @@ function createFileItem(item, isUploading) {
     var status;
     if(item.status === 'done') {
         status = document.createElement('a');
-        status.href = 'studentResult.html';
+        status.href = '/studentResult';
+
+        status.addEventListener('click', function () {
+            var ext = getExtension(item.file.name);
+            var kamoku = (ext === 'java') ? 'Java' : (ext === 'py') ? 'Python' : 'SQL';
+            var numMatch = item.file.name.match(/\d+/);
+            var kadaiNo = numMatch ? numMatch[0] : '1';
+            var taskNo = kamoku + '_task' + kadaiNo;
+
+            var yearNo = document.body.dataset.nendo || '2026';
+            var classNo = document.body.dataset.classId || 'J2A1';
+            var studentNo = document.body.dataset.syusseki || '1';
+
+            sessionStorage.setItem('active4Data', yearNo);
+            sessionStorage.setItem('active3Data', classNo);
+            sessionStorage.setItem('studentNumberData', studentNo);
+            sessionStorage.setItem('active2Data', taskNo);
+        });
     } else {
         status = document.createElement('span');
     }
