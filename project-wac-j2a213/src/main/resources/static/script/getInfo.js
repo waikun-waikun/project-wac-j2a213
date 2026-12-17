@@ -62,11 +62,12 @@ async function loadStudentSubmission() {
         sourcecode.textContent = `年度: ${taskInfo.nendo} / 生徒番号: ${taskInfo.user_id} / 科目: ${taskInfo.kamoku} / 課題番号: ${taskInfo.kadai_no}`;
       }
       if (modelCodeArea) {
-        modelCodeArea.textContent = taskInfo.model_code ? taskInfo.model_code : '（模範ソースコードなし）';
+        modelCodeArea.textContent = taskInfo.model_code ?? '（模範ソースコードなし）';
       }
     } else {
       if (sourcecode) sourcecode.textContent = '該当するデータがDBに見つかりませんでした';
       if (codeArea) codeArea.textContent = 'データなし';
+      if (modelCodeArea) modelCodeArea.textContent = 'データなし'; 
       if (resultArea) resultArea.textContent = 'データなし';
       if (modelResultArea) modelResultArea.textContent = 'データなし';
       if (codeTabContainer) codeTabContainer.innerHTML = '';
@@ -80,9 +81,9 @@ async function loadStudentSubmission() {
 
       if (codeArea) {
         if (selectedHistory) {
-          codeArea.textContent = selectedHistory.codeContent || '（ソースコードなし）';
+          codeArea.textContent = selectedHistory.codeContent ?? '（ソースコードなし）';
         } else {
-          codeArea.textContent = taskInfo.text || '（ソースコードなし／未提出）';
+          codeArea.textContent = taskInfo.text ?? '（ソースコードなし／未提出）';
         }
       }
 
@@ -98,7 +99,7 @@ async function loadStudentSubmission() {
           resultArea.textContent = selectedHistory.executionResult;
       // DBのメイン情報にある結果（taskInfo.kekka）を表示
         } else {
-          resultArea.textContent = taskInfo.kekka || '（実行結果なし）';
+          resultArea.textContent = taskInfo.kekka ?? '（実行結果なし）';
         }
       }
 
@@ -106,7 +107,7 @@ async function loadStudentSubmission() {
         if (selectedTestCase && selectedTestCase.expected_output != null) {
           modelResultArea.textContent = selectedTestCase.expected_output;
         } else {
-          modelResultArea.textContent = taskInfo.model_kekka || '（模範出力結果なし）';
+          modelResultArea.textContent = taskInfo.model_kekka ?? '（模範出力結果なし）';
         }
       }
 
