@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.study.j2a213.webportal.Judge.akino;
+import com.study.j2a213.webportal.Judge.yamazumi;
 import com.study.j2a213.webportal.service.LoginService;
 
 import jakarta.servlet.http.HttpSession;
@@ -35,8 +35,8 @@ public class LoginController {
             @RequestParam(name = "password") String password,
             HttpSession session,
             Model model) {
-        akino akino = new akino();
-        akino.akino();
+            yamazumi akino = new yamazumi();
+            akino.yamazumi();
 
         // ログイン処理
         if (!loginService.login(user_id, password)) {
@@ -67,7 +67,6 @@ public class LoginController {
     @GetMapping("/logout")
     public String logout(HttpSession session) {
         // セッションを無効化してログアウト
-        session.invalidate();
         loginService.logout();
 
         return "/index";
