@@ -47,9 +47,7 @@ public class ProgramExecutionService {
             throw new IllegalArgumentException("実行するソースコードがありません。");
         }
 
-        List<String> safeArguments = arguments == null
-                ? List.of()
-                : List.copyOf(arguments);
+        List<String> safeArguments = normalizeArguments(arguments);
         String input = standardInput == null ? "" : standardInput;
         Path workDirectory;
         try {
@@ -151,6 +149,25 @@ public class ProgramExecutionService {
                     "Javaプログラムが異常終了しました: " + execution.output());
         }
         return execution.output().strip();
+    }
+
+    private List<String> normalizeArguments(List<String> arguments) {
+        if (arguments == null || arguments.isEmpty()) {
+            return List.of();
+        }
+        List<String> normalized = new ArrayList<>();
+        for (String argument : arguments) {
+            if (argument == null) {
+                throw new IllegalArgumentException("コマンドライン引数が正しくありません。");
+            }
+            String[] lines = argument.split("\\r\\n|\\r|\\n", -1);
+            normalized.addAll(List.of(lines));
+        }
+        while (!normalized.isEmpty()
+                && normalized.get(normalized.size() - 1).isEmpty()) {
+            normalized.remove(normalized.size() - 1);
+        }
+        return List.copyOf(normalized);
     }
 
     private String executePython(

@@ -556,8 +556,19 @@ public class TestcaseService {
                     || testcase.args().stream().anyMatch(arg -> arg == null)) {
                 throw new IllegalArgumentException("テストケースの内容が正しくありません。");
             }
+            List<String> normalizedArguments = new ArrayList<>();
+            for (String argument : testcase.args()) {
+                String[] lines = argument.split("\\r\\n|\\r|\\n", -1);
+                for (int index = 0; index < lines.length; index++) {
+                    normalizedArguments.add(lines[index]);
+                }
+            }
+            while (!normalizedArguments.isEmpty()
+                    && normalizedArguments.get(normalizedArguments.size() - 1).isEmpty()) {
+                normalizedArguments.remove(normalizedArguments.size() - 1);
+            }
             validated.add(new TestcaseInput(
-                    List.copyOf(testcase.args()),
+                    List.copyOf(normalizedArguments),
                     testcase.stdin(),
                     testcase.expectedOutput(),
                     testcase.isPublic()));

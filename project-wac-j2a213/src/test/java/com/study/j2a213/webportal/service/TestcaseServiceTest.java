@@ -157,6 +157,33 @@ class TestcaseServiceTest {
     }
 
     @Test
+    void splitsNewlineSeparatedArgumentsWhenSavingTestcases() throws Exception {
+        String source = "import sys\nprint(sys.argv[1] + sys.argv[2])";
+        stubAnswerFiles(List.of(new AnswerFileRow(
+                19, 109, "PackedArgs_ans.py", source)));
+        when(executionService.execute(
+                source, "py", List.of("あ", "9"), ""))
+                .thenReturn("あ9");
+
+        service.completeTestcases(
+                List.of(new CompletionFileInput(
+                        19,
+                        List.of(new TestcaseService.TestcaseInput(
+                                List.of("あ\r\n9\r\n"), "", "", true)))) ,
+                "teacher1");
+
+        verify(executionService).execute(source, "py", List.of("あ", "9"), "");
+        ArgumentCaptor<Map<String, Object>> savedParameters =
+                ArgumentCaptor.forClass(Map.class);
+        verify(namedJdbc).update(
+                contains("INSERT INTO task_testcase"),
+                savedParameters.capture());
+        assertEquals(
+                "[\"あ\",\"9\"]",
+                savedParameters.getValue().get("args"));
+    }
+
+    @Test
     void passesEveryLineOfStandardInputWhenGeneratingExpectedOutput()
             throws Exception {
         String source = """

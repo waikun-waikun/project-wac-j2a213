@@ -1,9 +1,12 @@
 package com.study.j2a213.webportal.controller;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -64,6 +67,19 @@ public class Teisyutu {
                 }
                 String answerName = front + "_ans" + back;
 
+                Set<String> taskNames = new LinkedHashSet<>();
+                taskNames.add(front.trim());
+                if (front.toLowerCase(Locale.ROOT).endsWith("_ans")) {
+                    taskNames.add(front.substring(0, front.length() - 4).trim());
+                }
+                taskNames.remove("");
+
+                Set<String> answerNames = new LinkedHashSet<>();
+                for (String taskName : taskNames) {
+                    answerNames.add(taskName + "_ans" + back);
+                }
+                answerNames.add(answerName);
+
                 Map<String, Object> student = jdbcTemplate.queryForMap(
                         "SELECT nendo,class_id,syusseki FROM user_d WHERE user_id = ? AND is_current = true",
                         studentIdString);
@@ -73,23 +89,39 @@ public class Teisyutu {
                 String answerPath = answerFileStorageService.resolveAnswerFile(
                         nendo, classId, answerName).toString();
 
+                List<Object> answerParams = new ArrayList<>();
+                answerParams.add(nendo);
+                answerParams.add(classId);
+                for (String answerNameCandidate : answerNames) {
+                    answerParams.add(answerNameCandidate.toLowerCase(Locale.ROOT));
+                }
+                String answerPlaceholders = String.join(
+                        ",",
+                        answerNames.stream().map(name -> "?").toList());
                 List<Map<String, Object>> taskRows = jdbcTemplate.queryForList(
-                        "SELECT tm.task_id, tm.kamoku FROM task_m tm " +
+                        "SELECT tm.task_id, tm.kamoku, af.file_name FROM task_m tm " +
                                 "JOIN task_answer_file af ON af.task_id = tm.task_id " +
                                 "WHERE tm.nendo = ? AND tm.class_id = ? " +
-                                "AND tm.kadai_name = ? AND tm.is_deleted = FALSE " +
-                                "AND LOWER(af.file_name) = LOWER(?)",
-                        nendo, classId, front, answerName);
+                                "AND tm.is_deleted = FALSE " +
+                                "AND LOWER(af.file_name) IN (" + answerPlaceholders + ")",
+                        answerParams.toArray());
 
                 if (taskRows.isEmpty()) {
-                    String legacySubject = ".java".equals(back)
-                            ? "Java"
-                            : ".py".equals(back) ? "Python" : "SQL";
+                    List<Object> taskNameParams = new ArrayList<>();
+                    taskNameParams.add(nendo);
+                    taskNameParams.add(classId);
+                    for (String taskNameCandidate : taskNames) {
+                        taskNameParams.add(taskNameCandidate.toLowerCase(Locale.ROOT));
+                    }
+                    String taskNamePlaceholders = String.join(
+                            ",",
+                            taskNames.stream().map(name -> "?").toList());
                     taskRows = jdbcTemplate.queryForList(
                             "SELECT task_id, kamoku FROM task_m " +
-                                    "WHERE nendo = ? AND class_id = ? AND kadai_name = ? " +
-                                    "AND kamoku = ? AND is_deleted = FALSE",
-                            nendo, classId, front, legacySubject);
+                                    "WHERE nendo = ? AND class_id = ? " +
+                                    "AND LOWER(TRIM(kadai_name)) IN (" + taskNamePlaceholders + ") " +
+                                    "AND is_deleted = FALSE",
+                            taskNameParams.toArray());
                 }
                 if (taskRows.size() != 1) {
                     return taskRows.isEmpty()
