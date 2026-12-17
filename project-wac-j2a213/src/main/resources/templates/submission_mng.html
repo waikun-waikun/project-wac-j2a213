@@ -28,8 +28,16 @@
         
         <div align="right">
             <form method="post" th:action="@{/sub_teisyutu}" class="v-middle">
-                <button type="submit" class="head-btn">課題提出</button>
+                <img
+                    class="Klinklang"
+                    th:src="@{/img/common/kadaiteisyutu.png}"
+                    src="../static/img/common/kadaiteisyutu.png"
+                    onclick="this.closest('form').submit();"
+                />
             </form>
+            <!-- <form method="post" th:action="@{/sub_teisyutu}" class="v-middle">
+                <button type="submit" class="head-btn">課題提出</button>
+            </form> -->
             <form method="get" th:action="@{/settings}" class="v-middle">
                 <img
                     class="Klinklang"
