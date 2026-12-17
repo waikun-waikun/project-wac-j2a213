@@ -221,10 +221,11 @@ System.out.println("出力終了");
 }
 
 
-
-    public void akino(String text,String Result,boolean ok){
-        akino(text, Result, ok, 5);
-    }
+public void akino(String text, String result, boolean ok) {
+    throw new IllegalStateException(
+        "taskIdを指定せずにakinoを呼び出すことはできません。"
+    );
+}
 
     public void akino(String text,String Result,boolean ok,int taskId){
         akino(text, Result, ok, taskId, null);
