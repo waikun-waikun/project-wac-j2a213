@@ -52,8 +52,8 @@
 }
 
 .Klinklang {
-    width: 35px;
-    margin-right: 8px;
+    width: 40px;
+    margin-right: 10px;
 }
 
 .nendo-container {
@@ -257,4 +257,12 @@ dialog::backdrop {
     width: 200px; 
     height: 48px; 
     font-size: 20px; 
+}
+
+.haba {
+    width:100%;
+    border-collapse: collapse;
+    margin:0;
+    padding:0 12px 24px;
+    box-sizing:border-box;
 }
