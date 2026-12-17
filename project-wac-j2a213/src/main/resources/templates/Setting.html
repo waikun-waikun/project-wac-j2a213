@@ -9,7 +9,7 @@
     <title>課題設定</title>
 </head>
 
-<body class="setting-page">
+<body class="setting-page haba">
     <header class="site-header">
 <!-- <header class="setting-header"> -->
           <h1 class="takasa"><img
@@ -18,9 +18,15 @@
           src="../static/img/common/YOSHINO.png"
         />課題提出画面</h1>
     <div align="right">
-            <form method="get" th:action="@{/submission_teacher}" class="v-middle">
+         <form method="get" th:action="@{/submission_teacher}" class="v-middle"><img
+          class="Klinklang"
+          th:src="@{/img/common/kadaikanri.png}"
+          src="../static/img/common/kadaikanri.png"
+          onclick="this.closest('form').submit();"
+        /></form>
+            <!-- <form method="get" th:action="@{/submission_teacher}" class="v-middle">
             <button type="submit" class="head-btn">課題管理画面</button>
-        </form>
+        </form> -->
         <form method="get" th:action="@{/settings}" class="v-middle"><img
           class="Klinklang"
           th:src="@{/img/common/SETTEI.png}"
@@ -47,7 +53,7 @@
     </nav> -->
 </header>
 
-<dialog id="discardDialog" class="confirm-dialog" aria-labelledby="discardTitle"
+<dialog id="discardDialog" class="confirm-dialog root" aria-labelledby="discardTitle"
         aria-describedby="discardMessage">
     <h2 id="discardTitle">操作の破棄</h2>
     <p id="discardMessage">現在行っている操作が破棄されます。よろしいですか？</p>
