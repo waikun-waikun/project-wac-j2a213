@@ -1,4 +1,4 @@
-:root {
+.root {
     color-scheme: light;
     font-family: "Segoe UI", "Yu Gothic UI", sans-serif;
     color: #1d2939;
@@ -24,7 +24,7 @@ body.setting-page {
     padding: 18px max(24px, calc((100% - 920px) / 2));
     background: #fff;
     border-bottom: 1px solid #e4e7ec;
-}
+/} 
 
 .setting-header h1 {
     margin: 0;
