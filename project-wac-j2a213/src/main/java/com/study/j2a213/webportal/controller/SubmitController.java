@@ -66,8 +66,7 @@ public class SubmitController {
 
     @GetMapping("/submission_teacher")
     public String submission_teacher(Model model) {
-        // テストデータなのですっ
-        String user_id = "t00000002";
+        String user_id = loginService.getLoginUserId();
 
         List<Map<String, Object>> nendoList = submitRepository.getNendoList(user_id);
 
@@ -102,8 +101,7 @@ public class SubmitController {
 
     @PostMapping("/submission_teacher")
     public String submission_teacher_post(@RequestParam("nendoIdx") int nendoIdx, Model model) {
-        // テストデータなのですっ
-        String user_id = "t00000002";
+        String user_id = loginService.getLoginUserId();
 
         List<Map<String, Object>> nendoList = submitRepository.getNendoList(user_id);
 

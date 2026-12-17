@@ -49,12 +49,12 @@ public class LoginController {
         session.setAttribute("userId", user_id);
 
         String role = loginService.getLoginUserRole();
-        if ("TEACHER".equalsIgnoreCase(role)) {
+        if ("TEACHER".equalsIgnoreCase(role) || "ADMIN".equalsIgnoreCase(role)) {
             return "redirect:/submission_teacher";
         }
 
         if ("STUDENT".equalsIgnoreCase(role)) {
-            return "teisyutu";
+            return "redirect:/teisyutu";
         }
 
         model.addAttribute("errormessage", "このアカウントの遷移先を判定できません。");
@@ -67,7 +67,6 @@ public class LoginController {
     @GetMapping("/logout")
     public String logout(HttpSession session) {
         // セッションを無効化してログアウト
-        session.invalidate();
         loginService.logout();
 
         return "/index";
