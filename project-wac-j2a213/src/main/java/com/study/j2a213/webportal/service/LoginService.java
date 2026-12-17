@@ -18,10 +18,8 @@ import jakarta.servlet.http.HttpSession;
 public class LoginService {
 
   private final String SESSION_USER_DATA_KEY = "userData";
-  private static final String PENDING_ANSWER_FILE_IDS_KEY =
-      "pendingAnswerFileIds";
-  private static final String PENDING_UPLOAD_TEMP_ID_KEY =
-      "pendingUploadTempId";
+  private static final String PENDING_ANSWER_FILE_IDS_KEY = "pendingAnswerFileIds";
+  private static final String PENDING_UPLOAD_TEMP_ID_KEY = "pendingUploadTempId";
 
   /** セッションオブジェクト */
   @Autowired
@@ -61,7 +59,9 @@ public class LoginService {
    */
   public void logout() {
     // ログイン情報を破棄
-    session.invalidate();
+    if (session != null) {
+      session.invalidate();
+    }
   }
 
   /**

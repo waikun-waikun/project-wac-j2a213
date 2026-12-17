@@ -48,6 +48,6 @@ class LoginControllerTest {
                 session,
                 new ExtendedModelMap());
 
-        assertEquals("teisyutu", view);
+        assertEquals("redirect:/teisyutu", view);
     }
 }
