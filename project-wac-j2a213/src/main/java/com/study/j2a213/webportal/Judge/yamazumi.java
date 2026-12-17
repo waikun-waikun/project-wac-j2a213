@@ -8,9 +8,9 @@ import java.util.HashMap;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
-public class akino {
+public class yamazumi {
 
-    public static void akino() {
+    public static void yamazumi() {
 
         // DB接続設定
         DriverManagerDataSource dataSource =
