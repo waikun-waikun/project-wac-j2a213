@@ -20,9 +20,15 @@
           src="../static/img/common/YOSHINO.png"
         />課題結果画面</h1>
         <div align="right">
-                    <form method="get" th:action="@{/submission_student}" class="v-middle">
+        <form method="get" th:action="@{/submission_student}" class="v-middle"><img
+          class="Klinklang"
+          th:src="@{/img/common/kadaikanri.png}"
+          src="../static/img/common/kadaikanri.png"
+          onclick="this.closest('form').submit();"
+        /></form>
+        <!-- <form method="get" th:action="@{/submission_student}" class="v-middle">
             <button type="submit" class="head-btn">課題管理</button>
-        </form>
+        </form> -->
         <form method="get" th:action="@{/settings}" class="v-middle"><img
           class="Klinklang"
           th:src="@{/img/common/SETTEI.png}"
