@@ -27,7 +27,6 @@ public class SubmitController {
     public String submission_student(Model model) {
         if (loginService.getLoginUserRole() == null) {
             System.out.println("アクセスが拒否されたよ");
-
             return "index";
 
         } else if (loginService.getLoginUserRole().equals("STUDENT")) {
@@ -53,7 +52,7 @@ public class SubmitController {
 
         } else {
             System.out.println("アクセスが拒否されたよ");
-
+            loginService.logout();
             return "index";
         }
     }
@@ -146,7 +145,7 @@ public class SubmitController {
             return "submission_teacher";
         } else {
             System.out.println("アクセスが拒否されたよ");
-
+            loginService.logout();
             return "index";
         }
     }
