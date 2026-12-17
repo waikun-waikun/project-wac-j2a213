@@ -6,6 +6,15 @@ const taskNo = sessionStorage.getItem('active2Data');
 console.log({ yearNo, classNo, studentNo, taskNo });
 
 async function loadStudentSubmission() {
+
+  if (!yearNo || !classNo || !studentNo || !taskNo) {
+    console.warn('必要なセッション情報が不足しています');
+    const sourcecode = document.getElementById('source_T');
+    if (sourcecode) {
+      sourcecode.textContent = '表示に必要な情報（年度・クラス・生徒番号・課題番号）が不足しています。';
+    }
+    return;
+  }
   const payload = JSON.stringify({ yearNo, classNo, studentNo, taskNo });
   const headers = { 'Content-Type': 'application/json' };
 
@@ -19,8 +28,11 @@ async function loadStudentSubmission() {
     if (!orderRes.ok) throw new Error(`search-orders HTTPエラー: ${orderRes.status}`);
     if (!historyRes.ok) throw new Error(`history HTTPエラー: ${historyRes.status}`);
 
-    const resData = await orderRes.json();
-    const historyList = await historyRes.json();
+    const rawResData = await orderRes.json();
+    const rawHistoryList = await historyRes.json();
+
+    const resData = Array.isArray(rawResData) ? rawResData : [];
+    const historyList = Array.isArray(rawHistoryList) ? rawHistoryList : [];
 
     console.log('DB検索結果:', resData);
     console.log('履歴検索結果:', historyList);

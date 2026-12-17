@@ -5,7 +5,6 @@ import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.study.j2a213.webportal.result.CodeTab;
 
@@ -23,33 +22,34 @@ public class CodeTabRepository {
         rs.getString("target_id"),
         rs.getInt("version"),
         rs.getString("code_content"),
-        rs.getString("execution_result"), 
+        rs.getString("execution_result"),
         rs.getString("submitted_at")
     );
 
-    // 自動採番
-    @Transactional
-    public void saveNewVersion(String targetId, String codeContent, String executionResult) {
+    public List<CodeTab> findHistoryFromTaskK(int nendo, String classId, int syusseki, String kamoku, int kadaiNo) {
         String sql = """
-            INSERT INTO code_tab (target_id, version, code_content, execution_result, submitted_at)
-            VALUES (
-                ?,
-                COALESCE((SELECT MAX(version) FROM code_tab WHERE target_id = ?), 0) + 1,
-                ?,
-                ?,
-                CURRENT_TIMESTAMP
-            )
+            SELECT
+                ROW_NUMBER() OVER (ORDER BY K.submitted_at ASC) AS id,
+                CONCAT(D.nendo, '_', LOWER(D.class_id), '_', D.syusseki, '_', M.kamoku, '_task', M.kadai_no) AS target_id,
+                ROW_NUMBER() OVER (ORDER BY K.submitted_at ASC) AS version,
+                K.text AS code_content,
+                K.kekka AS execution_result,
+                CAST(K.submitted_at AS VARCHAR) AS submitted_at
+            FROM user_d D
+            INNER JOIN task_m M
+                ON D.nendo = M.nendo
+                AND LOWER(D.class_id) = LOWER(M.class_id)
+            INNER JOIN task_k K
+                ON D.user_id = K.user_id
+                AND M.task_id = K.task_id
+            WHERE D.nendo = ?
+                AND LOWER(D.class_id) = LOWER(?)
+                AND D.syusseki = ?
+                AND M.kamoku = ?
+                AND M.kadai_no = ?
+            ORDER BY K.submitted_at ASC
             """;
-        jdbcTemplate.update(sql, targetId, targetId, codeContent, executionResult);
-    }
 
-    public List<CodeTab> findByTargetId(String targetId) {
-        String sql = """
-            SELECT id, target_id, version, code_content, execution_result, submitted_at
-            FROM code_tab
-            WHERE target_id = ?
-            ORDER BY version ASC
-            """;
-        return jdbcTemplate.query(sql, rowMapper, targetId);
+        return jdbcTemplate.query(sql, rowMapper, nendo, classId, syusseki, kamoku, kadaiNo);
     }
 }
