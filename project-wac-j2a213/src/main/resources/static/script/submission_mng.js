@@ -24,14 +24,16 @@ const grouped = tasks.reduce((acc, item) => {
 const tasksValue = Object.values(grouped);
 
 document.addEventListener('DOMContentLoaded', () => {
-    listSet(0);
-    subListItems[0].id = 'active';
+    if (subListItems.length >= 1) {
+        listSet(0);
+        subListItems[0].id = 'active';
+    }
 });
 
 function listSet(index) {
     taskList.innerHTML = '';
 
-    const items = tasksValue[index];
+    const items = tasksValue[index] || [];
 
     items.forEach(item => {
         const li = document.createElement('li');

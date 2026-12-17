@@ -1,31 +1,3 @@
-/* 
-.site-header {
-    border-bottom: 2px solid #676363;
-    padding-bottom: 3px;
-    width: 100%;
-    height: 80px;
-}
-
-.head-text {
-    padding-top: 6px;
-    padding-left: 100px;
-}
-
-.v-middle {
-    vertical-align: middle; 
-    display: inline-block; 
-    position: relative; 
-    bottom: 58px;
-    right: 80px;
-}
-
-.head-btn {
-    height: 35px;
-    width: 95px; 
-    margin-left: 20px;
-} 
-*/
-
 .site-header {
     border-bottom:2px solid #676363;
     padding-bottom:3px;
@@ -47,20 +19,6 @@
     position: relative; 
     bottom: 80px;
 }
-
-/* .v-middle2 {
-    vertical-align: top; 
-    display: inline-block; 
-    width: 200px; 
-    height:35px;
-    position: relative; 
-    bottom: 80px;
-} */
-
-/* .header-container {
-    display: flex;
-    gap: 16px;
-} */
 
 .takasa {
     vertical-align: middle; 
@@ -87,11 +45,28 @@
     margin-right: 10px;
 }
 
+.nendo-container {
+    margin-top: 20px;
+    margin-left: 200px;
+    display: flex;
+    align-items: center;
+    gap: 50px;
+}
+
+.current-nendo {
+    font-size: larger;
+    font-weight: bold;
+}
+
+.pulldown {
+    width: 120px;
+    height: 30px;
+}
+
 .list-container {
     display: flex;
     justify-content: space-between;
     margin: auto;
-    margin-top: 45px;
     width: 80%;
     height: 500px;
     border: 1px solid black;

@@ -25,9 +25,38 @@ public class SubmitController {
 
     @GetMapping("/submission_student")
     public String submission_student(Model model) {
-        // テストデータなのですっ
-        String user_id = "s00000001";
-        int nendo = 2026;
+        String user_id = loginService.getLoginUserId();
+
+        List<Map<String, Object>> nendoList = submitRepository.getNendoList(user_id);
+
+        model.addAttribute("nendos", nendoList);
+
+        int nendo = Integer.parseInt(String.valueOf(nendoList.get(0)).substring(7, 11));
+
+        model.addAttribute("current_nendo", nendo);
+
+        List<Map<String, Object>> subjectList = submitRepository.getSubjectList(user_id, nendo);
+
+        model.addAttribute("subs", subjectList);
+
+        List<Map<String, Object>> taskList = submitRepository.getTaskList(user_id, nendo);
+
+        model.addAttribute("tasks", taskList);
+
+        return "submission_mng";
+    }
+
+    @PostMapping("/submission_student")
+    public String submission_student_post(@RequestParam("nendoIdx") int nendoIdx, Model model) {
+        String user_id = loginService.getLoginUserId();
+
+        List<Map<String, Object>> nendoList = submitRepository.getNendoList(user_id);
+
+        model.addAttribute("nendos", nendoList);
+
+        int nendo = Integer.parseInt(String.valueOf(nendoList.get(nendoIdx)).substring(7, 11));
+
+        model.addAttribute("current_nendo", nendo);
 
         List<Map<String, Object>> subjectList = submitRepository.getSubjectList(user_id, nendo);
 
@@ -47,7 +76,7 @@ public class SubmitController {
 
     @GetMapping("/sub_logout")
     public String sub_logout() {
-        // loginService.logout();
+        loginService.logout();
 
         return "index";
     }
