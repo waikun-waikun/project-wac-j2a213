@@ -75,32 +75,45 @@ public List<Map<String, Object>> searchOrders(@RequestBody Result request) {
 private final ObjectMapper objectMapper = new ObjectMapper();
 
 @PostMapping("/history")
-public List<CodeTab> getHistory(@RequestBody Result request) {
-    String normalizedClass = request.getClassNo().toLowerCase();
-    int syusseki = Integer.parseInt(request.getStudentNo());
+    public List<CodeTab> getHistory(@RequestBody Result request) {
+        int nendo = request.getYearNo();
+        int syusseki = Integer.parseInt(request.getStudentNo());
 
-    String targetId = request.getYearNo() + "_"
-                    + normalizedClass + "_"
-                    + syusseki + "_"
-                    + request.getTaskNo();
+        String rawTaskNo = request.getTaskNo();
+        if (rawTaskNo == null) {
+            return new ArrayList<>();
+        }
 
-    System.out.println("検索するtargetId: " + targetId);
+        String[] taskParts = rawTaskNo.split("_(task|Practice)");
+        if (taskParts.length < 2) {
+            System.err.println("想定外のtaskNo形式です: " + rawTaskNo);
+            return new ArrayList<>();
+        }
 
-    List<CodeTab> historyList = codeTabRepository.findByTargetId(targetId);
+        String kamoku = taskParts[0];
+        int kadaiNo = Integer.parseInt(taskParts[1]);
 
-    return historyList.stream().map(tab -> {
-        List<CaseResultDto> caseResults = parseExecutionResults(tab.executionResult());
-        return new CodeTab(
-            tab.id(),
-            tab.targetId(),
-            tab.version(),
-            tab.codeContent(),
-            tab.executionResult(),
-            tab.submittedAt(),
-            caseResults
+        List<CodeTab> historyList = codeTabRepository.findHistoryFromTaskK(
+            nendo,
+            request.getClassNo(),
+            syusseki,
+            kamoku,
+            kadaiNo
         );
-    }).toList();
-}
+
+        return historyList.stream().map(tab -> {
+            List<CaseResultDto> caseResults = parseExecutionResults(tab.executionResult());
+            return new CodeTab(
+                tab.id(),
+                tab.targetId(),
+                tab.version(),
+                tab.codeContent(),
+                tab.executionResult(),
+                tab.submittedAt(),
+                caseResults
+            );
+        }).toList();
+    }
 
 private List<CaseResultDto> parseExecutionResults(String executionResult) {
     List<CaseResultDto> list = new ArrayList<>();
@@ -123,6 +136,7 @@ private List<CaseResultDto> parseExecutionResults(String executionResult) {
             }
             return list;
         }
+
     } catch (Exception e) {
         System.err.println("JSONパース失敗（通常文字列として処理します）: " + e.getMessage());
     }
