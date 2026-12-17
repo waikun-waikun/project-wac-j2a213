@@ -118,7 +118,10 @@ public class SubmitController {
 
             return "index";
             
-        } else if (loginService.getLoginUserRole().equals("TEACHER")) {
+        } else if (
+            loginService.getLoginUserRole().equals("TEACHER") ||
+            loginService.getLoginUserRole().equals("ADMIN")
+        ) {
             String user_id = loginService.getLoginUserId();
 
             List<Map<String, Object>> nendoList = submitRepository.getNendoList(user_id);
