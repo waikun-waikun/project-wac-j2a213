@@ -15,8 +15,6 @@ let subjectName;
 let taskName;
 let studentNumber;
 
-// console.log(results);
-
 document.addEventListener('DOMContentLoaded', () => {
     if(classListItems.length >= 1) {
         classListItems[0].id = 'active1';
@@ -225,32 +223,14 @@ function cellEventSet() {
     studentCellItems.forEach((cell) => {
         cell.onclick = () => {
             if(cell.querySelector('.studentNumber')) {
-                // const studentNumber = cell.querySelector('.student-number').textContent;
-                // const useruserIdId = cell.querySelector('.userId').textContent;
                 const yearText = document.getElementById('current-nendo').textContent;
-                // alert(className);
 
-                // console.log(studentNumber, useruserIdId);
-
-                // console.log(getResult(
-                //     results,
-                //     'J2A1',
-                //     subjectName,
-                //     taskName,
-                //     useruserIdId
-                // ))
-
-                // const studentData = className + studentNumber + ' / ' + subjectName + ' ' + taskName;
-                // alert('課題結果画面[ ' + studentData + ' ]に遷移');
-
-                // const taskNum = taskName.replace(/[^0-9]/g, ''); 
                 const formattedTaskNo = subjectName + '_' + taskName;
 
-                // sessionStorage.setItem('studentData', studentData);
-                sessionStorage.setItem('active3Data', className);       // classNo に入る（J1A1）
-                sessionStorage.setItem('studentNumberData', cell.querySelector('.studentNumber').textContent); // studentNo に入る（01）
-                sessionStorage.setItem('active2Data', formattedTaskNo); // taskNo に入る（Python_task1）
-                sessionStorage.setItem('active4Data', yearText);        // yearNo に入る（2026）
+                sessionStorage.setItem('active3Data', className);
+                sessionStorage.setItem('studentNumberData', cell.querySelector('.studentNumber').textContent);
+                sessionStorage.setItem('active2Data', formattedTaskNo);
+                sessionStorage.setItem('active4Data', yearText);
 
                 location.href = '/teacherResult';
             }
