@@ -65,7 +65,7 @@ public class Teisyutu {
                 String answerName = front + "_ans" + back;
 
                 Map<String, Object> student = jdbcTemplate.queryForMap(
-                        "SELECT nendo,class_id,syusseki FROM user_d WHERE user_id = ?",
+                        "SELECT nendo,class_id,syusseki FROM user_d WHERE user_id = ? AND is_current = true",
                         studentIdString);
                 int nendo = ((Number) student.get("nendo")).intValue();
                 String classId = student.get("class_id").toString();
