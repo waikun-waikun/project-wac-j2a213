@@ -90,6 +90,70 @@ VALUES (
         'deleted-s00000007@invalid',
         'STUDENT',
         FALSE
+    ),
+    (
+        's20252026',
+        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
+        '築城悠人',
+        '20252026-tsukushiroyuto@hcs.ac.jp',
+        'STUDENT',
+        TRUE
+    ),
+    (
+        's20252012',
+        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
+        '松橋羚哉',
+        '20252012-matsuhashireiya@hcs.ac.jp',
+        'STUDENT',
+        TRUE
+    ),
+    (
+        's20252021',
+        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
+        '吉田琉花',
+        '20252038-yoshidaruka@hcs.ac.jp',
+        'STUDENT',
+        TRUE
+    ),
+    (
+        's20252019',
+        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
+        '森田陽向',
+        '20252002-moritahinata@hcs.ac.jp',
+        'STUDENT',
+        TRUE
+    ),
+    (
+        't20252026',
+        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
+        '築城悠人',
+        '20252026-tsukushiroyuto@hcs.ac.jp',
+        'TEACHER',
+        TRUE
+    ),
+    (
+        't20252012',
+        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
+        '松橋羚哉',
+        '20252012-matsuhashireiya@hcs.ac.jp',
+        'TEACHER',
+        TRUE
+    ),
+    (
+        't20252021',
+        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
+        '吉田琉花',
+        '20252038-yoshidaruka@hcs.ac.jp',
+        'TEACHER',
+        TRUE
+    ),
+    (
+        't20252019',
+        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
+        '森田陽向',
+        '20252002-moritahinata@hcs.ac.jp',
+        'TEACHER',
+        TRUE
     )
 ON CONFLICT DO NOTHING;
 
@@ -195,6 +259,62 @@ VALUES (
         'J2A1',
         NULL,
         FALSE
+    ),
+    (
+        2026,
+        's20252026',
+        'J2A1',
+        10,
+        TRUE
+    ),
+    (
+        2026,
+        's20252012',
+        'J2A1',
+        11,
+        TRUE
+    ),
+    (
+        2026,
+        's20252021',
+        'J2A1',
+        12,
+        TRUE
+    ),
+    (
+        2026,
+        's20252019',
+        'J2A1',
+        13,
+        TRUE
+    ),
+    (
+        2026,
+        't20252026',
+        'J2A1',
+        NULL,
+        TRUE
+    ),
+    (
+        2026,
+        't20252012',
+        'J2A1',
+        NULL,
+        TRUE
+    ),
+    (
+        2026,
+        't20252021',
+        'J2A1',
+        NULL,
+        TRUE
+    ),
+    (
+        2026,
+        't20252019',
+        'J2A1',
+        NULL,
+        TRUE
     )
 ON CONFLICT DO NOTHING;
 
