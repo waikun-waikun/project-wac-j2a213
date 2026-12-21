@@ -97,10 +97,25 @@
     </div>
 </dialog>
 
+<dialog id="sourceCodeDialog" class="testcase-source-dialog"
+        aria-labelledby="sourceCodeTitle">
+    <div class="testcase-source-header">
+        <div>
+            <p class="testcase-source-language" id="sourceCodeLanguage"></p>
+            <h2 id="sourceCodeTitle">解答ソースコード</h2>
+        </div>
+        <button type="button" id="closeSourceCodeButton"
+                class="testcase-source-close" aria-label="ソースコードを閉じる">
+            閉じる
+        </button>
+    </div>
+    <pre id="sourceCodeContent" tabindex="0"></pre>
+</dialog>
+
 <main class="example">
 
     <!-- 課題登録情報 -->
-    <section>
+    <section class="testcase-registration-summary">
         <h2>課題登録情報</h2>
 
         <p id="uploadInfo">
@@ -108,85 +123,68 @@
         </p>
     </section>
 
-    <hr>
+    <div class="testcase-layout">
+        <!-- 模範解答ファイル一覧 -->
+        <section class="testcase-file-panel">
+            <h2>模範解答ファイル一覧</h2>
+            <p class="testcase-panel-help">
+                設定するファイルを選択してください。
+            </p>
 
-    <!-- 模範解答ファイル一覧 -->
-    <section>
-        <h2>模範解答ファイル一覧</h2>
+            <div class="answer-file-table-wrap">
+                <table
+                    id="answerFileTable"
+                    class="answer-file-table"
+                    tabindex="0"
+                    aria-label="模範解答ファイル一覧。上下の矢印キーで選択できます"
+                >
+                    <thead>
+                        <tr>
+                            <th scope="col">模範解答ファイル</th>
+                            <th scope="col">言語</th>
+                        </tr>
+                    </thead>
+                    <tbody id="answerFileTableBody">
+                        <!-- JavaScriptで一覧を表示 -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
-        <p>
-            テストケースを設定する模範解答ファイルを選択してください。
-            行を選択し、上下の矢印キーでも切り替えられます。
-        </p>
+        <!-- テストケース設定 -->
+        <section class="testcase-setting-panel">
+            <div class="testcase-selected-header">
+                <div>
+                    <p class="testcase-selected-label">選択中の課題</p>
+                    <h2 id="selectedFile">ファイルを選択してください</h2>
+                </div>
+                <button type="button" id="showSourceCodeButton" disabled>
+                    ソースコードを表示
+                </button>
+            </div>
 
-        <div class="answer-file-table-wrap">
-            <table
-                id="answerFileTable"
-                class="answer-file-table"
-                tabindex="0"
-                aria-label="模範解答ファイル一覧。上下の矢印キーで選択できます"
-            >
-                <thead>
-                    <tr>
-                        <th scope="col">模範解答ファイル</th>
-                        <th scope="col">言語</th>
-                    </tr>
-                </thead>
-                <tbody id="answerFileTableBody">
-                    <!-- JavaScriptで一覧を表示 -->
-                </tbody>
-            </table>
-        </div>
-    </section>
+            <div id="testcaseList">
+                <!-- JavaScriptでテストケース入力欄を表示 -->
+            </div>
 
-    <hr>
+            <div class="testcase-toolbar">
+                <button type="button" id="runAnswerButton" disabled>
+                    期待出力を生成
+                </button>
+                <button type="button" id="saveTestcasesButton" disabled>
+                    テストケースを保存
+                </button>
+                <button type="button" id="finishTestcasesButton" disabled>
+                    すべて確認して完了
+                </button>
+            </div>
 
-    <!-- 選択した模範解答ファイル -->
-    <section>
-        <h2>選択中の模範解答ファイル</h2>
-
-        <p id="selectedFile">
-            まだファイルが選択されていません。
-        </p>
-    </section>
-
-    <hr>
-
-    <!-- テストケース設定 -->
-    <section>
-        <h2>テストケース設定</h2>
-
-        <p>
-            選択した模範解答ファイルに対して、
-            Java・Pythonはテストケースを最大5件設定できます。引数は1つずつ、
-            標準入力は改行区切りで入力し、模範解答の実行で期待出力を生成できます。
-            完了時には全ての模範解答を確認します。SQL課題はテストケース不要です。
-        </p>
-
-        <div id="testcaseList">
-            <!-- JavaScriptでテストケース入力欄を表示 -->
-        </div>
-        <div class="testcase-toolbar">
-            <button type="button" id="runAnswerButton" disabled>
-                模範解答を実行して期待出力を生成
-            </button>
-            <button type="button" id="saveTestcasesButton" disabled>
-                テストケースを保存
-            </button>
-            <button type="button" id="finishTestcasesButton" disabled>
-                すべて確認して完了
-            </button>
-        </div>
-    </section>
-
-    <!-- 実行結果 -->
-    <section>
-        <h2>実行結果</h2>
-
-        <div id="executionResult">
-            まだ実行されていません。
-        </div>
-    </section>
+            <section class="testcase-execution-panel">
+                <h3>実行結果</h3>
+                <div id="executionResult">まだ実行されていません。</div>
+            </section>
+        </section>
+    </div>
 
     <!-- メッセージ -->
     <div id="resultMessage" role="status"></div>

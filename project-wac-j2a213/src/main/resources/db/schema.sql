@@ -1,7 +1,7 @@
 
 /* =========================================
-   テーブル作成
-   ========================================= */
+テーブル作成
+========================================= */
 
 /* 起動時に既存データを破棄し、全テーブルを初期状態から作り直す */
 DROP VIEW IF EXISTS task_k_latest CASCADE;
@@ -155,17 +155,17 @@ SET testcase_set_id = (
     LIMIT 1
 )
 WHERE tk.testcase_set_id IS NULL
-  AND EXISTS (
-      SELECT 1
-      FROM task_testcase_set ts
-      JOIN task_answer_file af ON af.answer_file_id = ts.answer_file_id
-      WHERE af.task_id = tk.task_id
-  );
+    AND EXISTS (
+        SELECT 1
+        FROM task_testcase_set ts
+        JOIN task_answer_file af ON af.answer_file_id = ts.answer_file_id
+        WHERE af.task_id = tk.task_id
+    );
 
 DELETE FROM task_testcase tc
 USING task_answer_file af
 WHERE af.answer_file_id = tc.answer_file_id
-  AND LOWER(af.file_name) LIKE '%.sql';
+    AND LOWER(af.file_name) LIKE '%.sql';
 
 UPDATE task_k tk
 SET testcase_set_id = NULL
@@ -174,13 +174,13 @@ WHERE EXISTS (
     FROM task_m tm
     JOIN task_answer_file af ON af.task_id = tm.task_id
     WHERE tm.task_id = tk.task_id
-      AND LOWER(af.file_name) LIKE '%.sql'
+        AND LOWER(af.file_name) LIKE '%.sql'
 );
 
 DELETE FROM task_testcase_set ts
 USING task_answer_file af
 WHERE af.answer_file_id = ts.answer_file_id
-  AND LOWER(af.file_name) LIKE '%.sql';
+    AND LOWER(af.file_name) LIKE '%.sql';
 
 /* パスワード再設定トークン */
 CREATE TABLE IF NOT EXISTS password_reset_token (

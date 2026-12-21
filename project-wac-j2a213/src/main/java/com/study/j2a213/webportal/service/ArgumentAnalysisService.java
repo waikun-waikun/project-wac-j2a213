@@ -33,6 +33,10 @@ public class ArgumentAnalysisService {
                     + "(?:[\\w.$]+\\s*\\(\\s*)*$");
     private static final Pattern PYTHON_ASSIGNMENT_PREFIX = Pattern.compile(
             "^\\s*([A-Za-z_]\\w*)\\s*=\\s*(?:[\\w.]+\\s*\\(\\s*)*$");
+    private static final Pattern JAVA_TYPED_ASSIGNMENT = Pattern.compile(
+            "^\\s*(?:final\\s+)?([\\w.$<>\\[\\]]+)\\s+([\\w$]+)\\s*=");
+    private static final Pattern PYTHON_TYPED_ASSIGNMENT = Pattern.compile(
+            "^\\s*([A-Za-z_]\\w*)\\s*=\\s*(?:([A-Za-z_]\\w*)\\s*)?(?:\\(\\s*)?");
 
     public ArgumentAnalysis analyze(String sourceCode, String extension) {
         if (sourceCode == null) {
@@ -96,7 +100,10 @@ public class ArgumentAnalysisService {
 
             usages.add(new ArgumentUsage(
                     index,
-                    findAssignmentTarget(code, referenceMatcher.start(), false)));
+                    findAssignmentDetails(code, referenceMatcher.start(), false)
+                            .variableName(),
+                    findAssignmentDetails(code, referenceMatcher.start(), false)
+                            .variableType()));
         }
 
         if (usages.isEmpty()) {
@@ -113,7 +120,10 @@ public class ArgumentAnalysisService {
             }
         }
 
-        return buildAnalysis(usages, "Javaのmainメソッド内で引数配列を確認しました。");
+        ArgumentAnalysis analysis = buildAnalysis(
+                usages,
+                "Javaのmainメソッド内で引数配列を確認しました。");
+        return withStdinMappings(analysis, analyzeJavaStdin(code));
     }
 
     private ArgumentAnalysis analyzePython(String sourceCode) {
@@ -155,11 +165,17 @@ public class ArgumentAnalysisService {
 
             usages.add(new ArgumentUsage(
                     scriptIndex - 1,
-                    findAssignmentTarget(code, referenceMatcher.start(), true)));
+                    findAssignmentDetails(code, referenceMatcher.start(), true)
+                            .variableName(),
+                    findAssignmentDetails(code, referenceMatcher.start(), true)
+                            .variableType()));
         }
 
         if (!usages.isEmpty()) {
-            return buildAnalysis(usages, "Pythonのsys.argv参照を確認しました。");
+            ArgumentAnalysis analysis = buildAnalysis(
+                    usages,
+                    "Pythonのsys.argv参照を確認しました。");
+            return withStdinMappings(analysis, analyzePythonStdin(code));
         }
 
         if (Pattern.compile("\\b" + argvExpression + "\\b").matcher(code).find()) {
@@ -169,12 +185,107 @@ public class ArgumentAnalysisService {
             return unknown("argv配列の別名を特定できず、引数の要否を判定できませんでした。");
         }
 
-        return new ArgumentAnalysis(
+        ArgumentAnalysis analysis = new ArgumentAnalysis(
                 "not_required",
                 false,
                 0,
                 List.of(),
                 "ソースからコマンドライン引数の参照を確認できませんでした。");
+        return withStdinMappings(analysis, analyzePythonStdin(code));
+    }
+
+    private List<StdinInfo> analyzeJavaStdin(String code) {
+        Pattern scannerPattern = Pattern.compile(
+                "(?:([\\w.$<>\\[\\]]+)\\s+)?([\\w$]+)\\s*=\\s*[\\w$]+"
+                        + "\\s*\\.\\s*next(Int|Long|Double|Float|Line|Byte|Short|Boolean)?"
+                        + "\\s*\\(");
+        Pattern readLinePattern = Pattern.compile(
+                "(?:([\\w.$<>\\[\\]]+)\\s+)?([\\w$]+)\\s*=\\s*[\\w$]+"
+                        + "\\s*\\.\\s*readLine\\s*\\(");
+        List<StdinInfo> mappings = new ArrayList<>();
+        Matcher matcher = scannerPattern.matcher(code);
+        int position = 1;
+        while (matcher.find()) {
+            String variableName = matcher.group(2);
+            String type = matcher.group(1);
+            String method = matcher.group(3);
+            if (type == null) {
+                type = switch (method == null ? "" : method) {
+                    case "Int" -> "int";
+                    case "Long" -> "long";
+                    case "Double" -> "double";
+                    case "Float" -> "float";
+                    case "Byte" -> "byte";
+                    case "Short" -> "short";
+                    case "Boolean" -> "boolean";
+                    default -> "String";
+                };
+            }
+            mappings.add(new StdinInfo(
+                    position - 1,
+                    position + "行目",
+                    variableName,
+                    type));
+            position++;
+        }
+        Matcher readLineMatcher = readLinePattern.matcher(code);
+        while (readLineMatcher.find()) {
+            String type = readLineMatcher.group(1);
+            mappings.add(new StdinInfo(
+                    position - 1,
+                    position + "行目",
+                    readLineMatcher.group(2),
+                    type == null ? "String" : type));
+            position++;
+        }
+        mappings.sort(Comparator.comparingInt(StdinInfo::index));
+        return mappings;
+    }
+
+    private List<StdinInfo> analyzePythonStdin(String code) {
+        Pattern inputPattern = Pattern.compile(
+                "^\\s*([A-Za-z_]\\w*)\\s*=\\s*"
+                        + "(?:(int|float|bool|str)\\s*\\(\\s*)?input\\s*\\(",
+                Pattern.MULTILINE);
+        Pattern readLinePattern = Pattern.compile(
+                "^\\s*([A-Za-z_]\\w*)\\s*=\\s*"
+                        + "(?:sys\\s*\\.\\s*stdin\\s*\\.\\s*readline|stdin\\s*\\.\\s*readline)",
+                Pattern.MULTILINE);
+        List<StdinInfo> mappings = new ArrayList<>();
+        Matcher matcher = inputPattern.matcher(code);
+        int position = 1;
+        while (matcher.find()) {
+            String type = matcher.group(2);
+            mappings.add(new StdinInfo(
+                    position - 1,
+                    position + "行目",
+                    matcher.group(1),
+                    type == null ? "str" : type));
+            position++;
+        }
+        Matcher readLineMatcher = readLinePattern.matcher(code);
+        while (readLineMatcher.find()) {
+            mappings.add(new StdinInfo(
+                    position - 1,
+                    position + "行目",
+                    readLineMatcher.group(1),
+                    "str"));
+            position++;
+        }
+        mappings.sort(Comparator.comparingInt(StdinInfo::index));
+        return mappings;
+    }
+
+    private ArgumentAnalysis withStdinMappings(
+            ArgumentAnalysis analysis,
+            List<StdinInfo> stdinMappings) {
+        return new ArgumentAnalysis(
+                analysis.status(),
+                analysis.required(),
+                analysis.count(),
+                analysis.arguments(),
+                analysis.message(),
+                stdinMappings);
     }
 
     private String findPythonArgvExpression(String code) {
@@ -219,8 +330,17 @@ public class ArgumentAnalysisService {
             String variableName = variableNames.isEmpty()
                     ? null
                     : String.join(" / ", variableNames);
+            Set<String> variableTypes = new TreeSet<>(usages.stream()
+                    .filter(usage -> usage.index() == argumentIndex)
+                    .map(ArgumentUsage::variableType)
+                    .filter(type -> type != null && !type.isBlank())
+                    .distinct()
+                    .toList());
+            String variableType = variableTypes.isEmpty()
+                    ? null
+                    : String.join(" / ", variableTypes);
 
-            arguments.add(new ArgumentInfo(index, variableName));
+            arguments.add(new ArgumentInfo(index, variableName, variableType));
         }
 
         return new ArgumentAnalysis(
@@ -231,7 +351,7 @@ public class ArgumentAnalysisService {
                 message);
     }
 
-    private String findAssignmentTarget(
+    private ArgumentUsage findAssignmentDetails(
             String code,
             int referenceStart,
             boolean python) {
@@ -240,11 +360,38 @@ public class ArgumentAnalysisService {
                 code.lastIndexOf(';', referenceStart));
         lineStart = Math.max(lineStart, code.lastIndexOf('{', referenceStart));
         lineStart = Math.max(lineStart, code.lastIndexOf('}', referenceStart));
-        String prefix = code.substring(lineStart + 1, referenceStart);
-        Matcher matcher = (python
-                ? PYTHON_ASSIGNMENT_PREFIX
-                : ASSIGNMENT_PREFIX).matcher(prefix);
-        return matcher.matches() ? matcher.group(1) : null;
+        int lineEnd = code.indexOf('\n', referenceStart);
+        if (lineEnd < 0) {
+            lineEnd = code.length();
+        }
+        String line = code.substring(lineStart + 1, lineEnd);
+        if (python) {
+            Matcher assignmentMatcher =
+                    Pattern.compile("^\\s*([A-Za-z_]\\w*)\\s*=\\s*(.*)$")
+                            .matcher(line);
+            if (assignmentMatcher.find()) {
+                String variableName = assignmentMatcher.group(1);
+                String rightSide = assignmentMatcher.group(2);
+                String variableType = rightSide.matches("(?s).*\\bint\\s*\\(.*")
+                        ? "int"
+                        : rightSide.matches("(?s).*\\bfloat\\s*\\(.*")
+                                ? "float"
+                                : rightSide.matches("(?s).*\\bbool\\s*\\(.*")
+                                        ? "bool"
+                                        : "str";
+                return new ArgumentUsage(0, variableName, variableType);
+            }
+            return new ArgumentUsage(0, null, null);
+        }
+
+        Matcher typedMatcher = JAVA_TYPED_ASSIGNMENT.matcher(line);
+        if (typedMatcher.find()) {
+            return new ArgumentUsage(
+                    0,
+                    typedMatcher.group(2),
+                    typedMatcher.group(1));
+        }
+        return new ArgumentUsage(0, null, null);
     }
 
     private ArgumentAnalysis unknown(String message) {
@@ -362,12 +509,34 @@ public class ArgumentAnalysisService {
             boolean required,
             int count,
             List<ArgumentInfo> arguments,
-            String message) {
+            String message,
+            List<StdinInfo> stdinMappings) {
+        public ArgumentAnalysis(
+                String status,
+                boolean required,
+                int count,
+                List<ArgumentInfo> arguments,
+                String message) {
+            this(status, required, count, arguments, message, List.of());
+        }
     }
 
-    public record ArgumentInfo(int index, String variableName) {
+    public record ArgumentInfo(int index, String variableName, String variableType) {
+        public ArgumentInfo(int index, String variableName) {
+            this(index, variableName, null);
+        }
     }
 
-    private record ArgumentUsage(int index, String variableName) {
+    public record StdinInfo(
+            int index,
+            String position,
+            String variableName,
+            String variableType) {
+    }
+
+    private record ArgumentUsage(
+            int index,
+            String variableName,
+            String variableType) {
     }
 }

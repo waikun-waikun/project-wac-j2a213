@@ -189,4 +189,50 @@ class ArgumentAnalysisServiceTest {
         assertFalse(result.required());
         assertTrue(result.arguments().isEmpty());
     }
+
+    @Test
+    void includesJavaArgumentTypesAndStdinMappings() {
+        String source = """
+            import java.util.Scanner;
+            public class Sample_ans {
+                public static void main(String[] args) {
+                    int a = Integer.parseInt(args[0]);
+                    String name = args[1];
+                    Scanner sc = new Scanner(System.in);
+                    int c = sc.nextInt();
+                    String line = sc.nextLine();
+                }
+            }
+            """;
+
+        ArgumentAnalysisService.ArgumentAnalysis result =
+                service.analyze(source, "java");
+
+        assertEquals("int", result.arguments().get(0).variableType());
+        assertEquals("String", result.arguments().get(1).variableType());
+        assertEquals("c", result.stdinMappings().get(0).variableName());
+        assertEquals("int", result.stdinMappings().get(0).variableType());
+        assertEquals("line", result.stdinMappings().get(1).variableName());
+    }
+
+    @Test
+    void includesPythonArgumentTypesAndStdinMappings() {
+        String source = """
+            import sys
+            count = int(sys.argv[1])
+            name = sys.argv[2]
+            c = int(input())
+            line = input()
+            """;
+
+        ArgumentAnalysisService.ArgumentAnalysis result =
+                service.analyze(source, "py");
+
+        assertEquals("int", result.arguments().get(0).variableType());
+        assertEquals("str", result.arguments().get(1).variableType());
+        assertEquals("c", result.stdinMappings().get(0).variableName());
+        assertEquals("int", result.stdinMappings().get(0).variableType());
+        assertEquals("line", result.stdinMappings().get(1).variableName());
+        assertEquals("str", result.stdinMappings().get(1).variableType());
+    }
 }
