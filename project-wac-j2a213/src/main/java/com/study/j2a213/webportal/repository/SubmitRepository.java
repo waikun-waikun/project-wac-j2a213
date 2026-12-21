@@ -241,4 +241,22 @@ public class SubmitRepository {
 
         return resultList;
     }
+
+    public String getSyusseki(String user_id, int nendo) {
+        final String SQL = 
+        "SELECT syusseki " +
+        "FROM user_d " +
+        "WHERE user_id = :user_id " +
+        "AND nendo = :nendo";
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("user_id", user_id);
+        params.put("nendo", nendo);
+
+        List<Map<String, Object>> resultList = jdbc.queryForList(SQL, params);
+        if (resultList != null && !resultList.isEmpty() && resultList.get(0).get("syusseki") != null) {
+            return String.valueOf(resultList.get(0).get("syusseki"));
+        }
+        return "";
+    }
 }
