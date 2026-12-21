@@ -322,17 +322,13 @@ ON CONFLICT DO NOTHING;
 課題ダミーデータ
 ========================================= */
 
-/*
 INSERT INTO
     task_m (
         nendo,
         class_id,
         kamoku,
         kadai_no,
-        kadai_name,
-        deadline_at,
-        is_deleted,
-        deleted_at
+        kadai_name
     )
 VALUES 
     (2026, 'J2A1', 'Java', 1, 'Practice1'),
@@ -417,7 +413,6 @@ VALUES
     (2025, 'J1A2', 'SQL', 2, 'Practice2'),
     (2025, 'J1A2', 'SQL', 3, 'Practice3')
 ON CONFLICT DO NOTHING;
-*/
 
 /* =========================================
 提出履歴ダミーデータ
