@@ -20,6 +20,11 @@ const discardDialog = document.getElementById("discardDialog");
 const discardMessage = document.getElementById("discardMessage");
 const discardCancelButton = document.getElementById("discardCancelButton");
 const discardConfirmButton = document.getElementById("discardConfirmButton");
+const showSourceCodeButton = document.getElementById("showSourceCodeButton");
+const sourceCodeDialog = document.getElementById("sourceCodeDialog");
+const closeSourceCodeButton = document.getElementById("closeSourceCodeButton");
+const sourceCodeContent = document.getElementById("sourceCodeContent");
+const sourceCodeLanguage = document.getElementById("sourceCodeLanguage");
 const pageParameters = new URLSearchParams(window.location.search);
 const tempId = pageParameters.get("tempId");
 const answerFileIds = pageParameters
@@ -35,6 +40,8 @@ let isCompleting = false;
 let isSavingOrRunning = false;
 const testcaseDrafts = new Map();
 const dirtyAnswerFileIds = new Set();
+const sourceCodes = new Map();
+const argumentAnalyses = new Map();
 
 function createEmptyTestcase() {
     return {
@@ -55,6 +62,7 @@ function updateActionButtons() {
     const file = answerFiles[selectedFileIndex];
     const hasDraft = file && testcaseDrafts.has(file.answerFileId);
     const isBusy = isCompleting || isSavingOrRunning;
+    showSourceCodeButton.disabled = isBusy || !file;
     runAnswerButton.disabled = isBusy || !hasDraft ||
         file.extension === "sql" || currentTestcases().length === 0;
     saveTestcasesButton.disabled = isBusy || !hasDraft ||
@@ -115,8 +123,90 @@ function createTextarea(value, onInput, placeholder) {
     return textarea;
 }
 
+function createVariableMapping(file) {
+    const mapping = document.createElement("section");
+    mapping.className = "testcase-mapping";
+    const heading = document.createElement("h5");
+    heading.textContent = "入力と格納先の対応";
+    mapping.appendChild(heading);
+
+    if (file.extension === "sql") {
+        const note = document.createElement("p");
+        note.className = "testcase-mapping-note";
+        note.textContent = "SQL課題では解析対象外です。";
+        mapping.appendChild(note);
+        return mapping;
+    }
+
+    const analysis = argumentAnalyses.get(file.answerFileId);
+    if (!analysis) {
+        const note = document.createElement("p");
+        note.className = "testcase-mapping-note";
+        note.textContent = "ソースコードを解析しています...";
+        mapping.appendChild(note);
+        return mapping;
+    }
+
+    if (analysis.status === "unknown") {
+        const note = document.createElement("p");
+        note.className = "testcase-mapping-note";
+        note.textContent = "解析できません。" +
+            (analysis.message ? " " + analysis.message : "");
+        mapping.appendChild(note);
+        return mapping;
+    }
+
+    const rows = [];
+    (analysis.arguments || []).forEach(function (argument) {
+        rows.push({
+            method: "コマンドライン引数",
+            position: file.extension === "java"
+                ? "args[" + argument.index + "]"
+                : "sys.argv[" + (argument.index + 1) + "]",
+            variableName: argument.variableName || "判定できません",
+            variableType: argument.variableType || "判定できません"
+        });
+    });
+    (analysis.stdinMappings || []).forEach(function (stdin) {
+        rows.push({
+            method: "標準入力",
+            position: stdin.position || ((stdin.index + 1) + "行目"),
+            variableName: stdin.variableName || "判定できません",
+            variableType: stdin.variableType || "判定できません"
+        });
+    });
+
+    if (rows.length === 0) {
+        const note = document.createElement("p");
+        note.className = "testcase-mapping-note";
+        note.textContent = "入力と変数の対応は見つかりませんでした。" +
+            (analysis.message ? " " + analysis.message : "");
+        mapping.appendChild(note);
+        return mapping;
+    }
+
+    const table = document.createElement("table");
+    table.innerHTML =
+        "<thead><tr><th>入力方法</th><th>入力位置</th>" +
+        "<th>格納先の変数</th><th>変数の型</th></tr></thead>";
+    const tbody = document.createElement("tbody");
+    rows.forEach(function (row) {
+        const tr = document.createElement("tr");
+        [row.method, row.position, row.variableName, row.variableType]
+            .forEach(function (text) {
+                const td = document.createElement("td");
+                td.textContent = text;
+                tr.appendChild(td);
+            });
+        tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    mapping.appendChild(table);
+    return mapping;
+}
+
 function renderTestcases(file) {
-    const testcases = testcaseDrafts.get(file.answerFileId) || [];
+    let testcases = testcaseDrafts.get(file.answerFileId) || [];
     testcaseList.textContent = "";
 
     if (file.extension === "sql") {
@@ -129,10 +219,8 @@ function renderTestcases(file) {
     }
 
     if (testcases.length === 0) {
-        const message = document.createElement("p");
-        message.textContent =
-            "テストケースはありません。必要な場合は追加してください。";
-        testcaseList.appendChild(message);
+        testcases = [createEmptyTestcase()];
+        testcaseDrafts.set(file.answerFileId, testcases);
     }
 
     testcases.forEach(function (testcase, index) {
@@ -178,19 +266,17 @@ function renderTestcases(file) {
 
             inputSection.className = "testcase-input-section";
             inputHeading.textContent = "入力";
-            argumentGroup.className = "testcase-input-group";
-            argumentHeading.textContent = "コマンドライン引数";
+            argumentGroup.className = "testcase-input-group args-group";
+            argumentHeading.textContent = "コマンドライン引数（必要な場合）";
             argumentHelp.className = "testcase-help";
             argumentHelp.textContent =
                 "改行で複数の引数を区切ってください。1行目がJavaの args[0] / Pythonの sys.argv[1]、2行目以降も同じ順で渡ります。";
-            stdinGroup.className = "testcase-input-group";
+            stdinGroup.className = "testcase-input-group stdin-group";
             stdinHeading.textContent = "標準入力";
             stdinHelp.className = "testcase-help";
             stdinHelp.textContent =
                 "プログラムが読む順に入力してください。改行で複数行を指定できます。";
             inputSection.appendChild(inputHeading);
-            argumentGroup.appendChild(argumentHeading);
-            argumentGroup.appendChild(argumentHelp);
 
             const args = Array.isArray(testcase.args) ? testcase.args : [];
             const argumentTextarea = createTextarea(
@@ -207,6 +293,8 @@ function renderTestcases(file) {
                 "引数1\n引数2\n引数3"
             );
             argumentTextarea.rows = 4;
+            argumentGroup.appendChild(argumentHeading);
+            argumentGroup.appendChild(argumentHelp);
             argumentGroup.appendChild(createField(
                 "改行区切りの引数",
                 argumentTextarea
@@ -224,8 +312,9 @@ function renderTestcases(file) {
                     "例:\nこんにちは\n9\n3"
                 )
             ));
-            inputSection.appendChild(argumentGroup);
             inputSection.appendChild(stdinGroup);
+            inputSection.appendChild(argumentGroup);
+            inputSection.appendChild(createVariableMapping(file));
             fields.appendChild(inputSection);
         }
 
@@ -346,6 +435,12 @@ async function selectFile(index, moveFocus) {
 
         const saved = savedTestcasesFromResponse(result.answerFile);
         testcaseDrafts.set(fileId, saved);
+        if (typeof result.answerFile.sourceCode === "string") {
+            sourceCodes.set(fileId, result.answerFile.sourceCode);
+        }
+        if (result.answerFile.argumentAnalysis) {
+            argumentAnalyses.set(fileId, result.answerFile.argumentAnalysis);
+        }
         renderTestcases(file);
         resultMessage.textContent = "テストケースを読み込みました。";
     } catch (error) {
@@ -392,6 +487,8 @@ function renderAnswerFiles(files) {
         row.appendChild(extensionCell);
         answerFileTableBody.appendChild(row);
     });
+
+    selectFile(0, false);
 }
 
 function currentTestcases() {
@@ -548,6 +645,15 @@ async function loadAllTestcaseDrafts() {
             file.answerFileId,
             savedTestcasesFromResponse(result.answerFile)
         );
+        if (typeof result.answerFile.sourceCode === "string") {
+            sourceCodes.set(file.answerFileId, result.answerFile.sourceCode);
+        }
+        if (result.answerFile.argumentAnalysis) {
+            argumentAnalyses.set(
+                file.answerFileId,
+                result.answerFile.argumentAnalysis
+            );
+        }
     }));
 }
 
@@ -731,6 +837,31 @@ answerFileTable.addEventListener("keydown", function (event) {
 saveTestcasesButton.addEventListener("click", saveTestcases);
 runAnswerButton.addEventListener("click", generateExpectedOutputs);
 finishTestcasesButton.addEventListener("click", completeTestcases);
+
+showSourceCodeButton.addEventListener("click", function () {
+    if (selectedFileIndex < 0) {
+        return;
+    }
+    const file = answerFiles[selectedFileIndex];
+    const sourceCode = sourceCodes.get(file.answerFileId);
+    if (typeof sourceCode !== "string") {
+        resultMessage.textContent =
+            "ソースコードを読み込めませんでした。ファイルを再選択してください。";
+        return;
+    }
+    sourceCodeLanguage.textContent =
+        file.extension.toUpperCase() + " / " + file.fileName;
+    sourceCodeContent.textContent = sourceCode;
+    if (typeof sourceCodeDialog.showModal === "function") {
+        sourceCodeDialog.showModal();
+    } else {
+        sourceCodeDialog.setAttribute("open", "");
+    }
+});
+
+closeSourceCodeButton.addEventListener("click", function () {
+    sourceCodeDialog.close();
+});
 
 async function loadFiles() {
     if (!tempId && answerFileIds.length === 0) {

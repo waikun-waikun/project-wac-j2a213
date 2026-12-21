@@ -154,7 +154,11 @@ public class TestcaseService {
                 record.classId(),
                 record.kamoku(),
                 record.kadaiName(),
-                testcases);
+                testcases,
+                record.sourceCode(),
+                argumentAnalysisService.analyze(
+                        record.sourceCode(),
+                        extensionOf(record.fileName())));
     }
 
     @Transactional
@@ -650,7 +654,9 @@ public class TestcaseService {
             String classId,
             String kamoku,
             String kadaiName,
-            List<TestcaseData> testcases) {
+            List<TestcaseData> testcases,
+            String sourceCode,
+            ArgumentAnalysisService.ArgumentAnalysis argumentAnalysis) {
     }
 
     private record AnswerFileRecord(

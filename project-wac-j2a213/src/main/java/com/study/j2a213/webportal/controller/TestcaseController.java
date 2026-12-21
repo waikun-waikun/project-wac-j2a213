@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.study.j2a213.webportal.service.LoginService;
+import com.study.j2a213.webportal.service.ArgumentAnalysisService;
 import com.study.j2a213.webportal.service.ProgramExecutionService.ProgramExecutionException;
 import com.study.j2a213.webportal.service.ProgramExecutionService;
 import com.study.j2a213.webportal.service.SettingRegistrationService;
@@ -41,16 +42,19 @@ public class TestcaseController {
     private final LoginService loginService;
     private final SettingRegistrationService registrationService;
     private final ProgramExecutionService programExecutionService;
+    private final ArgumentAnalysisService argumentAnalysisService;
 
     public TestcaseController(
             TestcaseService testcaseService,
             LoginService loginService,
             SettingRegistrationService registrationService,
-            ProgramExecutionService programExecutionService) {
+            ProgramExecutionService programExecutionService,
+            ArgumentAnalysisService argumentAnalysisService) {
         this.testcaseService = testcaseService;
         this.loginService = loginService;
         this.registrationService = registrationService;
         this.programExecutionService = programExecutionService;
+        this.argumentAnalysisService = argumentAnalysisService;
     }
 
     @GetMapping("/Setting/testcases/files")
@@ -92,10 +96,15 @@ public class TestcaseController {
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
             if (tempId != null && !tempId.isBlank()) {
-                stagedFile(tempId, answerFileId);
+                SettingRegistrationService.StagedAnswerFileData staged =
+                        stagedFile(tempId, answerFileId);
+                String extension = extensionOf(staged.fileName());
                 response.put("answerFile", Map.of(
                         "testcases", List.of(),
-                        "answerFileId", answerFileId));
+                        "answerFileId", answerFileId,
+                        "sourceCode", staged.sourceCode(),
+                        "argumentAnalysis", argumentAnalysisService.analyze(
+                                staged.sourceCode(), extension)));
             } else {
                 response.put("answerFile", testcaseService.getAnswerFile(
                         answerFileId, loginService.getLoginUserId()));
