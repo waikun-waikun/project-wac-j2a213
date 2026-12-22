@@ -47,7 +47,12 @@ public class LoginController {
         session.setAttribute("userId", user_id);
 
         String role = loginService.getLoginUserRole();
-        if ("TEACHER".equalsIgnoreCase(role) || "ADMIN".equalsIgnoreCase(role)) {
+        if ("ADMIN".equalsIgnoreCase(role)) {
+
+            return "redirect:/settings";
+        }
+
+        if ("TEACHER".equalsIgnoreCase(role)) {
             return "redirect:/submission_teacher";
         }
 
