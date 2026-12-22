@@ -83,7 +83,7 @@ public class SubmitController {
         return "submission_mng";
     }
 
-     @PostMapping("/sub_teisyutu")
+    @PostMapping("/sub_teisyutu")
     public String sub_teisyutu(Model model) {
         String user_id = loginService.getLoginUserId();
 

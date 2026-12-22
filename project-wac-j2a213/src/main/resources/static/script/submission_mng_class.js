@@ -1,42 +1,112 @@
-const subListItems = document.querySelectorAll('.subject-list li');
-
 const classList = document.getElementById('class-list');
-
-subListItems.forEach((li, index) => {
-    li.onclick = () => {
-        listSet(index + 1);
-        subListItems.forEach((item) => {
-            item.removeAttribute('id');
-        });
-        li.id = 'active1';
-        classList.classList.replace('class-list', 'hidden');
-    };
-});
-
+const subjectList = document.getElementById('subject-list');
 const taskList = document.getElementById('task-list');
 
-document.addEventListener('DOMContentLoaded', () => {
-    listSet(1);
-    subListItems[0].id = 'active1';
-});
+const classListItems = document.querySelectorAll('.class-list li');
 
 const modal = document.getElementById('Modal');
 const modalTitle = document.getElementById('modalTitle');
 const closeModalBtn = document.getElementById('closeModalBtn');
 
-function listSet(index) {
+let tasksValueValue = {};
+let membersValueValue = [];
+let className;
+let subjectName;
+let taskName;
+let studentNumber;
 
-    if(index > Object.keys(taskData).length) {
-        index = 4;
+document.addEventListener('DOMContentLoaded', () => {
+    if(classListItems.length >= 1) {
+        classListItems[0].id = 'active1';
+        selectClass(classListItems[0]);
     }
+});
 
+const subGrouped = subs.reduce((acc, item) => {
+    const key = item.class_id;
+    if (!acc[key]) {
+        acc[key] = [];
+    }
+    acc[key].push(item);
+    return acc;
+}, {});
+
+const taskGrouped = tasks.reduce((acc, item) => {
+    const key1 = item.class_id;
+    const key2 = item.kamoku;
+    if (!acc[key1]) {
+        acc[key1] = {};
+    }
+    if (!acc[key1][key2]) {
+        acc[key1][key2] = [];
+    }
+    acc[key1][key2].push(item);
+    return acc;
+}, {});
+
+const memberGrouped = members.reduce((acc, item) => {
+    const key = item.class_id;
+    if (!acc[key]) {
+        acc[key] = [];
+    }
+    acc[key].push(item);
+    return acc;
+}, {});
+
+classListItems.forEach((li) => {
+    li.onclick = () => {
+        selectClass(li);
+    };
+});
+
+function selectClass(selectedClass) {
+    classListItems.forEach((item) => {
+        item.removeAttribute('id');
+    });
+    selectedClass.id = 'active1';
+    className = selectedClass.textContent.trim();
+    tasksValueValue = taskGrouped[className] || {};
+    membersValueValue = memberGrouped[className] || [];
+    subListSet(className);
+}
+
+function subListSet(classId) {
+
+    subjectList.innerHTML = '';
     taskList.innerHTML = '';
 
-    const items = taskData[index];
-
-    items.forEach(text => {
+    const subjects = subGrouped[classId] || [];
+    subjects.forEach(item => {
         const li = document.createElement('li');
-        li.textContent = text;
+        li.textContent = item.kamoku;
+        subjectList.appendChild(li);
+    });
+
+    const subListItems = document.querySelectorAll('.subject-list li');
+    subListItems.forEach((li) => {
+        li.onclick = () => {
+            if(li.textContent === '未設定'){
+                alert("設定されてないよ");
+            } else {
+                taskListSet(li.textContent);
+
+                subListItems.forEach((item) => {
+                    item.removeAttribute('id');
+                });
+                li.id = 'active2';
+            }
+        };
+    });
+}
+
+function taskListSet(selectedSubject) {
+    taskList.innerHTML = '';
+
+    const taskitems = tasksValueValue[selectedSubject] || [];
+
+    taskitems.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item.kadai_name;
         taskList.appendChild(li);
     });
 
@@ -47,104 +117,123 @@ function listSet(index) {
             if(li.textContent === '未設定'){
                 alert("設定されてないよ");
             } else {
-                taskListItems.forEach((item) => {
-                    item.removeAttribute('id');
-                });
-                li.id = 'active2';
-                classList.classList.replace('hidden', 'class-list');
-            }
-        };
-    });
-
-    const classListItems = document.querySelectorAll('#class-list li');
-
-    classListItems.forEach((li) => {
-        li.onclick = () => {
-            if(document.querySelector('.class-list')) {
-                const TitleText = li.textContent + '　' + document.getElementById('active2').textContent;
-                modalTitle.textContent = TitleText;
                 li.id = 'active3';
+
+                className = document.getElementById('active1').textContent.trim();
+                subjectName = document.getElementById('active2').textContent;
+                taskName = document.getElementById('active3').textContent;
+
+                renderStudentGrid(membersValueValue.length, 10);
+                cellEventSet();
+
+                const TitleText = 
+                document.getElementById('active1').textContent + " " + 
+                document.getElementById('active2').textContent + " " + 
+                document.getElementById('active3').textContent;
+
+                modalTitle.textContent = TitleText;
+
                 modal.showModal();
             }
         };
     });
 
     closeModalBtn.addEventListener('click', () => {
-        document.getElementById('active3').removeAttribute('id');
+        if(document.getElementById('active3')) {
+            document.getElementById('active3').removeAttribute('id');
+        }
         modal.close();
     });
 
     modal.addEventListener('click', (event) => {
         if (event.target === modal) {
-            document.getElementById('active3').removeAttribute('id');
+            if(document.getElementById('active3')) {
+                document.getElementById('active3').removeAttribute('id');
+            }
             modal.close();
         }
     });
 
-    
     taskList.scrollTop = 0;
 }
 
-const studentCellItems = document.querySelectorAll('.student-cell');
+function getResult(list, classId, kamoku, kadaiName, userId) {
+    const target = list.find(item => 
+        item.class_id === classId &&
+        item.kamoku === kamoku &&
+        item.kadai_name === kadaiName &&
+        item.user_id === userId
+    );
 
-studentCellItems.forEach((cell) => {
-    cell.onclick = () => {
-        const studentData = document.getElementById('active3').textContent + cell.querySelector('.student-number').textContent + ' / ' + document.getElementById('active2').textContent;
-        alert('課題結果画面[ ' + studentData + ' ]に遷移');
-    
-        const active3Text = document.getElementById('active4').textContent;
-        const studentNumber = cell.querySelector('.student-number').textContent;
-        const active2Text = document.getElementById('active2').textContent;
-        const active4Text = document.getElementById('active3').textContent;
+    return target?.result;
+}
 
-        sessionStorage .setItem('studentData', studentData);
-        sessionStorage.setItem('active3Data', active4Text);
-        sessionStorage.setItem('studentNumberData', studentNumber);
-        sessionStorage.setItem('active2Data', active2Text);
-        sessionStorage.setItem('active4Data', active3Text);
+function renderStudentGrid(studentCount, columnsPerRow = 10) {
+    const gridContainer = document.getElementById('student-grid');
+    gridContainer.innerHTML = '';
 
-        location.href = '/teacherResult'; 
-    };
-});
+    const totalCells = Math.ceil((studentCount + 1) / columnsPerRow) * columnsPerRow;
 
+    const fragment = document.createDocumentFragment();
 
+    for (let i = 1; i <= totalCells; i++) {
+        const cell = document.createElement('div');
 
+        if (i <= studentCount) {
+            cell.className = 'student-cell';
+            const numFormatted = String(i).padStart(2, '0');
+            const name = membersValueValue[i - 1].user_name;
+            studentNumber = String(numFormatted);
+            const userId = membersValueValue[i - 1].user_id;
+            const resultman = 
+            getResult(
+                results,
+                className,
+                subjectName,
+                taskName,
+                userId
+            );
+            let content = "未提出";
+            if(resultman === null) {
+                content = "判定待ち";
+            } else if(resultman === true) {
+                content = "○";
+            } else if(resultman === false){
+                content = "×";
+            }
+            cell.innerHTML = `
+                <span class="student-number">${studentNumber + '_' + name}</span>
+                <div class="cell-content">${content}</div>
+                <p class="userId" hidden>${userId}</p>
+                <p class="studentNumber" hidden>${studentNumber}</p>
+            `;
+        } else {
+            cell.className = 'student-cell empty-cell';
+        }
 
-/*------------------------以下テストデータ------------------------*/
+        fragment.appendChild(cell);
+    }
 
-const taskData = {
-1: ['Java_task1', 
-    'Java_task2', 
-    'Java_task3', 
-    'Java_task4', 
-    'Java_task5', 
-    'Java_task6', 
-    'Java_task7', 
-    'Java_task8', 
-    'Java_task9', 
-    'Java_task10',],
+    gridContainer.appendChild(fragment);
+}
 
-2: ['Python_task1', 
-    'Python_task2', 
-    'Python_task3', 
-    'Python_task4', 
-    'Python_task5', 
-    'Python_task6', 
-    'Python_task7', 
-    'Python_task8', 
-    'Python_task9', 
-    'Python_task10'],
+function cellEventSet() {
+    const studentCellItems = document.querySelectorAll('.student-cell');
 
-3: ['DataBase_task1', 
-    'DataBase_task2', 
-    'DataBase_task3', 
-    'DataBase_task4', 
-    'DataBase_task5', 
-    'DataBase_task6', 
-    'DataBase_task7', 
-    'DataBase_task8', 
-    'DataBase_task9', 
-    'DataBase_task10'],
+    studentCellItems.forEach((cell) => {
+        cell.onclick = () => {
+            if(cell.querySelector('.studentNumber')) {
+                const yearText = document.getElementById('current-nendo').textContent;
 
-4: ['未設定']
-};
+                const formattedTaskNo = subjectName + '_' + taskName;
+
+                sessionStorage.setItem('active3Data', className);
+                sessionStorage.setItem('studentNumberData', cell.querySelector('.studentNumber').textContent);
+                sessionStorage.setItem('active2Data', formattedTaskNo);
+                sessionStorage.setItem('active4Data', yearText);
+
+                location.href = '/teacherResult';
+            }
+        };
+    });
+}
