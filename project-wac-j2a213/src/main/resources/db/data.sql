@@ -336,6 +336,16 @@ VALUES
     (2026, 'J2A1', 'Java', 3, 'Practice3'),
     (2026, 'J2A1', 'Java', 4, 'Practice4'),    
     (2026, 'J2A1', 'Java', 5, 'Practice5'),    
+    (2026, 'J2A1', 'Java', 6, 'Practice6'),
+    (2026, 'J2A1', 'Java', 7, 'Practice7'),
+    (2026, 'J2A1', 'Java', 8, 'Practice8'),
+    (2026, 'J2A1', 'Java', 9, 'Practice9'),    
+    (2026, 'J2A1', 'Java', 10, 'Practice10'),
+    (2026, 'J2A1', 'Java', 11, 'Practice11'),
+    (2026, 'J2A1', 'Java', 12, 'Practice12'),
+    (2026, 'J2A1', 'Java', 13, 'Practice13'),
+    (2026, 'J2A1', 'Java', 14, 'Practice14'),    
+    (2026, 'J2A1', 'Java', 15, 'Practice15'),
 
     (2026, 'J2A1', 'Python', 1, 'Practice1'),
     (2026, 'J2A1', 'Python', 2, 'Practice2'),
@@ -443,5 +453,34 @@ values (
         '20252049-yamazumiyusuke@hcs.ac.jp',
         'STUDENT',
         TRUE
-    )
+    ),
+    (
+        's20252046',
+        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
+        '検証男',
+        'mailaddress',
+        'TEACHER',
+        TRUE
+    ),
+    ('s10000001', 'HYPERPASSWORD', '男1', 'HYPERMAILADDRESS', 'STUDENT', TRUE),
+    ('s10000002', 'HYPERPASSWORD', '男2', 'HYPERMAILADDRESS', 'STUDENT', TRUE),
+    ('s10000003', 'HYPERPASSWORD', '男3', 'HYPERMAILADDRESS', 'STUDENT', TRUE),
+    ('s10000004', 'HYPERPASSWORD', '男4', 'HYPERMAILADDRESS', 'STUDENT', TRUE),
+    ('s10000005', 'HYPERPASSWORD', '男5', 'HYPERMAILADDRESS', 'STUDENT', TRUE)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO
+    user_d
+VALUES (
+        2026,
+        's20252046',
+        'J2A1',
+        14,
+        TRUE
+    ),
+    (2026, 's10000001', 'J2A1', 51, TRUE),
+    (2026, 's10000002', 'J2A1', 52, TRUE),
+    (2026, 's10000003', 'J2A1', 53, TRUE),
+    (2026, 's10000004', 'J2A1', 54, TRUE),
+    (2026, 's10000005', 'J2A1', 55, TRUE)
 ON CONFLICT DO NOTHING;

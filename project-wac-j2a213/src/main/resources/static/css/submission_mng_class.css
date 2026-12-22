@@ -1,268 +1,445 @@
+:root {
+--bg-page: #f4f7f9;
+--bg-surface: #ffffff;
+--bg-sub: #f8fafc;
+--accent-primary: #0284c7;
+--accent-hover: #0369a1;
+--accent-soft: #e0f2fe;
+--accent-border: #7dd3fc;
+--text-main: #1e293b;
+--text-muted: #64748b;
+--border-color: #cbd5e1;
+--border-light: #e2e8f0;
+}
+
+* {
+box-sizing: border-box;
+}
+
+body.haba {
+margin: 0;
+padding: 0;
+width: 100%;
+background-color: var(--bg-page);
+color: var(--text-main);
+font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+line-height: 1.5;
+}
+
+/* ==================== ヘッダー ==================== */
 .site-header {
-    border-bottom:2px solid #676363;
-    padding-bottom:3px;
-    width:100%;
-    height:60px; /*ヘッダーの線を上にあげる*/
+background-color: var(--bg-surface);
+border-bottom: 2px solid var(--accent-primary);
+box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+width: 100%;
+padding: 0 24px;
 }
 
-.head-text {
-    padding-top: 2px;
-    padding-left: 100px;
-    margin:0;
+.header-inner {
+max-width: 1280px;
+margin: 0 auto;
+height: 64px;
+display: flex;
+align-items: center;
+justify-content: space-between;
 }
 
-.v-middle {
-    vertical-align: top; 
-    display: inline-block; 
-    /* width: 120px;  */
-    height:35px;
-    position: relative; 
-    bottom: 80px;
-}
-
-.takasa {
-    vertical-align: middle; 
-    display: inline-block; 
-    position: relative; 
-    bottom: 20px;
-}
-
-.Klinklang {
-    width:40px;
-    margin-right:10px;
-}
-
-.head-btn {
-    width:120px;
-    height:35px;
-    bottom:60px;
-    margin-right:15px;
+.header-title {
+margin: 0;
+font-size: 1.25rem;
+font-weight: 700;
+color: var(--text-main);
+display: flex;
+align-items: center;
+gap: 12px;
 }
 
 .header-logo {
-    width: 50px; /* ロゴの幅を50pxに */
-    height: 45px; /* 高さを自動調整 */
-    vertical-align:middle;
+width: 36px;
+height: 36px;
+object-fit: contain;
 }
 
-.header-logo:hover {
-    width: 1000px;
-    height: 35px;
-    transition: 1000ms;
+.header-nav {
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+.v-middle {
+margin: 0;
+display: inline-flex;
+align-items: center;
+}
+
+.head-btn {
+height: 36px;
+padding: 0 14px;
+background-color: var(--bg-surface);
+color: var(--text-main);
+border: 1px solid var(--border-color);
+border-radius: 6px;
+font-size: 0.875rem;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.15s ease;
+}
+
+.head-btn:hover {
+background-color: var(--accent-soft);
+border-color: var(--accent-primary);
+color: var(--accent-primary);
+}
+
+.icon-btn {
+width: 36px;
+height: 36px;
+padding: 4px;
+background-color: transparent;
+border: 1px solid transparent;
+border-radius: 6px;
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+transition: background-color 0.15s ease;
+}
+
+.icon-btn:hover {
+background-color: var(--accent-soft);
+border-color: var(--accent-border);
 }
 
 .Klinklang {
-    width: 40px;
-    margin-right: 10px;
+width: 24px;
+height: 24px;
+object-fit: contain;
 }
 
+/* ==================== メイン領域 ==================== */
+.main-wrapper {
+max-width: 1200px;
+margin: 24px auto;
+padding: 0 20px;
+}
+
+/* 年度選択バー */
 .nendo-container {
-    margin-top: 20px;
-    margin-left: 200px;
-    display: flex;
-    align-items: center;
-    gap: 50px;
+background-color: var(--bg-surface);
+border: 1px solid var(--border-light);
+border-left: 4px solid var(--accent-primary);
+border-radius: 8px;
+padding: 12px 20px;
+margin-bottom: 20px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.nendo-badge {
+display: flex;
+align-items: center;
+gap: 12px;
+}
+
+.nendo-label {
+background-color: var(--accent-soft);
+color: var(--accent-primary);
+font-size: 0.75rem;
+font-weight: 700;
+padding: 4px 10px;
+border-radius: 4px;
 }
 
 .current-nendo {
-    font-size: larger;
-    font-weight: bold;
+margin: 0;
+font-size: 1.125rem;
+font-weight: 700;
+color: var(--text-main);
 }
 
 .pulldown {
-    width: 120px;
-    height: 30px;
+height: 36px;
+min-width: 160px;
+padding: 0 12px;
+font-size: 0.9rem;
+color: var(--text-main);
+background-color: var(--bg-surface);
+border: 1px solid var(--border-color);
+border-radius: 6px;
+cursor: pointer;
+outline: none;
 }
 
+.pulldown:focus {
+border-color: var(--accent-primary);
+box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* ==================== 3カラムリスト ==================== */
 .list-container {
-    display: flex;
-    justify-content: space-between;
-    margin: auto;
-    width: 80%;
-    height: 500px;
-    border: 1px solid black;
-    border-radius: 15px;
-    background-color: #fafafa;
+display: flex;
+background-color: var(--bg-surface);
+border: 1px solid var(--border-color);
+border-radius: 10px;
+height: 540px;
+overflow: hidden;
+box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
 }
 
-.class-list {
-    text-align: center;
-    border-right: 1px solid black;
-    height: 84%;
-    width: 30%;
-    list-style: none;
-    padding-left: 0;
-    margin-top: 40px;
-    padding-left: 60px;
-    padding-right: 60px;
-    overflow-y: auto;
+.list-column {
+flex: 3;
+display: flex;
+flex-direction: column;
+border-right: 1px solid var(--border-light);
+min-width: 0;
 }
 
-.class-list li{
-    margin-bottom: 40px;
-    font-size: 20px;
-    border-bottom: 1px solid black;
+.list-column-wide {
+flex: 4;
+border-right: none;
 }
 
-.class-list li:hover {
-    cursor: pointer;
-    background-color: #e0e0e0;
+.column-header {
+background-color: var(--bg-sub);
+color: var(--accent-primary);
+font-size: 0.85rem;
+font-weight: 700;
+letter-spacing: 0.05em;
+padding: 12px 16px;
+border-bottom: 1px solid var(--border-light);
+text-align: center;
 }
 
-.subject-list {
-    text-align: center;
-    border-right: 1px solid black;
-    height: 84%;
-    width: 30%;
-    list-style: none;
-    padding-left: 0;
-    margin-top: 40px;
-    padding-left: 60px;
-    padding-right: 60px;
-    overflow-y: auto;
-}
-
-.subject-list li{
-    margin-bottom: 40px;
-    font-size: 20px;
-    border-bottom: 1px solid black;
-}
-
-.subject-list li:hover {
-    cursor: pointer;
-    background-color: #e0e0e0;
-}
-
+.class-list,
+.subject-list,
 .task-list {
-    border-right: 1px solid black;
-    height: 85%;
-    width: 40%;
-    list-style: none;
-    padding-left: 70px;
-    padding-right: 80px;
-    margin-top: 40px;
-    overflow-y: auto;
+flex: 1;
+width: 100%;
+margin: 0;
+padding: 12px;
+list-style: none;
+overflow-y: auto;
 }
 
-.task-list li{
-    margin-bottom: 15px;
-    border-bottom: 1px solid black;
+.class-list li,
+.subject-list li {
+text-align: center;
+padding: 12px 16px;
+margin-bottom: 8px;
+font-size: 1rem;
+font-weight: 500;
+border: 1px solid var(--border-light);
+border-radius: 6px;
+background-color: var(--bg-surface);
+transition: all 0.15s ease;
 }
 
+.task-list li {
+text-align: left;
+padding: 12px 16px;
+margin-bottom: 8px;
+font-size: 0.95rem;
+border: 1px solid var(--border-light);
+border-radius: 6px;
+background-color: var(--bg-surface);
+transition: all 0.15s ease;
+}
+
+/* 空の初期li要素を非表示にしてスッキリ見せる */
+.subject-list li:empty,
+.task-list li:empty {
+display: none;
+}
+
+.class-list li:hover,
+.subject-list li:hover,
 .task-list li:hover {
-    cursor: pointer;
-    background-color: #e0e0e0;
+cursor: pointer;
+background-color: var(--bg-sub);
+border-color: var(--accent-border);
 }
 
-/* .pageback-button {
-    text-align: center;
-    margin-top: 30px;
-    margin-top: 16px;
-    padding: 8px 16px;
-} */
-
-#active1 {
-    background: rgba(160, 216, 239, 0.3);
-}
-
-#active2 {
-    background: rgba(160, 216, 239, 0.3);
-}
-
+/* 選択中アイテムのハイライト（既存IDを維持） */
+#active1,
+#active2,
 #active3 {
-    background: rgba(160, 216, 239, 0.3);
+background-color: var(--accent-soft);
+border-color: var(--accent-primary);
+color: var(--accent-hover);
+font-weight: 700;
+box-shadow: inset 4px 0 0 var(--accent-primary);
 }
 
+/* 非活性状態（既存クラスを維持） */
 .hidden {
-    color: rgba(0, 0, 0, 0.3);
-    height: 85%;
-    width: 30%;
-    list-style: none;
-    padding-left: 70px;
-    padding-right: 60px;
-    margin-top: 40px;
-    overflow-y: auto;
+flex: 1;
+width: 100%;
+margin: 0;
+padding: 12px;
+list-style: none;
+overflow-y: auto;
+color: var(--text-muted);
+opacity: 0.5;
 }
 
-.hidden li{
-    margin-bottom: 15px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.3);
+.hidden li {
+padding: 12px 16px;
+margin-bottom: 8px;
+border: 1px solid var(--border-light);
+border-radius: 6px;
 }
 
+/* ==================== モーダル（生徒一覧） ==================== */
 dialog {
-    text-align: center;
-    border: none;
-    border-radius: 8px;
-    padding: 24px;
-    width: 60%;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+border: 1px solid var(--border-color);
+border-radius: 10px;
+padding: 0;
+width: 85%;
+max-width: 1050px;
+background-color: var(--bg-surface);
+color: var(--text-main);
+box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
 }
 
 dialog::backdrop {
-    background-color: rgba(0, 0, 0, 0.5);
+background-color: rgba(15, 23, 42, 0.45);
+backdrop-filter: blur(2px);
 }
 
-.close-btn {
-    margin-top: 16px;
-    margin-top: 16px;
-    padding: 8px 16px;
-    cursor: pointer;
+.modal-header {
+background-color: var(--bg-sub);
+border-bottom: 2px solid var(--accent-primary);
+padding: 16px 24px;
+text-align: left;
 }
 
-.class-title {
-    font-size: 1.4rem;
-    margin-bottom: 12px;
-    color: #333;
+.modal-header h2 {
+margin: 0;
+font-size: 1.2rem;
+color: var(--text-main);
+}
+
+.modal-body {
+padding: 20px 24px;
+overflow-x: auto;
 }
 
 .student-grid {
-    display: grid;
-    grid-template-columns: repeat(10, 1fr);
-    border-top: 1px solid #ccc;
-    border-left: 1px solid #ccc;
-    background-color: #fff;
-    min-width: 900px;
+display: grid;
+grid-template-columns: repeat(10, 1fr);
+border-top: 1px solid var(--border-color);
+border-left: 1px solid var(--border-color);
+background-color: var(--bg-surface);
+min-width: 900px;
 }
 
 .student-cell {
-    position: relative;
-    border-right: 1px solid #ccc;
-    border-bottom: 1px solid #ccc;
-    height: 85px;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+position: relative;
+border-right: 1px solid var(--border-color);
+border-bottom: 1px solid var(--border-color);
+height: 85px;
+padding: 8px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 0.9rem;
+transition: background-color 0.15s ease;
+}
+
+.student-cell:hover:not(.empty-cell) {
+background-color: var(--accent-soft);
 }
 
 .student-number {
-    position: absolute;
-    top: 4px;
-    left: 6px;
-    font-size: 0.75rem;
-    color: #777;
-    line-height: 1;
+position: absolute;
+top: 4px;
+left: 6px;
+font-size: 0.75rem;
+font-weight: 600;
+color: var(--text-muted);
+line-height: 1;
 }
 
 .empty-cell {
-    background-color: #fafafa;
+background-color: var(--bg-sub);
 }
 
-.upload-actions {
-    margin-top:12px;
-    text-align:right;
+.modal-footer {
+padding: 14px 24px;
+background-color: var(--bg-sub);
+border-top: 1px solid var(--border-light);
+text-align: right;
 }
 
-.upload-actions button { 
-    width: 200px; 
-    height: 48px; 
-    font-size: 20px; 
+.close-btn {
+padding: 8px 24px;
+background-color: var(--accent-primary);
+color: #ffffff;
+border: none;
+border-radius: 6px;
+font-size: 0.9rem;
+font-weight: 600;
+cursor: pointer;
+transition: background-color 0.15s ease;
 }
 
-.haba {
-    width:100%;
-    border-collapse: collapse;
-    margin:0;
-    padding:0 12px 24px;
-    box-sizing:border-box;
+.close-btn:hover {
+background-color: var(--accent-hover);
+}
+
+/* ==================== 生徒セル内の提出ステータス表示 ==================== */
+.student-cell:not(.empty-cell) {
+cursor: pointer;
+flex-direction: column;
+padding-top: 22px;
+}
+
+.student-number {
+width: 100%;
+padding: 0 6px;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+text-align: left;
+}
+
+.cell-content {
+font-size: 1.1rem;
+font-weight: 700;
+}
+
+/* 合格（○） */
+.status-pass {
+background-color: #f0f9ff;
+}
+.status-pass .cell-content {
+color: #0284c7;
+font-size: 1.4rem;
+}
+
+/* 不合格（×） */
+.status-fail {
+background-color: #fef2f2;
+}
+.status-fail .cell-content {
+color: #dc2626;
+font-size: 1.4rem;
+}
+
+/* 判定待ち */
+.status-pending {
+background-color: #fffbeb;
+}
+.status-pending .cell-content {
+color: #d97706;
+font-size: 0.85rem;
+}
+
+/* 未提出 */
+.status-unsubmitted .cell-content {
+color: #94a3b8;
+font-size: 0.85rem;
+font-weight: 500;
 }
