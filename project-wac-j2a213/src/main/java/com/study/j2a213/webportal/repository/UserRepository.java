@@ -37,6 +37,9 @@ public class UserRepository {
             String classId) {
     }
 
+    /**
+     * 管理画面用にパスワードを除いたユーザー情報
+     */
     public record ManagedUser(
             String user_id,
             String user_name,
@@ -45,6 +48,9 @@ public class UserRepository {
             boolean enabled) {
     }
 
+    /**
+     * クラスに所属している生徒情報
+     */
     public record ClassStudent(
             String user_id,
             String user_name,
@@ -183,6 +189,9 @@ public class UserRepository {
         return updatedRows == 1;
     }
 
+    /**
+     * ログイン用トークンを検証します。
+     */
     public record PasswordResetTokenRecord(
             String userId,
             String tokenHash,
@@ -487,6 +496,9 @@ public class UserRepository {
         return jdbc.update(SQL, params) == 1;
     }
 
+    /**
+     * 現在有効なクラス情報を取得します。
+     */
     public List<AssignedClass> findCurrentClasses() {
         final String SQL = """
                 SELECT DISTINCT nendo, class_id
@@ -500,6 +512,9 @@ public class UserRepository {
                 rs.getString("class_id")));
     }
 
+    /**
+     * 指定年度・クラスが現在有効か確認します。
+     */
     public boolean isCurrentClass(int nendo, String class_id) {
         final String SQL = """
                 SELECT EXISTS (
@@ -517,6 +532,9 @@ public class UserRepository {
         return Boolean.TRUE.equals(jdbc.queryForObject(SQL, params, Boolean.class));
     }
 
+    /**
+     * 現在有効なクラスに所属している生徒情報を取得します。
+     */
     public List<ClassStudent> findCurrentStudents(int nendo, String class_id) {
         final String SQL = """
                 SELECT um.user_id, um.user_name, um.email, ud.syusseki, um.enabled
@@ -540,6 +558,9 @@ public class UserRepository {
                 rs.getBoolean("enabled")));
     }
 
+    /**
+     * 指定されたユーザーが現在有効なクラスに割り当てられているか確認します。
+     */
     public boolean hasCurrentAssignment(String user_id, int nendo, String class_id) {
         final String SQL = """
                 SELECT EXISTS (
@@ -559,6 +580,9 @@ public class UserRepository {
         return Boolean.TRUE.equals(jdbc.queryForObject(SQL, params, Boolean.class));
     }
 
+    /**
+     * ユーザーの有効なロールを取得し、対象ユーザーの更新をロックします。
+     */
     public String findEnabledRoleForUpdate(String user_id) {
         final String SQL = """
                 SELECT role
@@ -574,6 +598,9 @@ public class UserRepository {
         return roles.stream().findFirst().orElse(null);
     }
 
+    /**
+     * user_dテーブルに新しいレコードを追加します。
+     */
     public boolean user_dAdd(Ddata ddata) {
         final String SQL_INSERT_USER_D = """
                 INSERT INTO user_d (user_id, nendo, class_id, syusseki, is_current)
