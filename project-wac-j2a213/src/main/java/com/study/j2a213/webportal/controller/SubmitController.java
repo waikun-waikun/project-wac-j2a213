@@ -49,6 +49,8 @@ public class SubmitController {
 
             model.addAttribute("tasks", taskList);
 
+            System.out.println(taskList);
+
             return "submission_mng";
 
         } else {
