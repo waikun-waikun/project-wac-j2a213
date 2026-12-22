@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/teisyutu.css}" href="../static/css/teisyutu.css">
+    <link rel="stylesheet" th:href="@{/css/task-trash.css}" href="../static/css/task-trash.css">
+    <title>課題の削除とゴミ箱</title>
+</head>
+<body class="haba task-trash-page">
+<header class="site-header">
+    <h1 class="takasa">課題の削除とゴミ箱</h1>
+    <div align="right">
+        <form method="get" th:action="@{/submission_teacher}" class="v-middle">
+            <button type="submit" class="head-btn">課題管理</button>
+        </form>
+        <form method="get" th:action="@{/Setting}" class="v-middle">
+            <button type="submit" class="head-btn">課題設定</button>
+        </form>
+    </div>
+</header>
+
+<main class="trash-main">
+    <section class="trash-card">
+        <h2>課題をゴミ箱へ移動</h2>
+        <div class="delete-mode" role="tablist" aria-label="削除方法">
+            <button type="button" id="subjectMode" class="mode-button active" role="tab">
+                科目単位
+            </button>
+            <button type="button" id="taskMode" class="mode-button" role="tab">
+                課題単位
+            </button>
+        </div>
+
+        <label for="subjectSelect">科目</label>
+        <select id="subjectSelect">
+            <option value="">科目を選択してください</option>
+        </select>
+
+        <p id="deleteSummary" class="supporting-text"></p>
+        <div id="taskSelectionWrap" class="task-selection-wrap" hidden>
+            <table class="trash-table">
+                <thead>
+                <tr>
+                    <th>選択</th><th>課題番号</th><th>課題名</th>
+                </tr>
+                </thead>
+                <tbody id="deleteTaskBody"></tbody>
+            </table>
+        </div>
+        <button type="button" id="openDeleteDialog" class="danger-button" disabled>
+            ゴミ箱へ移動
+        </button>
+    </section>
+
+    <section class="trash-card">
+        <h2>ゴミ箱</h2>
+        <p class="supporting-text">完全削除予定日は削除日時から30日後です。</p>
+        <table class="trash-table">
+            <thead>
+            <tr>
+                <th>選択</th><th>科目</th><th>課題番号</th><th>課題名</th>
+                <th>削除日時</th><th>完全削除予定日</th><th>解答ファイル</th>
+            </tr>
+            </thead>
+            <tbody id="trashBody"></tbody>
+        </table>
+        <div class="trash-actions">
+            <button type="button" id="restoreButton" class="primary-button" disabled>
+                選択した課題を復元
+            </button>
+            <button type="button" id="openPermanentDialog" class="danger-button" disabled>
+                選択した課題を完全削除
+            </button>
+        </div>
+    </section>
+
+    <p id="trashMessage" class="result-message" role="status" aria-live="polite"></p>
+</main>
+
+<dialog id="deleteDialog" class="confirm-dialog">
+    <h2>ゴミ箱へ移動の確認</h2>
+    <p id="deleteDialogMessage"></p>
+    <p>課題と紐づく解答ファイル・テストケースは、ゴミ箱移動時には削除されません。</p>
+    <div class="confirm-actions">
+        <button type="button" id="deleteCancel" class="secondary-button">キャンセル</button>
+        <button type="button" id="deleteExecute" class="danger-button">最終確認：移動する</button>
+    </div>
+</dialog>
+
+<dialog id="permanentDialog" class="confirm-dialog">
+    <h2>完全削除の最終確認</h2>
+    <p id="permanentDialogMessage"></p>
+    <p class="danger-text">完全削除するとデータベースと解答ファイルは復元できません。</p>
+    <div class="confirm-actions">
+        <button type="button" id="permanentCancel" class="secondary-button">キャンセル</button>
+        <button type="button" id="permanentExecute" class="danger-button">完全削除を実行</button>
+    </div>
+</dialog>
+
+<script th:src="@{/script/task-trash.js}" src="../static/script/task-trash.js" defer></script>
+</body>
+</html>

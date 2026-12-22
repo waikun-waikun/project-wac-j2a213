@@ -27,12 +27,20 @@ const sourceCodeContent = document.getElementById("sourceCodeContent");
 const sourceCodeLanguage = document.getElementById("sourceCodeLanguage");
 const pageParameters = new URLSearchParams(window.location.search);
 const tempId = pageParameters.get("tempId");
+const directAnswerFileId = pageParameters
+    .get("answerFileId");
 const answerFileIds = pageParameters
     .getAll("answerFileIds")
     .map(Number)
     .filter(function (answerFileId) {
         return Number.isInteger(answerFileId) && answerFileId > 0;
     });
+if (directAnswerFileId && !answerFileIds.includes(Number(directAnswerFileId))) {
+    const parsedDirectAnswerFileId = Number(directAnswerFileId);
+    if (Number.isInteger(parsedDirectAnswerFileId) && parsedDirectAnswerFileId > 0) {
+        answerFileIds.push(parsedDirectAnswerFileId);
+    }
+}
 
 let answerFiles = [];
 let selectedFileIndex = -1;

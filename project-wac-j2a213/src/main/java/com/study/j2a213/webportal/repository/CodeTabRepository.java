@@ -47,6 +47,7 @@ public class CodeTabRepository {
                 AND D.syusseki = ?
                 AND M.kamoku = ?
                 AND M.kadai_no = ?
+                AND M.is_deleted = FALSE
             ORDER BY K.submitted_at ASC
             """;
 

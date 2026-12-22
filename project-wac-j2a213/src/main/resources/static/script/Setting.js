@@ -5,7 +5,7 @@ const REGISTER_TASK_URL = "http://localhost:8080/Setting/register-task";
 const TARGET_PATTERN = /^.+_ans\.(java|py|sql)$/i;
 
 const dropZone = document.getElementById("dropZone");
-const answerFoldersInput = document.getElementById("answerFoldersInput");
+const answerFilesInput = document.getElementById("answerFilesInput");
 const uploadSummary = document.getElementById("uploadSummary");
 const targetList = document.getElementById("targetList");
 const resultMessage = document.getElementById("resultMessage");
@@ -315,9 +315,14 @@ async function uploadFiles(files) {
     }
 }
 
-answerFoldersInput.addEventListener("change", function () {
-    uploadFiles(Array.from(answerFoldersInput.files));
-    answerFoldersInput.value = "";
+answerFilesInput.addEventListener("change", function () {
+    uploadFiles(Array.from(answerFilesInput.files).map(function (file) {
+        return {
+            file: file,
+            relativePath: file.webkitRelativePath || file.name
+        };
+    }));
+    answerFilesInput.value = "";
 });
 
 dropZone.addEventListener("dragover", function (event) {

@@ -99,6 +99,18 @@ public class AnswerFileStorageService {
         return nendo + "年/" + classId + "/解答/" + answerFileName;
     }
 
+    public Path resolveStoredAnswerFile(String relativePath) {
+        if (relativePath == null || relativePath.isBlank()) {
+            throw new IllegalArgumentException("解答ファイルパスが正しくありません。");
+        }
+        Path root = storageRoot.toAbsolutePath().normalize();
+        Path resolved = root.resolve(relativePath).normalize();
+        if (!resolved.startsWith(root)) {
+            throw new IllegalArgumentException("保存先が許可されたフォルダー外です。");
+        }
+        return resolved;
+    }
+
     private Path resolveUnderRoot(String... segments) {
         Path resolved = storageRoot;
         for (String segment : segments) {

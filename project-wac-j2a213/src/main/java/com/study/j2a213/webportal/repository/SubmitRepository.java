@@ -1,3 +1,4 @@
+
 package com.study.j2a213.webportal.repository;
 
 import java.util.HashMap;
@@ -23,7 +24,8 @@ public class SubmitRepository {
         "(SELECT class_id " +
         "FROM user_d " +
         "WHERE user_id = :user_id " +
-        "AND nendo = :nendo)";
+        "AND nendo = :nendo) " +
+        "AND is_deleted = FALSE";
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);
@@ -61,40 +63,16 @@ public class SubmitRepository {
         "    K.result, " +
         "    K.submitted_at " +
         "FROM task_m M " +
-        "JOIN task_k K " +
-        "    ON M.task_id = K.task_id " +
         "JOIN user_d D " +
-        "    ON K.user_id = D.user_id " +
+        "    ON M.class_id = D.class_id " +
         "    AND M.nendo = D.nendo " +
-        "JOIN ( " +
-        "    SELECT " +
-        "        M2.kamoku, " +
-        "        M2.kadai_name, " +
-        "        MAX(K2.submitted_at) AS max_submitted_at " +
-        "    FROM task_m M2 " +
-        "    JOIN task_k K2 " +
-        "        ON M2.task_id = K2.task_id " +
-        "    WHERE M2.class_id = ( " +
-        "        SELECT class_id " +
-        "        FROM user_d " +
-        "        WHERE user_id = :user_id " +
-        "        AND nendo = :nendo " +
-        "    ) " +
-        "    AND K2.user_id = :user_id " +
-        "    AND M2.nendo = :nendo " +
-        "    GROUP BY M2.kamoku, M2.kadai_name " +
-        ") latest " +
-        "    ON M.kamoku = latest.kamoku " +
-        "    AND M.kadai_name = latest.kadai_name " +
-        "    AND K.submitted_at = latest.max_submitted_at " +
-        "WHERE M.class_id = ( " +
-        "    SELECT class_id " +
-        "    FROM user_d " +
-        "    WHERE user_id = :user_id " +
-        "    AND nendo = :nendo " +
-        ") " +
-        "AND K.user_id = :user_id " +
-        "AND M.nendo = :nendo ";
+        "LEFT JOIN task_k_latest K " +
+        "    ON K.task_id = M.task_id " +
+        "    AND K.user_id = D.user_id " +
+        "WHERE D.user_id = :user_id " +
+        "AND M.nendo = :nendo " +
+        "AND M.is_deleted = FALSE " +
+        "ORDER BY M.kamoku, M.kadai_no, M.kadai_name";
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);
@@ -131,6 +109,7 @@ public class SubmitRepository {
         "FROM user_d " +
         "WHERE user_id = :user_id " +
         "AND nendo = :nendo) " +
+        "AND is_deleted = FALSE " +
         "ORDER BY class_id, kamoku";
 
         Map<String, Object> params = new HashMap<>();
@@ -144,14 +123,16 @@ public class SubmitRepository {
 
     public List<Map<String, Object>> getTaskList2(String user_id, int nendo) {
         final String SQL = 
-        "SELECT DISTINCT kamoku, class_id, kadai_name " +
+        "SELECT kamoku, class_id, kadai_name " +
         "FROM task_m " +
         "WHERE class_id IN " +
         "(SELECT class_id " +
         "FROM user_d " +
         "WHERE user_id = :user_id " +
         "AND nendo = :nendo) " +
-        "ORDER BY class_id, kamoku, kadai_name";
+        "AND is_deleted = FALSE " +
+        "GROUP BY kamoku, class_id, kadai_name " +
+        "ORDER BY class_id, kamoku, MIN(kadai_no), kadai_name";
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);
@@ -203,7 +184,8 @@ public class SubmitRepository {
                 "WHERE user_id = :user_id " +
                 "AND nendo = :nendo" +
             ") " +
-            "AND nendo = :nendo" +
+            "AND nendo = :nendo " +
+            "AND M.is_deleted = FALSE" +
         ") sub " +
         "WHERE rn = 1";
 

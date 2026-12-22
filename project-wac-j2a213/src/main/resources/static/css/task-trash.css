@@ -1,0 +1,30 @@
+.task-trash-page { min-height: 100vh; }
+.trash-main { max-width: 1200px; margin: 24px auto; padding: 0 16px 40px; }
+.trash-card {
+    background: #fff;
+    border: 1px solid #d8e0e8;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 20px;
+}
+.delete-mode { display: flex; gap: 8px; margin-bottom: 12px; }
+.mode-button, .primary-button, .danger-button, .secondary-button {
+    min-height: 40px;
+    border-radius: 6px;
+    padding: 8px 14px;
+}
+.mode-button { border: 1px solid #7a8da1; background: #fff; }
+.mode-button.active { background: #1f4e79; color: #fff; }
+.task-selection-wrap { overflow-x: auto; margin: 12px 0; }
+.trash-table { width: 100%; border-collapse: collapse; }
+.trash-table th, .trash-table td {
+    border: 1px solid #d8e0e8;
+    padding: 8px;
+    text-align: left;
+}
+.trash-actions, .confirm-actions { display: flex; gap: 10px; margin-top: 14px; }
+.danger-button { background: #b42318; color: #fff; border: 0; }
+.danger-button:disabled, .primary-button:disabled { opacity: .55; }
+.danger-text { color: #b42318; font-weight: 700; }
+.confirm-dialog { max-width: 560px; border: 1px solid #b42318; border-radius: 8px; }
+.result-message { min-height: 24px; }

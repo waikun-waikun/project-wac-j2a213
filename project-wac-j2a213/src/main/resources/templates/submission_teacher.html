@@ -30,6 +30,15 @@
                 src="../static/img/common/kadaisettei.png"
                 onclick="this.closest('form').submit();"
             /></form>
+            <form method="get" th:action="@{/task-trash}" class="v-middle">
+                <button type="submit" class="head-btn">ゴミ箱</button>
+            </form>
+            <form method="get" th:action="@{/task-order}" class="v-middle">
+                <button type="submit" class="head-btn">課題の順番</button>
+            </form>
+            <form method="get" th:action="@{/task-edit}" class="v-middle">
+                <button type="submit" class="head-btn">テストケース編集</button>
+            </form>
             <!-- <form method="get" th:action="@{/Setting}" class="v-middle">
                 <button type="submit" class="head-btn">課題設定</button>
             </form> -->

@@ -322,7 +322,6 @@ ON CONFLICT DO NOTHING;
 課題ダミーデータ
 ========================================= */
 
-/*
 INSERT INTO
     task_m (
         nendo,
@@ -414,11 +413,22 @@ VALUES
     (2025, 'J1A2', 'SQL', 2, 'Practice2'),
     (2025, 'J1A2', 'SQL', 3, 'Practice3')
 ON CONFLICT DO NOTHING;
-*/
 
 /* =========================================
 提出履歴ダミーデータ
 ========================================= */
+
+/*
+insert into
+    task_k (
+        user_id,
+        submitted_at,
+        result
+    )
+values 
+    ('s00000001', 'タイムスタンプマン', true),
+ON CONFLICT DO NOTHING;
+*/
 
 /* =========================================
 模範解答ファイル

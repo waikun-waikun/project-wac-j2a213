@@ -65,7 +65,7 @@ function listSet(index) {
             modalTitle.textContent = li.dataset.kamoku + " " + li.textContent;
             submitTime.textContent = li.dataset.time;
             if(li.dataset.result === "null") {
-                judgeMark = "判定待ち";
+                judgeMark = "未提出";
             } else if(li.dataset.result === "true") {
                 judgeMark = "○";
             } else {

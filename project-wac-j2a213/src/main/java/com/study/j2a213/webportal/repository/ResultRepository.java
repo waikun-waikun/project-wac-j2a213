@@ -37,7 +37,8 @@ public class ResultRepository {
         "AND LOWER(D.class_id) = LOWER(:class_id) " +
         "AND D.syusseki = :syusseki " +
         "AND M.kamoku = :kamoku " +
-        "AND M.kadai_no = :kadai_no ";
+        "AND M.kadai_no = :kadai_no " +
+        "AND M.is_deleted = FALSE ";
 
         Map<String, Object> params = new HashMap<>();
         params.put("nendo", nendo);
@@ -59,6 +60,7 @@ public class ResultRepository {
         "INNER JOIN task_testcase TC " +
         "ON AF.answer_file_id = TC.answer_file_id " +
         "WHERE AF.task_id = :taskId " +
+        "AND EXISTS (SELECT 1 FROM task_m M WHERE M.task_id = AF.task_id AND M.is_deleted = FALSE) " +
         "ORDER BY TC.sort_order ASC ";
 
         Map<String, Object> params = new HashMap<>();

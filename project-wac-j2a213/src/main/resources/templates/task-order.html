@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/teisyutu.css}" href="../static/css/teisyutu.css">
+    <link rel="stylesheet" th:href="@{/css/task-order.css}" href="../static/css/task-order.css">
+    <title>課題の表示順設定</title>
+</head>
+<body class="haba">
+<header class="site-header">
+    <h1 class="takasa">課題の表示順設定</h1>
+    <div align="right">
+        <form method="get" th:action="@{/submission_teacher}" class="v-middle">
+            <button type="submit" class="head-btn">課題管理</button>
+        </form>
+    </div>
+</header>
+
+<main class="order-main">
+    <section class="order-card">
+        <label for="orderSubject">科目</label>
+        <select id="orderSubject">
+            <option value="">科目を選択してください</option>
+        </select>
+        <div class="order-actions">
+            <button type="button" id="sortNameButton" class="secondary-button" disabled>
+                課題名の昇順
+            </button>
+            <button type="button" id="saveOrderButton" class="primary-button" disabled>
+                順番を保存
+            </button>
+        </div>
+        <ol id="orderList" class="order-list" aria-label="課題の表示順"></ol>
+        <p id="orderMessage" role="status"></p>
+    </section>
+</main>
+<script th:src="@{/script/task-order.js}" src="../static/script/task-order.js" defer></script>
+</body>
+</html>
