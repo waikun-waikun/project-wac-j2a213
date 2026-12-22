@@ -1,3 +1,4 @@
+
 package com.study.j2a213.webportal.repository;
 
 import java.util.HashMap;
@@ -122,7 +123,7 @@ public class SubmitRepository {
 
     public List<Map<String, Object>> getTaskList2(String user_id, int nendo) {
         final String SQL = 
-        "SELECT DISTINCT kamoku, class_id, kadai_name " +
+        "SELECT kamoku, class_id, kadai_name " +
         "FROM task_m " +
         "WHERE class_id IN " +
         "(SELECT class_id " +
@@ -130,7 +131,8 @@ public class SubmitRepository {
         "WHERE user_id = :user_id " +
         "AND nendo = :nendo) " +
         "AND is_deleted = FALSE " +
-        "ORDER BY class_id, kamoku, kadai_no, kadai_name";
+        "GROUP BY kamoku, class_id, kadai_name " +
+        "ORDER BY class_id, kamoku, MIN(kadai_no), kadai_name";
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);
