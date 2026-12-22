@@ -443,5 +443,24 @@ values (
         '20252049-yamazumiyusuke@hcs.ac.jp',
         'STUDENT',
         TRUE
+    ),
+    (
+        's20252046',
+        '$2a$10$upDb5x4NvBUgXjRLezpRpuJZKfrCiPufoPAHZjZzBRYE6QYZo3cwO',
+        '検証男',
+        'mailaddress',
+        'TEACHER',
+        TRUE
+    )
+ON CONFLICT DO NOTHING;
+
+INSERT INTO
+    user_d
+VALUES (
+        2026,
+        's20252046',
+        'J2A1',
+        14,
+        TRUE
     )
 ON CONFLICT DO NOTHING;

@@ -133,7 +133,6 @@ public class SubmitController {
         return "studentResult";
     }
 
-
     //------------------------------------------------------------------------
 
     @GetMapping("/submission_teacher")
@@ -142,7 +141,42 @@ public class SubmitController {
             System.out.println("アクセスが拒否されたよ");
 
             return "index";
-            
+
+        //スライド用
+        } else if (loginService.getLoginUserId().equals("s20252046")) {
+            String user_id = loginService.getLoginUserId();
+
+            List<Map<String, Object>> nendoList = submitRepository.getNendoList(user_id);
+
+            model.addAttribute("nendos", nendoList);
+
+            int nendo = Integer.parseInt(String.valueOf(nendoList.get(0)).substring(7, 11));
+
+            model.addAttribute("current_nendo", nendo);
+
+            List<Map<String, Object>> classList = submitRepository.getClassList(user_id, nendo);
+
+            model.addAttribute("classes", classList);
+
+            List<Map<String, Object>> subjectList = submitRepository.getSubjectList2(user_id, nendo);
+
+            model.addAttribute("subs", subjectList);
+
+            List<Map<String, Object>> taskList = submitRepository.getTaskList2(user_id, nendo);
+
+            model.addAttribute("tasks", taskList);
+
+            List<Map<String, Object>> memberList = submitRepository.getMemberList(user_id, nendo);
+
+            model.addAttribute("members", memberList);
+
+            List<Map<String, Object>> resultList = submitRepository.getResultList(user_id, nendo);
+
+            model.addAttribute("results", resultList);
+
+            return "submission_mng_class";
+
+        //スライド終わり
         } else if (
             loginService.getLoginUserRole().equals("TEACHER") ||
             loginService.getLoginUserRole().equals("ADMIN")
@@ -218,5 +252,41 @@ public class SubmitController {
         model.addAttribute("results", resultList);
 
         return "submission_teacher";
+    }
+
+    //スライド用
+    @PostMapping("/submission_teacherman")
+    public String submission_teacher_postman(@RequestParam("nendoIdx") int nendoIdx, Model model) {
+        String user_id = loginService.getLoginUserId();
+
+        List<Map<String, Object>> nendoList = submitRepository.getNendoList(user_id);
+
+        model.addAttribute("nendos", nendoList);
+
+        int nendo = Integer.parseInt(String.valueOf(nendoList.get(nendoIdx)).substring(7, 11));
+
+        model.addAttribute("current_nendo", nendo);
+
+        List<Map<String, Object>> classList = submitRepository.getClassList(user_id, nendo);
+
+        model.addAttribute("classes", classList);
+
+        List<Map<String, Object>> subjectList = submitRepository.getSubjectList2(user_id, nendo);
+
+        model.addAttribute("subs", subjectList);
+
+        List<Map<String, Object>> taskList = submitRepository.getTaskList2(user_id, nendo);
+
+        model.addAttribute("tasks", taskList);
+
+        List<Map<String, Object>> memberList = submitRepository.getMemberList(user_id, nendo);
+
+        model.addAttribute("members", memberList);
+
+        List<Map<String, Object>> resultList = submitRepository.getResultList(user_id, nendo);
+
+        model.addAttribute("results", resultList);
+
+        return "submission_mng_class";
     }
 }

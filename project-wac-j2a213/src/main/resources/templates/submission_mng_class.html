@@ -1,120 +1,110 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link 
-        rel="icon" 
-        th:href="@{/img/common/YOSHINO.png}" 
-        href="../static/img/common/YOSHINO.png" 
-    />
-    <link 
-        rel="stylesheet" 
-        th:href="@{/css/submission_mng_class.css}" 
-        href="../static/css/submission_mng_class.css"
-    />
-    <title>クラス課題管理画面</title>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" th:href="@{/img/common/YOSHINO.png}" href="../static/img/common/YOSHINO.png" />
+<link rel="stylesheet" th:href="@{/css/submission_mng_class.css}" href="../static/css/submission_mng_class.css" />
+<title>クラス課題管理画面</title>
 </head>
 <body class="haba">
-    <header class="site-header">
-        <h1 class="takasa"><img
-            class="header-logo"
-            th:src="@{/img/common/YOSHINO.png}"
-            src="../static/img/common/YOSHINO.png"
-        />課題管理画面</h1>
-        <div align="right">
-            <form method="get" th:action="@{/Setting}" class="v-middle"><img
-                class="Klinklang"
-                th:src="@{/img/common/kadaisettei.png}"
-                src="../static/img/common/kadaisettei.png"
-                onclick="this.closest('form').submit();"
-            /></form>
-            <form method="get" th:action="@{/task-trash}" class="v-middle">
-                <button type="submit" class="head-btn">ゴミ箱</button>
-            </form>
-            <form method="get" th:action="@{/task-order}" class="v-middle">
-                <button type="submit" class="head-btn">課題の順番</button>
-            </form>
-            <form method="get" th:action="@{/task-edit}" class="v-middle">
-                <button type="submit" class="head-btn">テストケース編集</button>
-            </form>
-            <!-- <form method="get" th:action="@{/Setting}" class="v-middle">
-                <button type="submit" class="head-btn">課題設定</button>
-            </form> -->
-            <form method="get" th:action="@{/settings}" class="v-middle"><img
-                class="Klinklang"
-                th:src="@{/img/common/SETTEI.png}"
-                src="../static/img/common/SETTEI.png"
-                onclick="this.closest('form').submit();"
-            /></form>
-            <form method="get" th:action="@{/sub_logout}" class="v-middle">
-            <img
-                class="Klinklang"
-                th:src="@{/img/common/logout.png}"
-                src="../static/img/common/logout.png"
-                onclick="this.closest('form').submit();"
-            />
-            </form>
-        </div>
-    </header>
 
-    <div class="nendo-container">
-        <p th:text="${current_nendo}" class="current-nendo" id="current-nendo">閲覧中の年度が出るよ</p>
-        <form th:action="@{/submission_teacher}" method="post">
-            <select class="pulldown" name="nendoIdx" onchange="this.form.submit()">
-                <option value="" disabled selected>年度を選択</option>
-                <option 
-                    th:each="nendo : ${nendos}" 
-                    th:value="${nendoStat.index}" 
-                    th:text="${nendo.nendo}">
-                </option>
-            </select>
+<header class="site-header">
+    <div class="header-inner">
+    <h1 class="header-title">
+        <img class="header-logo" th:src="@{/img/common/YOSHINO.png}" src="../static/img/common/YOSHINO.png" alt="ロゴ" />
+        <span>課題管理画面</span>
+    </h1>
+    <nav class="header-nav">
+        <form method="get" th:action="@{/Setting}" class="v-middle" title="課題設定">
+        <button type="button" class="icon-btn" onclick="this.closest('form').submit();">
+            <img class="Klinklang" th:src="@{/img/common/kadaisettei.png}" src="../static/img/common/kadaisettei.png" alt="課題設定" />
+        </button>
         </form>
+        <form method="get" th:action="@{/task-trash}" class="v-middle">
+        <button type="submit" class="head-btn">ゴミ箱</button>
+        </form>
+        <form method="get" th:action="@{/task-order}" class="v-middle">
+        <button type="submit" class="head-btn">課題の順番</button>
+        </form>
+        <form method="get" th:action="@{/task-edit}" class="v-middle">
+        <button type="submit" class="head-btn">テストケース編集</button>
+        </form>
+        <form method="get" th:action="@{/settings}" class="v-middle" title="設定">
+        <button type="button" class="icon-btn" onclick="this.closest('form').submit();">
+            <img class="Klinklang" th:src="@{/img/common/SETTEI.png}" src="../static/img/common/SETTEI.png" alt="設定" />
+        </button>
+        </form>
+        <form method="get" th:action="@{/sub_logout}" class="v-middle" title="ログアウト">
+        <button type="button" class="icon-btn" onclick="this.closest('form').submit();">
+            <img class="Klinklang" th:src="@{/img/common/logout.png}" src="../static/img/common/logout.png" alt="ログアウト" />
+        </button>
+        </form>
+    </nav>
+    </div>
+</header>
+
+<main class="main-wrapper">
+    <div class="nendo-container">
+    <div class="nendo-badge">
+        <span class="nendo-label">表示年度</span>
+        <p th:text="${current_nendo}" class="current-nendo" id="current-nendo">閲覧中の年度が出るよ</p>
+    </div>
+    <form th:action="@{/submission_teacherman}" method="post" class="nendo-form">
+        <select class="pulldown" name="nendoIdx" onchange="this.form.submit()">
+        <option value="" disabled selected>年度を切り替え</option>
+        <option th:each="nendo : ${nendos}" th:value="${nendoStat.index}" th:text="${nendo.nendo}"></option>
+        </select>
+    </form>
     </div>
 
     <div class="list-container">
+    <section class="list-column">
+        <div class="column-header">クラス一覧</div>
         <ul id="class-list" class="class-list">
-            <li th:each="class : ${classes}">
-                <span th:text="${class.class_id}"></span>
-            </li>
+        <li th:each="class : ${classes}">
+            <span th:text="${class.class_id}"></span>
+        </li>
         </ul>
+    </section>
 
+    <section class="list-column">
+        <div class="column-header">科目一覧</div>
         <ul id="subject-list" class="subject-list">
-            <li></li>
+        <li></li>
         </ul>
+    </section>
 
+    <section class="list-column list-column-wide">
+        <div class="column-header">課題一覧</div>
         <ul id="task-list" class="task-list">
-            <li></li>
+        <li></li>
         </ul>
+    </section>
     </div>
+</main>
 
-    <dialog id="Modal">
-        <h2 id="modalTitle">[クラス名が入ります]</h2>
+<dialog id="Modal">
+    <div class="modal-header">
+    <h2 id="modalTitle">[クラス名が入ります]</h2>
+    </div>
+    <div class="modal-body">
+    <div id="student-grid" class="student-grid">
+        <p>ここに生徒が入るぜ</p>
+    </div>
+    </div>
+    <div class="modal-footer">
+    <button id="closeModalBtn" class="close-btn">閉じる</button>
+    </div>
+</dialog>
 
-        <div id="student-grid" class="student-grid">
-            <p>ここに生徒が入るぜ</p>
-        </div>
-
-        <button id="closeModalBtn" class="close-btn">閉じる</button>
-    </dialog>
-
-    <script th:inline="javascript">
-        const selectedNendo = /*[[${selectedNendo}]]*/ null;
-        const subs = /*[[${subs}]]*/ [];
-        const tasks = /*[[${tasks}]]*/ [];
-        const members = /*[[${members}]]*/ [];
-        const results = /*[[${results}]]*/ [];
-    </script>
-    <script
-        th:src="@{/script/submission_mng_class.js}"
-        src="../static/script/submission_mng_class.js">
-    </script>
-    <!--
-    <script
-        th:src="@{/script/getInfo.js}"
-        src="../static/script/getInfo.js">
-    </script>
-    -->
+<script th:inline="javascript">
+    const selectedNendo = /*[[${selectedNendo}]]*/ null;
+    const subs = /*[[${subs}]]*/ [];
+    const tasks = /*[[${tasks}]]*/ [];
+    const members = /*[[${members}]]*/ [];
+    const results = /*[[${results}]]*/ [];
+</script>
+<script th:src="@{/script/submission_mng_class.js}" src="../static/script/submission_mng_class.js"></script>
 </body>
 </html>
