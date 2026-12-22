@@ -322,6 +322,97 @@ ON CONFLICT DO NOTHING;
 課題ダミーデータ
 ========================================= */
 
+INSERT INTO
+    task_m (
+        nendo,
+        class_id,
+        kamoku,
+        kadai_no,
+        kadai_name
+    )
+VALUES 
+    (2026, 'J2A1', 'Java', 1, 'Practice1'),
+    (2026, 'J2A1', 'Java', 2, 'Practice2'),
+    (2026, 'J2A1', 'Java', 3, 'Practice3'),
+    (2026, 'J2A1', 'Java', 4, 'Practice4'),    
+    (2026, 'J2A1', 'Java', 5, 'Practice5'),    
+
+    (2026, 'J2A1', 'Python', 1, 'Practice1'),
+    (2026, 'J2A1', 'Python', 2, 'Practice2'),
+    (2026, 'J2A1', 'Python', 3, 'Practice3'),
+    (2026, 'J2A1', 'Python', 4, 'Practice4'),    
+    (2026, 'J2A1', 'Python', 5, 'Practice5'),  
+
+    (2025, 'J2A1', 'Java', 1, 'Practice1'),
+    (2025, 'J2A1', 'Java', 2, 'Practice2'),
+    (2025, 'J2A1', 'Java', 3, 'Practice3'),
+
+    (2025, 'J2A1', 'Python', 1, 'Practice1'),
+    (2025, 'J2A1', 'Python', 2, 'Practice2'),
+    (2025, 'J2A1', 'Python', 3, 'Practice3'), 
+
+
+
+    (2026, 'J2A2', 'Java', 1, 'Practice1'),
+    (2026, 'J2A2', 'Java', 2, 'Practice2'),
+    (2026, 'J2A2', 'Java', 3, 'Practice3'),
+    (2026, 'J2A2', 'Java', 4, 'Practice4'),    
+
+    (2026, 'J2A2', 'SQL', 1, 'Practice1'),
+    (2026, 'J2A2', 'SQL', 2, 'Practice2'),
+    (2026, 'J2A2', 'SQL', 3, 'Practice3'),
+    (2026, 'J2A2', 'SQL', 4, 'Practice4'),    
+
+    (2025, 'J2A2', 'Java', 1, 'Practice1'),
+    (2025, 'J2A2', 'Java', 2, 'Practice2'),
+    (2025, 'J2A2', 'Java', 3, 'Practice3'),
+
+    (2025, 'J2A2', 'SQL', 1, 'Practice1'),
+    (2025, 'J2A2', 'SQL', 2, 'Practice2'),
+    (2025, 'J2A2', 'SQL', 3, 'Practice3'), 
+
+
+
+    (2026, 'J1A1', 'Java', 1, 'Practice1'),
+    (2026, 'J1A1', 'Java', 2, 'Practice2'),
+    (2026, 'J1A1', 'Java', 3, 'Practice3'),
+    (2026, 'J1A1', 'Java', 4, 'Practice4'),    
+    (2026, 'J1A1', 'Java', 5, 'Practice5'),    
+
+    (2026, 'J1A1', 'Python', 1, 'Practice1'),
+    (2026, 'J1A1', 'Python', 2, 'Practice2'),
+    (2026, 'J1A1', 'Python', 3, 'Practice3'),
+    (2026, 'J1A1', 'Python', 4, 'Practice4'),    
+    (2026, 'J1A1', 'Python', 5, 'Practice5'),  
+
+    (2025, 'J1A1', 'Java', 1, 'Practice1'),
+    (2025, 'J1A1', 'Java', 2, 'Practice2'),
+    (2025, 'J1A1', 'Java', 3, 'Practice3'),
+
+    (2025, 'J1A1', 'Python', 1, 'Practice1'),
+    (2025, 'J1A1', 'Python', 2, 'Practice2'),
+    (2025, 'J1A1', 'Python', 3, 'Practice3'), 
+
+
+
+    (2026, 'J1A2', 'Java', 1, 'Practice1'),
+    (2026, 'J1A2', 'Java', 2, 'Practice2'),
+    (2026, 'J1A2', 'Java', 3, 'Practice3'),
+    (2026, 'J1A2', 'Java', 4, 'Practice4'),    
+
+    (2026, 'J1A2', 'SQL', 1, 'Practice1'),
+    (2026, 'J1A2', 'SQL', 2, 'Practice2'),
+    (2026, 'J1A2', 'SQL', 3, 'Practice3'),
+    (2026, 'J1A2', 'SQL', 4, 'Practice4'),    
+
+    (2025, 'J1A2', 'Java', 1, 'Practice1'),
+    (2025, 'J1A2', 'Java', 2, 'Practice2'),
+    (2025, 'J1A2', 'Java', 3, 'Practice3'),
+
+    (2025, 'J1A2', 'SQL', 1, 'Practice1'),
+    (2025, 'J1A2', 'SQL', 2, 'Practice2'),
+    (2025, 'J1A2', 'SQL', 3, 'Practice3')
+ON CONFLICT DO NOTHING;
 
 /* =========================================
 提出履歴ダミーデータ

@@ -49,6 +49,8 @@ public class SubmitController {
 
             model.addAttribute("tasks", taskList);
 
+            System.out.println(taskList);
+
             return "submission_mng";
 
         } else {
@@ -81,8 +83,31 @@ public class SubmitController {
         return "submission_mng";
     }
 
-    @PostMapping("/sub_teisyutu")
-    public String sub_teisyutu() {
+     @PostMapping("/sub_teisyutu")
+    public String sub_teisyutu(Model model) {
+        String user_id = loginService.getLoginUserId();
+
+        List<Map<String, Object>> nendoList = submitRepository.getNendoList(user_id);
+        if (nendoList != null && !nendoList.isEmpty()) {
+            int nendo = Integer.parseInt(String.valueOf(nendoList.get(0).get("nendo")));
+            model.addAttribute("yearNo", nendo);
+
+            // クラスIDを取得
+            List<Map<String, Object>> classList = submitRepository.getClassList(user_id, nendo);
+            String classId = (classList != null && !classList.isEmpty())
+                    ? String.valueOf(classList.get(0).get("class_id"))
+                    : "";
+            model.addAttribute("classNo", classId);
+
+
+            String syusseki = submitRepository.getSyusseki(user_id, nendo);
+            model.addAttribute("studentNo", syusseki);
+        } else {
+            model.addAttribute("yearNo", "");
+            model.addAttribute("classNo", "");
+            model.addAttribute("studentNo", "");
+        }
+
         return "teisyutu";
     }
 

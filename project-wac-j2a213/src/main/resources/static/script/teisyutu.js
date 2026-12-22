@@ -51,8 +51,8 @@ fileInput.addEventListener('change', function () {
     fileInput.value = '';
 });
 
-dropZone.addEventListener('click',function(e) {
-    if(e.target.closest('button,a,label,input')) {
+dropZone.addEventListener('click', function (e) {
+    if (e.target.closest('button,a,label,input')) {
         return;
     }
     fileInput.click();
@@ -104,20 +104,20 @@ function uploadNext() {
     }
 
     if (!item) {
-        if(hasUploadedInBatch) {
+        if (hasUploadedInBatch) {
             var errorCount = fileItems.filter(function (f) {
                 return f.status === 'error';
             }).length;
 
-            if(errorCount > 0) {
+            if (errorCount > 0) {
                 showToast('送信に失敗したファイルがあります (エラー ' + errorCount + '件）');
             } else {
                 showToast('すべての送信が完了しました');
             }
             hasUploadedInBatch = false;
-        }     
+        }
         render();
-        return;   
+        return;
     }
     hasUploadedInBatch = true;
     item.status = 'uploading';
@@ -197,18 +197,35 @@ function createFileItem(item, isUploading) {
     size.className = 'file-size';
     size.textContent = formatSize(item.file.size);
 
-    var status;
-    if(item.status === 'done') {
-        status = document.createElement('a');
-        status.href = '/studentResult';
+    var status = document.createElement('span');
+    status.className = 'file-status';
 
-        status.addEventListener('click', function () {
+    if (item.status === 'done') {
+        // <form method="post" action="/sub_result"> を作成
+        var form = document.createElement('form');
+        form.method = 'post';
+        form.action = '/sub_result';
+
+        // <button type="submit" class="modal-btn">内容確認へ</button> を作成
+        var confirmBtn = document.createElement('button');
+        confirmBtn.type = 'submit';
+        confirmBtn.className = 'modal-btn';
+        confirmBtn.textContent = STATUS_LABEL[item.status]; // '内容確認へ'
+
+        // フォーム送信時に sessionStorage へ保存
+        form.addEventListener('submit', function () {
             var ext = getExtension(item.file.name);
             var kamoku = (ext === 'java') ? 'Java' : (ext === 'py') ? 'Python' : 'SQL';
+
+            // ファイル名に practice が含まれていれば _Practice、なければ _task にする
+            var isPractice = /practice/i.test(item.file.name);
+            var typePrefix = isPractice ? '_Practice' : '_task';
+
             var numMatch = item.file.name.match(/\d+/);
             var kadaiNo = numMatch ? numMatch[0] : '1';
-            var taskNo = kamoku + '_task' + kadaiNo;
+            var taskNo = kamoku + typePrefix + kadaiNo;
 
+            // body の data属性（または hidden要素）から取得
             var yearNo = document.body.dataset.nendo || '2026';
             var classNo = document.body.dataset.classId || 'J2A1';
             var studentNo = document.body.dataset.syusseki || '1';
@@ -218,11 +235,12 @@ function createFileItem(item, isUploading) {
             sessionStorage.setItem('studentNumberData', studentNo);
             sessionStorage.setItem('active2Data', taskNo);
         });
+
+        form.appendChild(confirmBtn);
+        status.appendChild(form);
     } else {
-        status = document.createElement('span');
+        status.textContent = STATUS_LABEL[item.status];
     }
-    status.className = 'file-status';
-    status.textContent = STATUS_LABEL[item.status];
 
     var removeBtn = document.createElement('button');
     removeBtn.type = 'button';

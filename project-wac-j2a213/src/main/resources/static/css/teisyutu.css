@@ -219,3 +219,30 @@
         vertical-align:middle;
     }
 
+   /* 「内容確認へ」のフォームがあるときだけ、外側の枠線を消す */
+.file-status:has(form) {
+    border: none;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+}
+
+.file-status form {
+    margin: 0;
+    display: inline-flex;
+}
+
+/* 「内容確認へ」ボタン（待機バッジや×ボタンと完全に統一したデザイン） */
+.file-status .modal-btn {
+    white-space: nowrap;
+    font-size: 13px;
+    font-family: inherit;
+    color: #000000;
+    background-color: #ffffff;
+    border: 1px solid #000000;
+    border-radius: 0;
+    padding: 2px 8px;
+    cursor: pointer;
+    line-height: normal;
+}
+

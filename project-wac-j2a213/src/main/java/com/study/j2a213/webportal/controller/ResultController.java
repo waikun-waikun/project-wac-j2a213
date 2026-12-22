@@ -49,6 +49,9 @@ public List<Map<String, Object>> searchOrders(@RequestBody Result request) {
     String kamoku = taskParts[0];
     int kadaiNo = Integer.parseInt(taskParts[1]);
 
+    System.out.println("検索条件 => nendo:" + nendo + ", class:" + request.getClassNo() + ", syusseki:" + syusseki + ", kamoku:" + kamoku + ", kadaiNo:" + kadaiNo);
+
+
 
     List<Map<String, Object>> list = resultRepository.getResultList(
         nendo,
@@ -64,6 +67,7 @@ public List<Map<String, Object>> searchOrders(@RequestBody Result request) {
         int taskId = Integer.parseInt(taskIdObj.toString());
         List<TestCaseDto> testCases = resultRepository.getTestCaseList(taskId);
         list.get(0).put("testCases", testCases);
+
     }
 }
 
