@@ -418,6 +418,7 @@ ON CONFLICT DO NOTHING;
 提出履歴ダミーデータ
 ========================================= */
 
+/*
 insert into
     task_k (
         user_id,
@@ -427,6 +428,7 @@ insert into
 values 
     ('s00000001', 'タイムスタンプマン', true),
 ON CONFLICT DO NOTHING;
+*/
 
 /* =========================================
 模範解答ファイル
