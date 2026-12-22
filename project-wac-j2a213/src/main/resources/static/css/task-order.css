@@ -1,0 +1,20 @@
+.order-main { max-width: 800px; margin: 24px auto; padding: 0 16px; }
+.order-card { background: #fff; border: 1px solid #d8e0e8; border-radius: 10px; padding: 18px; }
+.order-actions { display: flex; gap: 10px; margin: 12px 0; }
+.order-list { list-style: none; padding: 0; margin: 0; }
+.order-item {
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    border: 1px solid #d8e0e8;
+    border-radius: 6px;
+    margin: 6px 0;
+    padding: 6px 10px;
+    background: #fff;
+}
+.order-item.dragging { opacity: .55; }
+.order-number { font-weight: bold; }
+.order-buttons { display: flex; gap: 4px; }
+.order-buttons button { min-width: 40px; min-height: 36px; }

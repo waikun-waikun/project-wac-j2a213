@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/teisyutu.css}" href="../static/css/teisyutu.css">
+    <title>課題のテストケース編集</title>
+</head>
+<body class="haba">
+<header class="site-header">
+    <h1 class="takasa">課題のテストケース編集</h1>
+</header>
+<main style="max-width:800px;margin:24px auto;padding:16px">
+    <label for="editSubject">科目</label>
+    <select id="editSubject"></select>
+    <table style="width:100%;margin-top:12px;border-collapse:collapse">
+        <thead><tr><th>課題番号</th><th>課題名</th><th>操作</th></tr></thead>
+        <tbody id="editTaskBody"></tbody>
+    </table>
+    <p id="editMessage"></p>
+</main>
+<script th:src="@{/script/task-edit.js}" src="../static/script/task-edit.js" defer></script>
+</body>
+</html>

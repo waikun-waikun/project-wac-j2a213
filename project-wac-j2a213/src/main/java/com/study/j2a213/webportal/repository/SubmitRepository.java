@@ -23,7 +23,8 @@ public class SubmitRepository {
         "(SELECT class_id " +
         "FROM user_d " +
         "WHERE user_id = :user_id " +
-        "AND nendo = :nendo)";
+        "AND nendo = :nendo) " +
+        "AND is_deleted = FALSE";
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);
@@ -82,6 +83,7 @@ public class SubmitRepository {
         "    ) " +
         "    AND K2.user_id = :user_id " +
         "    AND M2.nendo = :nendo " +
+        "    AND M2.is_deleted = FALSE " +
         "    GROUP BY M2.kamoku, M2.kadai_name " +
         ") latest " +
         "    ON M.kamoku = latest.kamoku " +
@@ -94,7 +96,8 @@ public class SubmitRepository {
         "    AND nendo = :nendo " +
         ") " +
         "AND K.user_id = :user_id " +
-        "AND M.nendo = :nendo ";
+        "AND M.nendo = :nendo " +
+        "AND M.is_deleted = FALSE";
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);
@@ -131,6 +134,7 @@ public class SubmitRepository {
         "FROM user_d " +
         "WHERE user_id = :user_id " +
         "AND nendo = :nendo) " +
+        "AND is_deleted = FALSE " +
         "ORDER BY class_id, kamoku";
 
         Map<String, Object> params = new HashMap<>();
@@ -151,7 +155,8 @@ public class SubmitRepository {
         "FROM user_d " +
         "WHERE user_id = :user_id " +
         "AND nendo = :nendo) " +
-        "ORDER BY class_id, kamoku, kadai_name";
+        "AND is_deleted = FALSE " +
+        "ORDER BY class_id, kamoku, kadai_no, kadai_name";
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);
@@ -203,7 +208,8 @@ public class SubmitRepository {
                 "WHERE user_id = :user_id " +
                 "AND nendo = :nendo" +
             ") " +
-            "AND nendo = :nendo" +
+            "AND nendo = :nendo " +
+            "AND M.is_deleted = FALSE" +
         ") sub " +
         "WHERE rn = 1";
 

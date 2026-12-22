@@ -500,8 +500,10 @@ public void akino(String text, String result, boolean ok) {
             throws SQLException, IOException {
         String sql = """
             SELECT source_code
-            FROM task_answer_file
-            WHERE task_id = ?
+            FROM task_answer_file af
+            JOIN task_m tm ON tm.task_id = af.task_id
+            WHERE af.task_id = ?
+              AND tm.is_deleted = FALSE
             ORDER BY answer_file_id
             LIMIT 1
             """;
