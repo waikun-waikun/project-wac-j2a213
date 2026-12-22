@@ -134,7 +134,6 @@
 }
 
 .task-list {
-    border-right: 1px solid black;
     height: 85%;
     width: 40%;
     list-style: none;
