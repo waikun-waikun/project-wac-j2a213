@@ -428,17 +428,16 @@ ON CONFLICT DO NOTHING;
 提出履歴ダミーデータ
 ========================================= */
 
-/*
 insert into
     task_k (
         user_id,
+        task_id,
         submitted_at,
         result
     )
 values 
-    ('s00000001', 'タイムスタンプマン', true),
+    ('s00000001', 1, '2026-01-01 00:00:00', true)
 ON CONFLICT DO NOTHING;
-*/
 
 /* =========================================
 模範解答ファイル

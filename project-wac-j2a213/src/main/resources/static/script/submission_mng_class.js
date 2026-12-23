@@ -201,6 +201,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 studentNumber = String(numFormatted);
                 const userId = membersValueValue[i - 1].user_id;
 
+                console.log(safeResults);
+
                 const resultman = getResult(
                     safeResults,
                     className,
