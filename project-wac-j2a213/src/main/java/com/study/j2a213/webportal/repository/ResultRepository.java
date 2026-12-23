@@ -10,10 +10,10 @@ import org.springframework.stereotype.Repository;
 
 import com.study.j2a213.webportal.bean.TestCaseDto;
 
-@Repository 
+@Repository
 public class ResultRepository {
 
-    @Autowired 
+    @Autowired
     private NamedParameterJdbcTemplate jdbc;
 
     public List<Map<String, Object>> getResultList(int nendo, String class_id, int syusseki, String kamoku, int kadai_no) {
@@ -51,6 +51,38 @@ public class ResultRepository {
         System.out.println("検索結果: " + resultList);
 
         return resultList;
+    }
+
+    /**
+     * N+1問題を解消し、条件に一致する task_k の全カラムを1回のクエリで取得します。
+     */
+    public List<Map<String, Object>> getJoinedTaskKList(int nendo, String class_id, int syusseki, String kamoku, int kadai_no) {
+        final String SQL = """
+                SELECT DISTINCT K.*
+                FROM user_d D
+                INNER JOIN task_m M
+                    ON D.nendo = M.nendo
+                    AND LOWER(D.class_id) = LOWER(M.class_id)
+                INNER JOIN task_k K
+                    ON D.user_id = K.user_id
+                    AND M.task_id = K.task_id
+                WHERE D.nendo = :nendo
+                    AND LOWER(D.class_id) = LOWER(:class_id)
+                    AND D.syusseki = :syusseki
+                    AND M.kamoku = :kamoku
+                    AND M.kadai_no = :kadai_no
+                    AND M.is_deleted = FALSE
+                ORDER BY K.submitted_at ASC
+                """;
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("nendo", nendo);
+        params.put("class_id", class_id);
+        params.put("syusseki", syusseki);
+        params.put("kamoku", kamoku);
+        params.put("kadai_no", kadai_no);
+
+        return jdbc.queryForList(SQL, params);
     }
 
     // 指定した task_id に紐づくすべてのテストケース（1, 2, 3...）を取得するメソッド
