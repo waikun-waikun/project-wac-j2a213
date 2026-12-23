@@ -3,12 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" th:href="@{/img/common/YOSHINO.png}" href="../static/img/common/YOSHINO.png" />
     <link rel="stylesheet" th:href="@{/css/teisyutu.css}" href="../static/css/teisyutu.css">
     <title>課題のテストケース編集</title>
 </head>
 <body class="haba">
 <header class="site-header">
-    <h1 class="takasa">課題のテストケース編集</h1>
+    <h1 class="takasa"><img
+          class="header-logo"
+          th:src="@{/img/common/YOSHINO.png}"
+          src="../static/img/common/YOSHINO.png"
+        />課題のテストケース編集</h1>
+    <!-- <h1 class="takasa">課題のテストケース編集</h1> -->
 </header>
 <main style="max-width:800px;margin:24px auto;padding:16px">
     <label for="editSubject">科目</label>

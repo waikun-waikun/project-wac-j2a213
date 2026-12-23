@@ -3,17 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" th:href="@{/img/common/YOSHINO.png}" href="../static/img/common/YOSHINO.png" />
     <link rel="stylesheet" th:href="@{/css/teisyutu.css}" href="../static/css/teisyutu.css">
     <link rel="stylesheet" th:href="@{/css/task-order.css}" href="../static/css/task-order.css">
     <title>課題の表示順設定</title>
 </head>
 <body class="haba">
 <header class="site-header">
-    <h1 class="takasa">課題の表示順設定</h1>
+    <h1 class="takasa"><img
+          class="header-logo"
+          th:src="@{/img/common/YOSHINO.png}"
+          src="../static/img/common/YOSHINO.png"
+        />課題の表示順設定</h1>
+    <!-- <h1 class="takasa">課題の表示順設定</h1> -->
     <div align="right">
-        <form method="get" th:action="@{/submission_teacher}" class="v-middle">
+        <form method="get" th:action="@{/submission_teacher}" class="v-middle"><img
+          class="Klinklang"
+          th:src="@{/img/common/kadaikanri.png}"
+          src="../static/img/common/kadaikanri.png"
+          onclick="this.closest('form').submit();"
+        /></form>
+        <!-- <form method="get" th:action="@{/submission_teacher}" class="v-middle">
             <button type="submit" class="head-btn">課題管理</button>
-        </form>
+        </form> -->
     </div>
 </header>
 
