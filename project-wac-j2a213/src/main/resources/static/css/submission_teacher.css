@@ -1,67 +1,81 @@
 .site-header {
-    border-bottom:2px solid #676363;
-    padding-bottom:3px;
-    width:100%;
-    height:60px; /*ヘッダーの線を上にあげる*/
+    border-bottom: 2px solid #676363;
+    padding: 0 10px 3px;
+    width: 100%;
+    height: 60px;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 .head-text {
     padding-top: 2px;
     padding-left: 100px;
-    margin:0;
+    margin: 0;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
 .v-middle {
-    vertical-align: top; 
-    display: inline-block; 
-    /* width: 120px;  */
-    height:35px;
-    position: relative; 
-    bottom: 80px;
+    display: inline-flex;
+    align-items: center;
+    height: 35px;
+    margin: 0;
 }
 
 .takasa {
-    vertical-align: middle; 
-    display: inline-block; 
-    position: relative; 
-    bottom: 20px;
-}
-
-.Klinklang {
-    width:40px;
-    margin-right:10px;
-}
-
-.head-btn {
-    width:120px;
-    height:35px;
-    bottom:60px;
-    margin-right:15px;
-}
-
-.header-logo {
-    width: 50px; /* ロゴの幅を50pxに */
-    height: 45px; /* 高さを自動調整 */
-    vertical-align:middle;
-}
-
-.header-logo:hover {
-    width: 1000px;
-    height: 35px;
-    transition: 1000ms;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    font-size: 1.8rem;
 }
 
 .Klinklang {
     width: 40px;
+    height: auto;
     margin-right: 10px;
+    cursor: pointer;
 }
 
+.head-btn {
+    width: 120px;
+    height: 35px;
+    bottom: 60px;
+    margin-right: 15px;
+}
+
+.header-logo {
+    width: 50px;
+    height: 45px;
+    vertical-align: middle;
+}
+
+.header-logo:hover {
+    width: 50px;
+    height: 45px;
+}
+
+/* 年度選択・課題管理操作エリア */
+.management-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 80%;
+    margin: 20px auto 10px;
+    gap: 20px;
+}
+
+/* 年度選択 */
 .nendo-container {
-    margin-top: 20px;
-    margin-left: 200px;
     display: flex;
     align-items: center;
-    gap: 50px;
+    gap: 30px;
+    margin: 0;
 }
 
 .current-nendo {
@@ -74,6 +88,43 @@
     height: 30px;
 }
 
+/* 課題管理操作ボタン */
+.task-management-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 15px;
+    flex-shrink: 0;
+}
+
+.task-management-actions form {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+    padding: 0;
+}
+
+.task-management-actions .Klinklang {
+    display: block;
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    margin: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.task-management-actions .Klinklang:hover {
+    opacity: 0.7;
+}
+
+/* クラス・科目・課題一覧 */
 .list-container {
     display: flex;
     justify-content: space-between;
@@ -98,7 +149,7 @@
     overflow-y: auto;
 }
 
-.class-list li{
+.class-list li {
     margin-bottom: 40px;
     font-size: 20px;
     border-bottom: 1px solid black;
@@ -122,7 +173,7 @@
     overflow-y: auto;
 }
 
-.subject-list li{
+.subject-list li {
     margin-bottom: 40px;
     font-size: 20px;
     border-bottom: 1px solid black;
@@ -143,7 +194,7 @@
     overflow-y: auto;
 }
 
-.task-list li{
+.task-list li {
     margin-bottom: 15px;
     border-bottom: 1px solid black;
 }
@@ -153,13 +204,7 @@
     background-color: #e0e0e0;
 }
 
-/* .pageback-button {
-    text-align: center;
-    margin-top: 30px;
-    margin-top: 16px;
-    padding: 8px 16px;
-} */
-
+/* 選択中の項目 */
 #active1 {
     background: rgba(160, 216, 239, 0.3);
 }
@@ -183,11 +228,12 @@
     overflow-y: auto;
 }
 
-.hidden li{
+.hidden li {
     margin-bottom: 15px;
     border-bottom: 1px solid rgba(0, 0, 0, 0.3);
 }
 
+/* 生徒一覧モーダル */
 dialog {
     text-align: center;
     border: none;
@@ -203,7 +249,6 @@ dialog::backdrop {
 
 .close-btn {
     margin-top: 16px;
-    margin-top: 16px;
     padding: 8px 16px;
     cursor: pointer;
 }
@@ -214,6 +259,7 @@ dialog::backdrop {
     color: #333;
 }
 
+/* 生徒一覧 */
 .student-grid {
     display: grid;
     grid-template-columns: repeat(10, 1fr);
@@ -248,20 +294,75 @@ dialog::backdrop {
 }
 
 .upload-actions {
-    margin-top:12px;
-    text-align:right;
+    margin-top: 12px;
+    text-align: right;
 }
 
-.upload-actions button { 
-    width: 200px; 
-    height: 48px; 
-    font-size: 20px; 
+.upload-actions button {
+    width: 200px;
+    height: 48px;
+    font-size: 20px;
 }
 
+/* ページ全体 */
 .haba {
-    width:100%;
+    width: 100%;
     border-collapse: collapse;
-    margin:0;
-    padding:0 12px 24px;
-    box-sizing:border-box;
+    margin: 0;
+    padding: 0 12px 24px;
+    box-sizing: border-box;
+}
+
+/* 画面幅が狭い場合 */
+@media screen and (max-width: 768px) {
+    .site-header {
+        height: auto;
+        min-height: 60px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .takasa {
+        font-size: 1.3rem;
+    }
+
+    .header-actions {
+        gap: 5px;
+    }
+
+    .header-actions .Klinklang {
+        width: 32px;
+        margin-right: 5px;
+    }
+
+    .management-toolbar {
+        width: 95%;
+        flex-wrap: wrap;
+        margin-top: 15px;
+    }
+
+    .nendo-container {
+        gap: 15px;
+    }
+
+    .task-management-actions {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: 10px;
+    }
+
+    .task-management-actions form {
+        display: flex;
+        flex: 0 0 auto;
+    }
+
+    .task-management-actions .Klinklang {
+        width: 32px;
+        height: 32px;
+    }
+
+    .list-container {
+        width: 95%;
+    }
 }
