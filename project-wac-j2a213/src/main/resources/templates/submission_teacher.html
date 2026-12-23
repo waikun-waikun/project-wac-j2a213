@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -14,80 +15,106 @@
         href="../static/css/submission_teacher.css"
     />
     <title>クラス課題管理画面</title>
-
 </head>
 <body class="haba">
     <header class="site-header">
-        <h1 class="takasa"><img
-            class="header-logo"
-            th:src="@{/img/common/YOSHINO.png}"
-            src="../static/img/common/YOSHINO.png"
-        />課題管理画面</h1>
-        <div align="right">
-            <form method="get" th:action="@{/Setting}" class="v-middle"><img
-                class="Klinklang"
-                th:src="@{/img/common/kadaisettei.png}"
-                src="../static/img/common/kadaisettei.png"
-                onclick="this.closest('form').submit();"
-            /></form>
-            <form method="get" th:action="@{/task-trash}" class="v-middle"><img
-                class="Klinklang"
-                th:src="@{/img/common/gomibako.png}"
-                src="../static/img/common/gomibako.png"
-                onclick="this.closest('form').submit();"
-            />
-                <!-- <button type="submit" class="head-btn">ゴミ箱</button> -->
-            </form>
-            <form method="get" th:action="@{/task-order}" class="v-middle"><img
-                class="Klinklang"
-                th:src="@{/img/common/junban.png}"
-                src="../static/img/common/junban.png"
-                onclick="this.closest('form').submit();"
-            />
-                <!-- <button type="submit" class="head-btn">課題の順番</button> -->
-            </form>
-            <form method="get" th:action="@{/task-edit}" class="v-middle"><img
-                class="Klinklang"
-                th:src="@{/img/common/testcase.png}"
-                src="../static/img/common/testcase.png"
-                onclick="this.closest('form').submit();"
-            />
-                <!-- <button type="submit" class="head-btn">テストケース編集</button> -->
-            </form>
-            <!-- <form method="get" th:action="@{/Setting}" class="v-middle">
-                <button type="submit" class="head-btn">課題設定</button>
-            </form> -->
-            <form method="get" th:action="@{/settings}" class="v-middle"><img
-                class="Klinklang"
-                th:src="@{/img/common/SETTEI.png}"
-                src="../static/img/common/SETTEI.png"
-                onclick="this.closest('form').submit();"
-            /></form>
-            <form method="get" th:action="@{/sub_logout}" class="v-middle">
+        <h1 class="takasa">
             <img
-                class="Klinklang"
-                th:src="@{/img/common/logout.png}"
-                src="../static/img/common/logout.png"
-                onclick="this.closest('form').submit();"
-            />
+                class="header-logo"
+                th:src="@{/img/common/YOSHINO.png}"
+                src="../static/img/common/YOSHINO.png"
+            />課題管理画面
+        </h1>
+
+        <div class="header-actions">
+            <form method="get" th:action="@{/Setting}" class="v-middle">
+                <img
+                    class="Klinklang"
+                    th:src="@{/img/common/kadaisettei.png}"
+                    src="../static/img/common/kadaisettei.png"
+                    onclick="this.closest('form').submit();"
+                />
+            </form>
+
+            <form method="get" th:action="@{/settings}" class="v-middle">
+                <img
+                    class="Klinklang"
+                    th:src="@{/img/common/SETTEI.png}"
+                    src="../static/img/common/SETTEI.png"
+                    onclick="this.closest('form').submit();"
+                />
+            </form>
+
+            <form method="get" th:action="@{/sub_logout}" class="v-middle">
+                <img
+                    class="Klinklang"
+                    th:src="@{/img/common/logout.png}"
+                    src="../static/img/common/logout.png"
+                    onclick="this.closest('form').submit();"
+                />
             </form>
         </div>
     </header>
 
-    <div class="nendo-container">
-        <p th:text="${current_nendo}" class="current-nendo" id="current-nendo">閲覧中の年度が出るよ</p>
-        <form th:action="@{/submission_teacher}" method="post">
-            <select class="pulldown" name="nendoIdx" onchange="this.form.submit()">
-                <option value="" disabled selected>年度を選択</option>
-                <option 
-                    th:each="nendo : ${nendos}" 
-                    th:value="${nendoStat.index}" 
-                    th:text="${nendo.nendo}">
-                </option>
-            </select>
-        </form>
+    <!-- 年度選択・課題管理操作エリア -->
+    <div class="management-toolbar">
+
+        <!-- 年度選択 -->
+        <div class="nendo-container">
+            <p th:text="${current_nendo}" class="current-nendo" id="current-nendo">閲覧中の年度が出るよ</p>
+
+            <form th:action="@{/submission_teacher}" method="post">
+                <select class="pulldown" name="nendoIdx" onchange="this.form.submit()">
+                    <option value="" disabled selected>年度を選択</option>
+                    <option 
+                        th:each="nendo : ${nendos}" 
+                        th:value="${nendoStat.index}" 
+                        th:text="${nendo.nendo}">
+                    </option>
+                </select>
+            </form>
+        </div>
+
+        <!-- 課題管理操作ボタン -->
+        <div class="task-management-actions">
+
+            <form method="get" th:action="@{/task-trash}">
+                <img
+                    class="Klinklang"
+                    th:src="@{/img/common/gomibako.png}"
+                    src="../static/img/common/gomibako.png"
+                    alt="課題削除"
+                    title="課題削除"
+                    onclick="this.closest('form').submit();"
+                />
+            </form>
+
+            <form method="get" th:action="@{/task-order}">
+                <img
+                    class="Klinklang"
+                    th:src="@{/img/common/junban.png}"
+                    src="../static/img/common/junban.png"
+                    alt="課題の順番変更"
+                    title="課題の順番変更"
+                    onclick="this.closest('form').submit();"
+                />
+            </form>
+
+            <form method="get" th:action="@{/task-edit}">
+                <img
+                    class="Klinklang"
+                    th:src="@{/img/common/testcase.png}"
+                    src="../static/img/common/testcase.png"
+                    alt="テストケース編集"
+                    title="テストケース編集"
+                    onclick="this.closest('form').submit();"
+                />
+            </form>
+
+        </div>
     </div>
 
+    <!-- クラス・科目・課題一覧 -->
     <div class="list-container">
         <ul id="class-list" class="class-list">
             <li th:each="class : ${classes}">
@@ -121,6 +148,7 @@
         const members = /*[[${members}]]*/ [];
         const results = /*[[${results}]]*/ [];
     </script>
+
     <script
         th:src="@{/script/submission_teacher.js}"
         src="../static/script/submission_teacher.js">
