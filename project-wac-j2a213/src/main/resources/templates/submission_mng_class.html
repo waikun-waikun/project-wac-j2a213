@@ -87,6 +87,7 @@
 <dialog id="Modal">
     <div class="modal-header">
     <h2 id="modalTitle">[クラス名が入ります]</h2>
+    <span id="modalSubBadge" class="modal-badge" hidden>科目別 提出一覧表</span>
     </div>
     <div class="modal-body">
     <div id="student-grid" class="student-grid">
@@ -97,6 +98,7 @@
     <button id="closeModalBtn" class="close-btn">閉じる</button>
     </div>
 </dialog>
+
 
 <script th:inline="javascript">
     const selectedNendo = /*[[${selectedNendo}]]*/ null;
