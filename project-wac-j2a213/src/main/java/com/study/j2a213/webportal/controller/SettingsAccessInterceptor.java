@@ -42,8 +42,16 @@ public class SettingsAccessInterceptor implements HandlerInterceptor {
             return false;
         }
 
-        // ロールを取得し、アクセス可能かどうかを判定する
+        // DBから最新の有効なロールを取得（enabled = false や存在しない場合は null が返る）
         String role = user_repository.findEnabledRole(user_id);
+        if (role == null) {
+            // アカウント停止済みまたは無効なユーザーのため、セッションを破棄して 401 を返す
+            session.invalidate();
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+            return false;
+        }
+
+        // ロールに対してアクセス可能なパスかどうかを判定する
         if (!isAllowedRole(request.getServletPath(), role)) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
             return false;
@@ -84,10 +92,6 @@ public class SettingsAccessInterceptor implements HandlerInterceptor {
 
     /**
      * 指定されたパスに対して、指定されたロールがアクセス可能かどうかを判定します。
-     *
-     * @param path パス
-     * @param role ユーザーのロール
-     * @return アクセス可能な場合はtrue、そうでない場合はfalse
      */
     private boolean isAllowedRole(String path, String role) {
         if (role == null) {

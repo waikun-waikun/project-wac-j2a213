@@ -1,9 +1,5 @@
 package com.study.j2a213.webportal.controller;
 
-import com.study.j2a213.webportal.bean.UserData;
-import com.study.j2a213.webportal.service.UserService;
-import jakarta.servlet.http.HttpSession;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -14,16 +10,24 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.study.j2a213.webportal.bean.UserData;
+import com.study.j2a213.webportal.service.LoginService;
+import com.study.j2a213.webportal.service.UserService;
+
 import jakarta.servlet.http.HttpServletRequest;
 
 @Controller
 public class UserManagementController {
+
     @Autowired
     private UserService userService;
 
+    @Autowired
+    private LoginService loginService;
+
     @GetMapping("/admin/users")
-    public String users(HttpSession session, HttpServletRequest request, Model model) {
-        String adminUserId = getAdminUserId(session);
+    public String users(HttpServletRequest request, Model model) {
+        String adminUserId = getValidAdminUserId();
         model.addAttribute("users", userService.getManagedUsers(adminUserId));
         model.addAttribute(
                 SettingsAccessInterceptor.CSRF_REQUEST_ATTRIBUTE,
@@ -38,9 +42,8 @@ public class UserManagementController {
             @RequestParam("user_name") String userName,
             @RequestParam("email") String email,
             @RequestParam("role") String role,
-            HttpSession session,
             RedirectAttributes redirectAttributes) {
-        String adminUserId = getAdminUserId(session);
+        String adminUserId = getValidAdminUserId();
         try {
             userService.addManagedUser(
                     adminUserId,
@@ -56,9 +59,8 @@ public class UserManagementController {
     public String updateStatus(
             @RequestParam("user_id") String userId,
             @RequestParam("enabled") boolean enabled,
-            HttpSession session,
             RedirectAttributes redirectAttributes) {
-        String adminUserId = getAdminUserId(session);
+        String adminUserId = getValidAdminUserId();
         try {
             userService.setManagedUserEnabled(adminUserId, userId, enabled);
             redirectAttributes.addFlashAttribute(
@@ -70,11 +72,18 @@ public class UserManagementController {
         return "redirect:/admin/users";
     }
 
-    private String getAdminUserId(HttpSession session) {
-        Object userId = session.getAttribute("userId");
-        if (!(userId instanceof String id)) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+    /**
+     * LoginService経由で有効な管理者ユーザーIDを取得します。
+     * 未ログインまたはアカウント停止済みの場合はセッションが破棄され、401を返します。
+     */
+    private String getValidAdminUserId() {
+        UserData userData = loginService.getLoginUserData();
+        if (userData == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "ログインが必要です。");
         }
-        return id;
+        if (!"ADMIN".equalsIgnoreCase(userData.role())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "管理者権限が必要です。");
+        }
+        return userData.user_id();
     }
 }
