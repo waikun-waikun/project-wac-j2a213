@@ -1,17 +1,16 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link 
-        rel="icon" 
-        th:href="@{/img/common/YOSHINO.png}" 
-        href="../static/img/common/YOSHINO.png" 
+    <link
+        rel="icon"
+        th:href="@{/img/common/YOSHINO.png}"
+        href="../static/img/common/YOSHINO.png"
     />
-    <link 
-        rel="stylesheet" 
-        th:href="@{/css/submission_teacher.css}" 
+    <link
+        rel="stylesheet"
+        th:href="@{/css/submission_teacher.css}"
         href="../static/css/submission_teacher.css"
     />
     <title>クラス課題管理画面</title>
@@ -59,16 +58,17 @@
     <!-- 年度選択・課題管理操作エリア -->
     <div class="management-toolbar">
 
-        <!-- 年度選択 -->
         <div class="nendo-container">
-            <p th:text="${current_nendo}" class="current-nendo" id="current-nendo">閲覧中の年度が出るよ</p>
+            <p th:text="${current_nendo}" class="current-nendo" id="current-nendo">
+                閲覧中の年度が出るよ
+            </p>
 
             <form th:action="@{/submission_teacher}" method="post">
                 <select class="pulldown" name="nendoIdx" onchange="this.form.submit()">
                     <option value="" disabled selected>年度を選択</option>
-                    <option 
-                        th:each="nendo : ${nendos}" 
-                        th:value="${nendoStat.index}" 
+                    <option
+                        th:each="nendo : ${nendos}"
+                        th:value="${nendoStat.index}"
                         th:text="${nendo.nendo}">
                     </option>
                 </select>
@@ -89,16 +89,21 @@
                 />
             </form>
 
-            <form method="get" th:action="@{/task-order}">
+            <!-- 表示順設定はページ遷移せず、画面内でモードを切り替える -->
+            <button
+                type="button"
+                id="task-order-mode-btn"
+                class="icon-button"
+                title="課題の順番変更"
+                aria-label="課題の順番変更"
+            >
                 <img
                     class="Klinklang"
                     th:src="@{/img/common/junban.png}"
                     src="../static/img/common/junban.png"
                     alt="課題の順番変更"
-                    title="課題の順番変更"
-                    onclick="this.closest('form').submit();"
                 />
-            </form>
+            </button>
 
             <form method="get" th:action="@{/task-edit}">
                 <img
@@ -111,6 +116,27 @@
                 />
             </form>
 
+        </div>
+    </div>
+
+    <!-- 表示順設定モード用の操作エリア -->
+    <div id="task-order-controls" class="task-order-controls" hidden>
+        <span class="order-mode-description">
+            課題をドラッグして順番を変更できます。
+        </span>
+
+        <div class="order-mode-buttons">
+            <button type="button" id="task-name-sort-btn" class="sort-order-btn">
+                名前昇順
+            </button>
+
+            <button type="button" id="task-order-save-btn" class="save-order-btn">
+                保存
+            </button>
+
+            <button type="button" id="task-order-cancel-btn" class="cancel-order-btn">
+                キャンセル
+            </button>
         </div>
     </div>
 
@@ -143,6 +169,7 @@
 
     <script th:inline="javascript">
         const selectedNendo = /*[[${selectedNendo}]]*/ null;
+        const currentNendo = /*[[${current_nendo}]]*/ null;
         const subs = /*[[${subs}]]*/ [];
         const tasks = /*[[${tasks}]]*/ [];
         const members = /*[[${members}]]*/ [];
@@ -153,11 +180,5 @@
         th:src="@{/script/submission_teacher.js}"
         src="../static/script/submission_teacher.js">
     </script>
-    <!--
-    <script
-        th:src="@{/script/getInfo.js}"
-        src="../static/script/getInfo.js">
-    </script>
-    -->
 </body>
 </html>

@@ -124,6 +124,92 @@
     opacity: 0.7;
 }
 
+/* アイコンボタン */
+.icon-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: auto;
+    height: auto;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.icon-button:hover {
+    opacity: 0.7;
+}
+
+.icon-button[hidden] {
+    display: none;
+}
+
+/* 表示順設定モードの操作エリア */
+.task-order-controls {
+    width: 80%;
+    margin: 0 auto 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 16px;
+    box-sizing: border-box;
+    border: 1px solid #8abbd0;
+    border-radius: 8px;
+    background-color: #f0f8fc;
+}
+
+.task-order-controls[hidden] {
+    display: none;
+}
+
+.order-mode-description {
+    font-size: 14px;
+    color: #333;
+}
+
+.order-mode-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.order-mode-buttons button {
+    min-width: 90px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 5px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.order-mode-buttons button:hover {
+    opacity: 0.8;
+}
+
+.order-mode-buttons button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.sort-order-btn {
+    background-color: #e2e2e2;
+    color: #222;
+}
+
+.save-order-btn {
+    background-color: #2879b9;
+    color: white;
+}
+
+.cancel-order-btn {
+    background-color: #777;
+    color: white;
+}
+
 /* クラス・科目・課題一覧 */
 .list-container {
     display: flex;
@@ -202,6 +288,31 @@
 .task-list li:hover {
     cursor: pointer;
     background-color: #e0e0e0;
+}
+
+/* 表示順設定モード */
+.task-list.order-mode li {
+    cursor: grab;
+    user-select: none;
+    padding: 8px 6px;
+    border: 1px solid #b8c8d0;
+    border-radius: 5px;
+    background-color: #fff;
+    margin-bottom: 8px;
+}
+
+.task-list.order-mode li:hover {
+    background-color: #e8f4fa;
+}
+
+.task-list.order-mode li:active {
+    cursor: grabbing;
+}
+
+.task-list.order-mode li.dragging {
+    opacity: 0.4;
+    background-color: #d9edf7;
+    border: 1px dashed #2879b9;
 }
 
 /* 選択中の項目 */
@@ -315,6 +426,7 @@ dialog::backdrop {
 
 /* 画面幅が狭い場合 */
 @media screen and (max-width: 768px) {
+
     .site-header {
         height: auto;
         min-height: 60px;
@@ -360,6 +472,17 @@ dialog::backdrop {
     .task-management-actions .Klinklang {
         width: 32px;
         height: 32px;
+    }
+
+    .task-order-controls {
+        width: 95%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .order-mode-buttons {
+        justify-content: flex-end;
+        flex-wrap: wrap;
     }
 
     .list-container {

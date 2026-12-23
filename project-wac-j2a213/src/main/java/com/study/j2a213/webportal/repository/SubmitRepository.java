@@ -1,4 +1,3 @@
-
 package com.study.j2a213.webportal.repository;
 
 import java.util.HashMap;
@@ -10,14 +9,13 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 @Repository
-
 public class SubmitRepository {
 
     @Autowired
     private NamedParameterJdbcTemplate jdbc;
 
     public List<Map<String, Object>> getSubjectList(String user_id, int nendo) {
-        final String SQL = 
+        final String SQL =
         "SELECT DISTINCT kamoku " +
         "FROM task_m " +
         "WHERE class_id = " +
@@ -36,23 +34,8 @@ public class SubmitRepository {
         return resultList;
     }
 
-    // 提出結果全部出るよ
-    // final String SQL = 
-    // "SELECT kamoku, kadai_name, result, submitted_at " +
-    // "FROM task_m M " +
-    // "JOIN task_k K " +
-    // "ON M.task_id = K.task_id " +
-    // "WHERE class_id = " +
-    // "(SELECT class_id " +
-    // "FROM user_d " +
-    // "WHERE user_id = :user_id " +
-    // "AND nendo = :nendo) " +
-    // "AND user_id = :user_id " +
-    // "AND nendo = :nendo";
-
-    // 直近の提出のみ出るよ
     public List<Map<String, Object>> getTaskList(String user_id, int nendo) {
-        final String SQL = 
+        final String SQL =
         "SELECT " +
         "    D.nendo, " +
         "    D.class_id, " +
@@ -84,7 +67,7 @@ public class SubmitRepository {
     }
 
     public List<Map<String, Object>> getClassList(String user_id, int nendo) {
-        final String SQL = 
+        final String SQL =
         "SELECT class_id " +
         "FROM user_d " +
         "WHERE user_id = :user_id " +
@@ -101,7 +84,7 @@ public class SubmitRepository {
     }
 
     public List<Map<String, Object>> getSubjectList2(String user_id, int nendo) {
-        final String SQL = 
+        final String SQL =
         "SELECT DISTINCT kamoku, class_id " +
         "FROM task_m " +
         "WHERE class_id IN " +
@@ -121,18 +104,29 @@ public class SubmitRepository {
         return resultList;
     }
 
+    /**
+     * 教師用の課題一覧を取得する。
+     *
+     * task_idを含めて取得することで、
+     * 同じ課題名の課題が存在しても個別に並べ替えられるようにする。
+     */
     public List<Map<String, Object>> getTaskList2(String user_id, int nendo) {
-        final String SQL = 
-        "SELECT kamoku, class_id, kadai_name " +
+        final String SQL =
+        "SELECT " +
+        "    task_id, " +
+        "    kamoku, " +
+        "    class_id, " +
+        "    kadai_no, " +
+        "    kadai_name " +
         "FROM task_m " +
         "WHERE class_id IN " +
         "(SELECT class_id " +
         "FROM user_d " +
         "WHERE user_id = :user_id " +
         "AND nendo = :nendo) " +
+        "AND nendo = :nendo " +
         "AND is_deleted = FALSE " +
-        "GROUP BY kamoku, class_id, kadai_name " +
-        "ORDER BY class_id, kamoku, MIN(kadai_no), kadai_name";
+        "ORDER BY class_id, kamoku, kadai_no, kadai_name";
 
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);
@@ -144,7 +138,7 @@ public class SubmitRepository {
     }
 
     public List<Map<String, Object>> getMemberList(String user_id, int nendo) {
-        final String SQL = 
+        final String SQL =
         "SELECT class_id, syusseki, user_name, D.user_id AS user_id " +
         "FROM user_d D " +
         "JOIN user_m M " +
@@ -168,7 +162,7 @@ public class SubmitRepository {
     }
 
     public List<Map<String, Object>> getResultList(String user_id, int nendo) {
-        final String SQL = 
+        final String SQL =
         "SELECT class_id, kamoku, kadai_name, user_id, result " +
         "FROM (" +
             "SELECT class_id, kamoku, kadai_name, user_id, result, " +
@@ -189,17 +183,6 @@ public class SubmitRepository {
         ") sub " +
         "WHERE rn = 1";
 
-        // "SELECT class_id, kamoku, kadai_name, user_id, result " +
-        // "FROM task_k K " +
-        // "JOIN task_m M " +
-        // "ON K.task_id = M.task_id " +
-        // "WHERE class_id IN " +
-        // "(SELECT class_id " +
-        // "FROM user_d " +
-        // "WHERE user_id = :user_id " +
-        // "AND nendo = :nendo) " +
-        // "AND nendo = :nendo";
-
         Map<String, Object> params = new HashMap<>();
         params.put("user_id", user_id);
         params.put("nendo", nendo);
@@ -210,7 +193,7 @@ public class SubmitRepository {
     }
 
     public List<Map<String, Object>> getNendoList(String user_id) {
-        final String SQL = 
+        final String SQL =
         "SELECT DISTINCT nendo " +
         "FROM user_d " +
         "WHERE user_id = :user_id " +
@@ -225,7 +208,7 @@ public class SubmitRepository {
     }
 
     public String getSyusseki(String user_id, int nendo) {
-        final String SQL = 
+        final String SQL =
         "SELECT syusseki " +
         "FROM user_d " +
         "WHERE user_id = :user_id " +
@@ -236,9 +219,13 @@ public class SubmitRepository {
         params.put("nendo", nendo);
 
         List<Map<String, Object>> resultList = jdbc.queryForList(SQL, params);
-        if (resultList != null && !resultList.isEmpty() && resultList.get(0).get("syusseki") != null) {
+
+        if (resultList != null
+                && !resultList.isEmpty()
+                && resultList.get(0).get("syusseki") != null) {
             return String.valueOf(resultList.get(0).get("syusseki"));
         }
+
         return "";
     }
 }
