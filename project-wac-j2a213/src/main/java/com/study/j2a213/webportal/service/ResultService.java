@@ -1,41 +1,66 @@
 package com.study.j2a213.webportal.service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
-import com.study.j2a213.webportal.repository.ConnectRepository;
+import com.study.j2a213.webportal.bean.Ddata;
 import com.study.j2a213.webportal.repository.ResultRepository;
+import com.study.j2a213.webportal.repository.UserRepository;
 
 @Transactional
-@Service 
+@Service
 public class ResultService {
 
     @Autowired
     private ResultRepository resultRepository;
 
     @Autowired
-    private ConnectRepository connectRepository;
+    private LoginService loginService;
 
+    @Autowired
+    private UserRepository userRepository;
 
     public List<Map<String, Object>> getTaskKList(int nendo, String class_id, int syusseki, String kamoku, int kadai_no) {
+        validateAccessScope(nendo, class_id, syusseki);
 
-        List<Map<String, Object>> dmList = resultRepository.getResultList(nendo, class_id, syusseki, kamoku, kadai_no);
+        return resultRepository.getJoinedTaskKList(nendo, class_id, syusseki, kamoku, kadai_no);
+    }
 
-        List<Map<String, Object>> taskKList = new ArrayList<>();
-
-        for (Map<String, Object> row : dmList) {
-            String userId = (String) row.get("user_id");
-            int taskId = ((Number) row.get("task_id")).intValue();
-
-            List<Map<String, Object>> kRows = connectRepository.findId(userId, taskId);
-            taskKList.addAll(kRows);
+    public void validateAccessScope(int nendo, String classId, int syusseki) {
+        // 未ログインチェック
+        if (!loginService.isLogin()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "ログインが必要です。");
         }
 
-        return taskKList;
+        String loginUserId = loginService.getLoginUserId();
+        String role = loginService.getLoginUserRole();
+
+        if ("ADMIN".equals(role)) {
+            // 管理者は全範囲許可
+            return;
+        } else if ("STUDENT".equals(role)) {
+            // 生徒の場合
+            Ddata myData = userRepository.getDdata(loginUserId);
+            if (myData == null || myData.nendo() != nendo || !Objects.equals(myData.class_id(), classId)
+                    || myData.syusseki() != syusseki) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "アクセス権限がありません。");
+            }
+        } else if ("TEACHER".equals(role)) {
+            // 教師の場合
+            boolean isAssigned = userRepository.isTeacherAssignedToClass(loginUserId, nendo, classId);
+            if (!isAssigned) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "担当範囲外のデータは閲覧できません。");
+            }
+        } else {
+            // 想定外の権限
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "アクセス権限がありません。");
+        }
     }
 }
